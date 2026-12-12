@@ -15,7 +15,9 @@ function bukaMengemudi() {
   var dunia = buatDuniaMengemudi(r);
   state.mengemudi = {
     rute: r, dunia: dunia, kereta: e, gerbong: state.consist.slice(),
-    posisi: 0, kecepatan: 0, throttle: 0, brake: 0,
+    /* lokomotif mulai di ujung peron, rangkaian muat di
+       emplasemen stasiun awal, bukan di penahan ujung */
+    posisi: 32, kecepatan: 0, throttle: 0, brake: 0,
     lampu: true, jeda: false, selesai: false, waktu: 0,
     klaksonPada: -9999, klaksonKe: 0, kameraPx: null,
     berhentiDi: r.awal, tampil: {},
@@ -30,6 +32,7 @@ function bukaMengemudi() {
   sinkronPanelKemudi(true);
 }
 function keluarMengemudi() {
+  berhentiKlakson();
   $("#jedaModal").classList.remove("open");
   $("#sampaiModal").classList.remove("open");
   state.mengemudi = null;
@@ -243,46 +246,88 @@ function pasangTuas(el, kunci) {
 pasangTuas($("#tuasGas"), "throttle");
 pasangTuas($("#tuasRem"), "brake");
 
-/* ---------- klakson dua nada dan lampu ---------- */
-var audioKemudi = null;
-function bunyiKlakson() {
+/* ---------- klakson lokomotif dan lampu ----------
+   Klakson lokomotif Indonesia: dua nada rendah bersamaan,
+   berat, bukan klakson mobil. Ditahan tombolnya atau tombol H
+   bunyinya memanjang selama ditahan, dilepas berhenti dengan
+   ekor pendek seperti anginnya habis. Sintesis WebAudio saja:
+   dua corong 185 dan 233 Hz, naik sedikit di awal saat angin
+   masuk, badan rendah satu oktaf di bawahnya, saringan rendah
+   supaya tidak cempreng. */
+var audioKemudi = null, klaksonSimpul = null;
+function mulaiKlakson() {
+  var m = state.mengemudi;
+  if (!m || klaksonSimpul) return;
+  m.klaksonPada = performance.now();
+  m.klaksonKe++;
+  m.klaksonNyala = true;
+  m.klaksonBunyi = false;
+  $("#btnKlakson").classList.add("bunyi");
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
+    if (!AC) return;
     if (!audioKemudi) audioKemudi = new AC();
     if (audioKemudi.state === "suspended") audioKemudi.resume();
     var t = audioKemudi.currentTime;
     var saring = audioKemudi.createBiquadFilter();
-    saring.type = "lowpass"; saring.frequency.value = 1600;
+    saring.type = "lowpass"; saring.frequency.value = 950; saring.Q.value = .7;
     var keras = audioKemudi.createGain();
     keras.gain.setValueAtTime(0, t);
-    keras.gain.linearRampToValueAtTime(.20, t + .045);
-    keras.gain.setValueAtTime(.20, t + .55);
-    keras.gain.exponentialRampToValueAtTime(.001, t + .82);
+    keras.gain.linearRampToValueAtTime(.24, t + .075);
+    keras.gain.setTargetAtTime(.215, t + .075, .18);
     saring.connect(keras); keras.connect(audioKemudi.destination);
-    [311, 370, 466].forEach(function (hz, i) {
+    var osilator = [];
+    [[185, .62], [233.1, .55], [92.5, .38], [116.5, .26]].forEach(function (nada, i) {
       var o = audioKemudi.createOscillator();
-      o.type = i ? "sawtooth" : "triangle";
-      o.frequency.value = hz;
+      o.type = i < 2 ? "sawtooth" : "sine";
+      /* corong angin: nada masuk sedikit rendah lalu naik penuh */
+      o.frequency.setValueAtTime(nada[0] * .965, t);
+      o.frequency.setTargetAtTime(nada[0], t, .035);
       var g = audioKemudi.createGain();
-      g.gain.value = i === 2 ? .35 : .6;
+      g.gain.value = nada[1];
       o.connect(g); g.connect(saring);
-      o.start(t); o.stop(t + .86);
+      o.start(t);
+      osilator.push(o);
     });
-    return true;
-  } catch (err) { return false; }
+    klaksonSimpul = { keras: keras, osilator: osilator };
+    m.klaksonBunyi = true;
+  } catch (err) { klaksonSimpul = null; }
 }
-function klakson() {
+function berhentiKlakson() {
   var m = state.mengemudi;
-  if (!m) return;
-  m.klaksonPada = performance.now();
-  m.klaksonKe++;
-  m.klaksonBunyi = bunyiKlakson();
-  var b = $("#btnKlakson");
-  b.classList.add("bunyi");
-  setTimeout(function () { b.classList.remove("bunyi"); }, 780);
+  if (m) { m.klaksonNyala = false; m.klaksonBerhenti = performance.now(); }
+  $("#btnKlakson").classList.remove("bunyi");
+  if (!klaksonSimpul || !audioKemudi) { klaksonSimpul = null; return; }
+  var simpul = klaksonSimpul;
+  klaksonSimpul = null;
+  var t = audioKemudi.currentTime;
+  simpul.keras.gain.cancelScheduledValues(t);
+  simpul.keras.gain.setValueAtTime(simpul.keras.gain.value, t);
+  simpul.keras.gain.exponentialRampToValueAtTime(.001, t + .24);
+  simpul.osilator.forEach(function (o) { o.stop(t + .3); });
 }
-$("#btnKlakson").addEventListener("click", klakson);
+var klaksonPointerPada = 0;
+(function () {
+  var b = $("#btnKlakson");
+  b.addEventListener("pointerdown", function (ev) {
+    klaksonPointerPada = performance.now();
+    try { b.setPointerCapture(ev.pointerId); } catch (err) {}
+    mulaiKlakson();
+    ev.preventDefault();
+  });
+  ["pointerup", "pointercancel"].forEach(function (nama) {
+    b.addEventListener(nama, function () {
+      klaksonPointerPada = performance.now();
+      berhentiKlakson();
+    });
+  });
+  /* Enter atau Spasi di tombol terfokus: satu bunyi pendek */
+  b.addEventListener("click", function () {
+    if (performance.now() - klaksonPointerPada < 600) return;
+    mulaiKlakson();
+    setTimeout(berhentiKlakson, 650);
+  });
+})();
 $("#btnLampu").addEventListener("click", function () {
   var m = state.mengemudi;
   if (!m) return;
@@ -329,12 +374,13 @@ document.addEventListener("keydown", function (ev) {
     else { m.brake = 100; m.throttle = 0; }
     sinkronPanelKemudi(false);
   }
-  else if (k === "h") { if (!ev.repeat) klakson(); }
+  else if (k === "h") { if (!ev.repeat) mulaiKlakson(); }
   else if (k === "Escape") { if (m.jeda) tutupJeda(); else bukaJeda(); }
 });
 document.addEventListener("keyup", function (ev) {
   var k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
   if (k === "w" || k === "ArrowUp") tombolDitahan.naik = false;
   if (k === "s" || k === "ArrowDown") tombolDitahan.turun = false;
+  if (k === "h") berhentiKlakson();
 });
-window.addEventListener("blur", function () { tombolDitahan = {}; });
+window.addEventListener("blur", function () { tombolDitahan = {}; berhentiKlakson(); });

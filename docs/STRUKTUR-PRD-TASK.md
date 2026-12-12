@@ -1,7 +1,10 @@
 # Rail Nusantara — Struktur, PRD, Task
 
 Diperbarui 13 Desember 2026 atas arahan Agus: peta memakai map asli,
-irisan C mengemudi POV atas di rel asli selesai.
+irisan C mengemudi POV atas di rel asli selesai, lalu diperbaiki
+atas cek langsung Agus: rangkaian mulus di tikungan, double track
+dan rel emplasemen stasiun besar dari data asli, klakson lokomotif
+ditahan.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
@@ -61,9 +64,13 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
 
 ### 1.2 Peta asli
 
-- Sumber data: OpenStreetMap, diambil dari ekstrak Geofabrik Jawa,
-  dipotong wilayah Jabodetabek. Overpass API publik memblokir IP Muse,
-  jadi tidak dipakai.
+- Sumber data: OpenStreetMap. Peta dasar dari ekstrak Geofabrik Jawa,
+  dipotong wilayah Jabodetabek. Semua jalur relnya diambil ulang
+  13 Desember 2026 lewat Overpass API (snapshot 12 Desember 2026,
+  waktu itu jalurnya terbuka): setiap way railway=rail adalah satu
+  jalur sendiri, jadi double track, emplasemen, wesel, dan depo
+  ikut apa adanya di assets/data/rel-detail.js. Yang dibuang cuma
+  rel lebar 1435 mm (kereta cepat), industri, dan wisata.
 - Yang diambil: garis rel kereta asli, posisi stasiun asli, dan lapisan
   pendukung seperlunya seperti garis pantai, sungai, danau, dan jalan
   besar supaya peta terbaca sebagai Jabodetabek beneran.
@@ -83,10 +90,19 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
   perjalanan terasa pas dimainkan, tidak selama perjalanan aslinya.
   Skalanya dikunci di irisan C dan dicatat di assets/data/skala.js:
   1 km rel asli = 90 meter dunia game, sekitar 1 : 11,1. Jakarta
-  Kota ke Bogor 55,0 km asli jadi 4.938 meter game, CC 201 dengan
-  2 gerbong kecepatan penuh 90 km/h sampai dalam 3 menit 28 detik
-  hasil tes. Keretanya sendiri tidak dipadatkan, lokomotif dan
-  gerbong digambar sepanjang meter aslinya.
+  Kota ke Bogor 54,8 km asli jadi sekitar 4.880 meter game.
+  Keretanya sendiri tidak dipadatkan, lokomotif dan gerbong
+  digambar sepanjang meter aslinya.
+- Jarak antarjalur asli cuma 4 sampai 5 meter, di skala game
+  kurang dari setengah meter, jadi jarak menyamping antarjalur
+  diperlebar dan emplasemen dipanjangkan di sekitar stasiun,
+  seperti kereta mainan. Jumlah jalur, urutan, dan bentuknya
+  tetap dari data asli. Lengkung rute dihaluskan supaya radius
+  200 meter asli yang jadi 18 meter game tidak mematahkan
+  rangkaian. Satu pengecualian jujur: Jakarta Kota ke Duri di
+  rel asli harus berbalik arah di Kampung Bandan; di game titik
+  itu lengkung putar mulus, karena kereta tidak berhenti dan
+  berbalik di tengah perjalanan.
 - Kalau data asli gagal diambil, dilaporkan apa adanya ke Agus.
   Tidak diam-diam balik ke gambar kira-kira.
 
@@ -121,7 +137,8 @@ Terpecah per tanggung jawab, tidak balik satu file:
   tanggung jawab.
 - assets/sprite/: PNG sprite lokomotif dan gerbong Indonesia.
 - assets/data/: data peta asli Jabodetabek hasil sederhanakan,
-  jaringan rel dan stasiun, dan skala dunia mengemudi. Data pisah
+  jaringan rel dan stasiun, semua jalur rel detail
+  (rel-detail.js), dan skala dunia mengemudi. Data pisah
   dari kode.
 - docs/STRUKTUR-PRD-TASK.md: dokumen ini ikut di repo.
 - README.md: link live biasa di atas, cara main, status, struktur,
@@ -174,6 +191,16 @@ Terpecah per tanggung jawab, tidak balik satu file:
   rem sampai berhenti penuh, batas kecepatan lokomotif, berat
   rangkaian berpengaruh. Berhenti di stasiun terdeteksi sederhana,
   sampai tujuan tampil panel sederhana tanpa uang dan XP dulu.
+- Perbaikan cek langsung Agus 13 Desember 2026: rute antarstasiun
+  dihitung ulang dari graf rel asli dan tinggal di satu jalur
+  beneran (patahan wesel dan bentuk belah ketupat hilang), tiap
+  kendaraan diposisikan dari dua bogienya, sudut antar gerbong
+  terburuk 38 derajat di tikungan Jakarta Kota dan di bawah 30
+  derajat di sambungan lain. Semua jalur rel asli digambar di
+  layar mengemudi sesuai data masing-masing, tidak disamaratakan.
+  Klakson diganti klakson lokomotif Indonesia dua nada rendah,
+  ditahan tombol atau H bunyinya memanjang, dilepas berhenti
+  dengan ekor pendek.
 
 ### 1.7 Yang belum jadi
 
@@ -311,6 +338,83 @@ Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
    batas 100 km/h. Regresi menu, lokomotif, 13 kategori isi 5
    seret mouse, Kereta Acak, rute, Jelajahi tetap jalan. Rute lain
    dan arah balik juga dites sampai. Push dikerjakan Muse.
+
+### Perbaikan rel dan klakson dari cek langsung Agus. SELESAI
+
+1. Rangkaian mulus. Penyebab patah di screenshot Agus bukan cuma
+   gambar gerbong: jalur rute lama hasil rute terpendek punya
+   patahan berbalik arah 174 derajat di wesel Jakarta Kota dan
+   meleset sampai 6 meter dari relnya di beberapa tempat. Semua
+   sambungan dihitung ulang dari graf rel OpenStreetMap, rel
+   utama didahulukan, berbalik arah dilarang, jarak rute ke relnya
+   sekarang di bawah 1,5 meter di semua titik cek. Tiap lokomotif
+   dan gerbong diposisikan dari dua titik bogie depan belakang.
+   Sudut antar gerbong terburuk hasil ukur semua sambungan dua
+   arah: 38 derajat Jakarta Kota, 29 Kampung Bandan, 27 Duri
+   Tangerang, sisanya 26 ke bawah. Bentuk belah ketupat aneh
+   hilang bersama patahan weselnya.
+2. Semua jalur rel asli dari data, dicek satu-satu dengan garis
+   tegak lurus tiap 250 meter (jalur utama dalam 45 meter rute,
+   700 meter ujung dilewati). Tidak ada sambungan single track
+   di 12 stasiun ini:
+
+   | Sambungan | Menurut data OpenStreetMap |
+   |---|---|
+   | Jakarta Kota - Gambir | double, 2 di semua 17 titik cek |
+   | Gambir - Manggarai | double, 3 sampai 4 dekat Manggarai |
+   | Manggarai - Depok | double |
+   | Depok - Bogor | double |
+   | Jakarta Kota - Duri | double, 4 di sekitar Kampung Bandan |
+   | Duri - Tanah Abang | double, 2 di semua titik cek |
+   | Tanah Abang - Manggarai | double, 4 dekat ujungnya |
+   | Manggarai - Jatinegara | double di tengah, 4 dekat Jatinegara |
+   | Jatinegara - Bekasi | empat jalur, 4 di semua 54 titik cek |
+   | Bekasi - Cikarang | double |
+   | Duri - Tangerang | double, 4 di sekitar km 15 sampai 17 dari Duri |
+   | Tanah Abang - Serpong | double |
+
+   Catatan jujur: Manggarai ke Jatinegara di data OpenStreetMap
+   tengahnya cuma 2 jalur utama dalam 45 meter rute, pasangan
+   jalurnya baru muncul dekat Jatinegara. Digambar apa adanya
+   dari data, tidak ditambah karangan.
+3. Emplasemen semua stasiun dari data yang sama. Jalur yang
+   memotong garis tegak lurus di titik stasiun (semua rel dalam
+   70 meter) dan jumlah way rel dalam 500 meter:
+
+   | Stasiun | Jalur di titik stasiun | Way rel < 500 m |
+   |---|---:|---:|
+   | Jakarta Kota | 11 | 71 |
+   | Gambir | 4 | 14 |
+   | Manggarai | 13 | 151 |
+   | Tanah Abang | 6 | 52 |
+   | Duri | 5 | 38 |
+   | Jatinegara | 8 | 69 |
+   | Bekasi | 8 | 53 |
+   | Cikarang | 8 | 52 |
+   | Depok | 4 | 19 |
+   | Bogor | 8 | 57 |
+   | Tangerang | 6 | 14 |
+   | Serpong | 7 | 23 |
+
+   Bundel data peta sekarang jabodetabek.js 162 KB ditambah
+   rel-detail.js 115 KB (1.496 jalur rel, 4.899 titik), tetap
+   jalan tanpa internet, atribusi OpenStreetMap tetap tampil.
+   Peta rute dan Jelajahi tetap memakai garis jaringan yang sama
+   supaya terbaca; rel lengkapnya di layar mengemudi.
+4. Klakson lokomotif Indonesia: dua nada rendah 185 dan 233 Hz
+   bersamaan plus badan satu oktaf di bawahnya, sintesis WebAudio
+   tanpa file luar. Tombol atau H ditahan bunyinya memanjang
+   selama ditahan, dilepas berhenti dengan ekor pendek.
+5. Tes Playwright 1220x586: alur UI beneran menu sampai Mulai,
+   screenshot Jakarta Kota awal dan tikungan tersempit, Gambir,
+   double track, Manggarai, Depok, Bogor, arah balik, empat
+   jalur Jatinegara Bekasi, Bekasi, Cikarang, Kampung Bandan,
+   Duri, Tanah Abang, Tangerang, Serpong. Rangkaian nyambung,
+   rel banyak di stasiun besar, tidak ada belah ketupat aneh.
+   Fisika throttle dan rem jalan, klakson H dan tombol ditahan
+   1,2 detik tetap satu bunyi lalu berhenti saat dilepas,
+   regresi gerbong Kereta Acak rute Jelajahi lolos, tanpa
+   pageerror. Push dikerjakan Muse.
 
 ### Irisan D. Sinyal, berhenti, bongkar
 

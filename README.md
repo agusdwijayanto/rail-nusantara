@@ -30,11 +30,18 @@ Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan tanpa akun.
   jalur rel asli rute terpilih, dipadatkan 1 km asli = 90 meter game
   supaya Jakarta Kota ke Bogor sekitar 3,5 menit kecepatan penuh.
   Kamera mengikuti kereta dari atas, rangkaian utuh mengikuti lengkung
-  rel, stasiun berpapan nama di titik aslinya, sawah, sungai, jalan,
-  rumah atap merah, dan pohon di sekitar rel. Panel throttle dan brake
-  persen bisa diseret mouse dan jari, ada jarum dan angka km/h, lampu,
-  klakson, jeda, dan penanda stasiun berikut. Di PC bisa juga pakai
-  keyboard: W/S throttle, spasi rem penuh, H klakson. Berat rangkaian
+  rel dari dua bogie tiap kendaraan, stasiun berpapan nama di titik
+  aslinya, sawah, sungai, jalan, rumah atap merah, dan pohon di
+  sekitar rel. Semua jalur rel asli ikut digambar sesuai data
+  OpenStreetMap: double track, empat jalur Jatinegara ke Bekasi,
+  emplasemen dan wesel stasiun besar seperti Jakarta Kota,
+  Manggarai, Depok, dan Bogor. Jarak antarjalur diperlebar supaya
+  terbaca di skala game, jumlah dan bentuk jalurnya dari data asli.
+  Panel throttle dan brake persen bisa diseret mouse dan jari, ada
+  jarum dan angka km/h, lampu, klakson lokomotif dua nada rendah yang
+  bunyinya memanjang selama ditahan, jeda, dan penanda stasiun
+  berikut. Di PC bisa juga pakai keyboard: W/S throttle, spasi rem
+  penuh, H ditahan klakson. Berat rangkaian
   berpengaruh dan kecepatan tidak lewat batas lokomotif.
 - **Peta Jelajahi Jabodetabek**: rel, posisi 12 stasiun, garis pantai,
   sungai, dan jalan besar dari data asli OpenStreetMap. Peta bisa digeser
@@ -44,16 +51,21 @@ Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan tanpa akun.
 
 Irisan C sudah jadi: mengemudi POV atas di rel asli dengan throttle,
 rem, klakson, dan fisika sederhana, sesudah pilih rute di peta asli
-OpenStreetMap di irisan B. Game ini dibangun per irisan dan belum
+OpenStreetMap di irisan B. Sesudahnya relnya diperbaiki dari cek
+langsung: rangkaian mulus di tikungan, double track dan emplasemen
+stasiun besar dari data asli, klakson lokomotif ditahan. Tabel cek
+semua stasiun dan sambungan ada di dokumen proyek. Game ini dibangun per irisan dan belum
 selesai. Yang belum jadi dan menyusul: sinyal, nilai berhenti, bongkar
 muatan, uang dan XP, dan layar Rute Selesai. Rencana
 lengkapnya ada di [docs/STRUKTUR-PRD-TASK.md](docs/STRUKTUR-PRD-TASK.md).
 
 ## Data peta
 
-Data peta © OpenStreetMap contributors, berlisensi ODbL. Data Jabodetabek
-diambil dari ekstrak Geofabrik Jawa, disederhanakan, lalu dibundel di
-`assets/data/jabodetabek.js`, jadi game tidak memuat tile peta dari server
+Data peta © OpenStreetMap contributors, berlisensi ODbL. Peta dasar
+Jabodetabek diambil dari ekstrak Geofabrik Jawa dan semua jalur relnya
+lewat Overpass API, disederhanakan, lalu dibundel di
+`assets/data/jabodetabek.js` dan `assets/data/rel-detail.js`, jadi game
+tidak memuat tile peta dari server
 luar. Atribusi OpenStreetMap juga tampil di peta rute, Jelajahi, dan layar
 mengemudi.
 
@@ -70,6 +82,7 @@ assets/css/
   mengemudi.css             layar dan panel mengemudi
 assets/data/
   jabodetabek.js            data peta asli OpenStreetMap Jabodetabek
+  rel-detail.js             semua jalur rel asli: double track, emplasemen, depo
   skala.js                  skala dan fisika dunia mengemudi
 assets/js/
   util.js                   alat bantu kecil
