@@ -15,8 +15,9 @@ Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan tanpa akun.
   kategori Uap, Diesel, DMU, pencarian, filter favorit, dan dadu acak.
 - **Pilih gerbong 13 kategori muatan**: Hasil tani, Bahan kimia, Bahan
   bangunan, Barang umum, Ternak, Tambang, Penumpang, Bubuk, Dingin,
-  Kendaraan, Kayu, Khusus, dan Bahan bakar. Rangkaian dibatasi panjang
-  dan berat tarikan lokomotif, gerbong bisa dibalik dan dilepas.
+  Kendaraan, Kayu, Khusus, dan Bahan bakar. Semua 65 gerbongnya
+  bersprite model Indonesia. Rangkaian dibatasi panjang dan berat
+  tarikan lokomotif, gerbong bisa dibalik dan dilepas.
 - **Panel Kereta Acak**: pilih kategori dulu, rangkaian yang teracak
   selalu satu kategori (Penumpang isinya gerbong penumpang saja), plus
   pilihan gerbong khusus dan gaya rangkaian.
@@ -35,8 +36,10 @@ Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan tanpa akun.
   sekitar rel. Semua jalur rel asli ikut digambar sesuai data
   OpenStreetMap: double track, empat jalur Jatinegara ke Bekasi,
   emplasemen dan wesel stasiun besar seperti Jakarta Kota,
-  Manggarai, Depok, dan Bogor. Jarak antarjalur diperlebar supaya
-  terbaca di skala game, jumlah dan bentuk jalurnya dari data asli.
+  Manggarai, Depok, dan Bogor. Jarak antarjalur diperlebar dan tanah
+  relnya digambar sempit, jadi tiap jalur emplasemen terpisah terbaca
+  dengan bantalan kayu dan rumput di antaranya; jumlah dan bentuk
+  jalurnya dari data asli.
   Panel throttle dan brake persen bisa diseret mouse dan jari, ada
   jarum dan angka km/h, lampu, klakson lokomotif dua nada rendah yang
   bunyinya memanjang selama ditahan, jeda, dan penanda stasiun
@@ -53,8 +56,10 @@ Irisan C sudah jadi: mengemudi POV atas di rel asli dengan throttle,
 rem, klakson, dan fisika sederhana, sesudah pilih rute di peta asli
 OpenStreetMap di irisan B. Sesudahnya relnya diperbaiki dari cek
 langsung: rangkaian mulus di tikungan, double track dan emplasemen
-stasiun besar dari data asli, klakson lokomotif ditahan. Tabel cek
-semua stasiun dan sambungan ada di dokumen proyek. Game ini dibangun per irisan dan belum
+stasiun besar dari data asli, klakson lokomotif ditahan, gambar
+emplasemen diperbaiki supaya tiap jalur terpisah terbaca, dan semua
+65 gerbong sudah bersprite. Tabel cek semua stasiun dan sambungan ada
+di dokumen proyek. Game ini dibangun per irisan dan belum
 selesai. Yang belum jadi dan menyusul: sinyal, nilai berhenti, bongkar
 muatan, uang dan XP, dan layar Rute Selesai. Rencana
 lengkapnya ada di [docs/STRUKTUR-PRD-TASK.md](docs/STRUKTUR-PRD-TASK.md).

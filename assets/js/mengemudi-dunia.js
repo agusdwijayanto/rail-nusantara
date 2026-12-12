@@ -13,7 +13,10 @@
    jarak menyampingnya diperlebar dan emplasemen dipanjangkan
    sedikit di sekitar stasiun, seperti kereta mainan; jumlah
    jalur, urutan, dan bentuknya tetap dari data asli, tidak
-   dikarang. Sungai, jalan besar, dan
+   dikarang. Pelebarannya hampir lurus mengikuti meter asli
+   dan tanah relnya digambar sempit, jadi tiap jalur
+   emplasemen berdiri sendiri dengan rumput di antaranya,
+   bukan melebur jadi satu hamparan abu-abu. Sungai, jalan besar, dan
    garis pantai yang kelihatan juga data asli yang sama dengan
    peta; yang hiasan cuma rumput, sawah, rumah atap merah, dan
    pohon Indonesia dari pemandangan.js, ditanam sekali per rute
@@ -303,11 +306,26 @@ function relDetailM() {
   return REL_DETAIL_M;
 }
 function lebarJalur(dGame) {
+  /* Jarak menyamping asli (meter beneran) jadi meter game.
+     Jalur sebelah yang aslinya 4 sampai 5 meter duduk sekitar
+     8 meter game dari kereta, cukup buat peron di antaranya.
+     Sesudah itu pelebarannya hampir lurus, satu meter asli
+     sekitar satu meter game, jadi jalur kelima, kedelapan,
+     kesebelas di emplasemen tetap berjarak sama seperti
+     jalur kedua. Rumus lama melengkung logaritma: jalur luar
+     cuma berjarak 2 meter game, lebih sempit dari tanah
+     relnya sendiri, dan seluruh emplasemen melebur jadi satu
+     hamparan abu-abu. Baru lewat 50 meter asli, di luar
+     emplasemen mana pun, jaraknya dipadatkan lagi supaya
+     depo dan jalur cabang yang jauh tidak terlempar keluar
+     dunia. Wesel tetap menyambung: di bawah 1,6 meter asli
+     jalur menempel di rute, lalu menjauh mulus. */
   var asli = dGame * 1000 / SKALA.mPerKm, a = Math.abs(asli);
   if (a <= 1.6) return 0;
   var x = a - 1.6;
+  var jauh = x > 50 ? 13 * Math.log(1 + (x - 50) / 12) + (x - 50) * .08 : 0;
   return (asli < 0 ? -1 : 1) *
-    (5.2 * x / (x + 1.1) + 10.5 * Math.log(1 + x / 6) + a * SKALA.mPerKm / 1000);
+    (7.8 * x / (x + 1.1) + Math.min(x, 50) * 1.1 + jauh);
 }
 function panjangStasiun(jalur, s) {
   /* emplasemen dipanjangkan di sekitar stasiun rute saja,
@@ -364,10 +382,16 @@ function buatRelDetail(jalur) {
     var mentah = [];
     function tutup() {
       if (mentah.length >= 2) {
-        /* titik OpenStreetMap bergetar 1 sampai 3 meter asli;
+        /* Titik OpenStreetMap bergetar 1 sampai 3 meter asli;
            sesudah jarak menyamping diperlebar getarannya ikut
-           besar, jadi d dihaluskan sepanjang jalurnya dulu.
-           Wesel malah jadi diagonal yang lebih landai. */
+           besar, jadi d dihaluskan sedikit sepanjang jalurnya.
+           Ujungnya dipaku di titik aslinya: tiap potong jalur
+           di data berakhir persis di wesel atau sambungan
+           potong berikutnya, dan penghalusan yang menggeser
+           ujung membuat emplasemen putus-putus jadi potongan
+           rel melayang. Dekat ujung penghalusannya memudar,
+           jadi wesel tetap menyambung di titik benerannya. */
+        var asal = mentah.map(function (q) { return q.d; });
         for (var lewat = 0; lewat < 3; lewat++) {
           var lama = mentah.map(function (q) { return q.d; });
           mentah.forEach(function (q, j) {
@@ -378,6 +402,10 @@ function buatRelDetail(jalur) {
             q.d = jumlah / n;
           });
         }
+        mentah.forEach(function (q, j) {
+          var tepi = Math.min(j, mentah.length - 1 - j);
+          q.d = lerp(asal[j], q.d, clamp(tepi / 4, 0, 1));
+        });
         var pts = [];
         mentah.forEach(function (q) {
           var r = titikJalurLuas(jalur, panjangStasiun(jalur, sHalus(jalur, q.s0)));
@@ -411,7 +439,9 @@ function buatRelDetail(jalur) {
     }
     for (var i = 1; i < w.pts.length; i++) {
       var a = w.pts[i - 1], b = w.pts[i];
-      var n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3.2));
+      /* titik cukup rapat supaya lengkung wesel tidak patah
+         jadi garis lurus panjang */
+      var n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.8));
       for (var j = i === 1 ? 0 : 1; j <= n; j++)
         titik(lerp(a[0], b[0], j / n), lerp(a[1], b[1], j / n));
     }
@@ -652,9 +682,13 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
   lap.jalan.forEach(function (g) { if (kotakKena(g.k, lihat)) sapuGaris(g.pts, .32, "rgba(244,227,188,.9)"); });
   c.restore();
 
-  /* semua jalur rel asli: balas semua dulu, lalu bantalan,
-     lalu baja, supaya wesel tidak saling menutup. Rel layanan
-     sedikit lebih gelap dan ramping dari jalur utama. */
+  /* Semua jalur rel asli, tiap jalur garisnya sendiri: pita
+     tanah rel sempit dan terang, bantalan kayu berjarak
+     teratur, dua batang baja, dengan rumput kelihatan di
+     antara jalur emplasemen. Tanah semua jalur digambar dulu,
+     lalu bantalan, lalu baja, supaya wesel tidak saling
+     menutup. Rel layanan sedikit lebih ramping dan hangat
+     dari jalur utama. */
   var relKelihatan = dunia.relDetail.filter(function (g) { return kotakKena(g.k, lihat); });
   function sapuRel(daftar, lebar, warna, geser) {
     if (!daftar.length) return;
@@ -668,28 +702,51 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
     });
     c.stroke();
   }
+  /* tempat bantalan satu potong jalur: tiap 2,6 meter diukur
+     sepanjang jalurnya, bukan tiap titik data, jadi rapatnya
+     sama di jalur lurus, lengkung, dan wesel. Dihitung sekali
+     lalu disimpan di potongannya. */
+  function bantalanRel(g) {
+    if (g.bantalan) return g.bantalan;
+    var hasil = [], sisa = 1.3;
+    for (var j = 1; j < g.pts.length; j++) {
+      var a = g.pts[j - 1], b = g.pts[j];
+      var d = Math.hypot(b.x - a.x, b.y - a.y);
+      while (d && sisa <= d) {
+        hasil.push({
+          x: lerp(a.x, b.x, sisa / d), y: lerp(a.y, b.y, sisa / d),
+          a: Math.atan2(b.y - a.y, b.x - a.x)
+        });
+        sisa += 2.6;
+      }
+      sisa -= d;
+    }
+    g.bantalan = hasil;
+    return hasil;
+  }
   [1, 0].forEach(function (jenis) {
     var daftar = relKelihatan.filter(function (g) { return g.jenis === jenis; });
-    sapuRel(daftar, jenis ? 5.2 : 6.0, "rgba(80,96,66,.42)");
-    sapuRel(daftar, jenis ? 4.4 : 5.2, jenis ? "#a2977f" : "#aca088");
+    sapuRel(daftar, jenis ? 3.5 : 3.7, "rgba(80,96,66,.34)");
+    sapuRel(daftar, jenis ? 2.9 : 3.1, jenis ? "#c3ad85" : "#cbb894");
   });
   [1, 0].forEach(function (jenis) {
-    c.strokeStyle = jenis ? "#7d7462" : "#8a8574"; c.lineWidth = .48;
+    c.strokeStyle = jenis ? "#75573c" : "#7c5c3e"; c.lineWidth = .52;
     c.beginPath();
     relKelihatan.forEach(function (g) {
       if (g.jenis !== jenis) return;
-      g.pts.forEach(function (q, j) {
-        if (j % 2 || q.x < lihat.x0 || q.x > lihat.x1 || q.y < lihat.y0 || q.y > lihat.y1) return;
-        c.moveTo(q.x + Math.sin(q.a) * 1.75, q.y - Math.cos(q.a) * 1.75);
-        c.lineTo(q.x - Math.sin(q.a) * 1.75, q.y + Math.cos(q.a) * 1.75);
+      var setengah = jenis ? 1.22 : 1.3;
+      bantalanRel(g).forEach(function (q) {
+        if (q.x < lihat.x0 || q.x > lihat.x1 || q.y < lihat.y0 || q.y > lihat.y1) return;
+        c.moveTo(q.x + Math.sin(q.a) * setengah, q.y - Math.cos(q.a) * setengah);
+        c.lineTo(q.x - Math.sin(q.a) * setengah, q.y + Math.cos(q.a) * setengah);
       });
     });
     c.stroke();
   });
   [1, 0].forEach(function (jenis) {
     var daftar = relKelihatan.filter(function (g) { return g.jenis === jenis; });
-    [-1.05, 1.05].forEach(function (o) {
-      sapuRel(daftar, .36, "#4c4238", o);
+    [-.88, .88].forEach(function (o) {
+      sapuRel(daftar, .32, "#4c4238", o);
       sapuRel(daftar, .14, jenis ? "#b9c0c2" : "#d6dde0", o);
     });
   });
@@ -760,26 +817,29 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
     });
     c.stroke();
   }
-  sapuJalur(7.6, "rgba(80,96,66,.45)");
-  sapuJalur(6.6, "#b0a48f");
+  /* jalur kereta sedikit lebih lebar dari jalur sebelahnya,
+     tapi tanahnya sama terang dan bantalannya sama kayu,
+     jadi double track terbaca dua jalur yang sekeluarga */
+  sapuJalur(6.0, "rgba(80,96,66,.38)");
+  sapuJalur(5.2, "#c9b48e");
   jalur.pts.forEach(function (p, j) {
     if (!terlihat[j]) return;
     var r = mulberry(31000 + j * 17);
     for (var i = 0; i < 3; i++) {
-      var jauh = (r() - .5) * 6;
-      c.fillStyle = ["rgba(130,118,96,.6)", "rgba(200,188,162,.7)", "rgba(105,98,82,.55)"][i % 3];
+      var jauh = (r() - .5) * 4.6;
+      c.fillStyle = ["rgba(150,130,96,.55)", "rgba(222,206,172,.7)", "rgba(122,106,80,.5)"][i % 3];
       circ(c, p.x - Math.sin(p.a) * jauh + (r() - .5) * 2,
               p.y + Math.cos(p.a) * jauh + (r() - .5) * 2, .14 + r() * .2);
       c.fill();
     }
-    /* bantalan beton */
+    /* bantalan kayu */
     c.save();
     c.translate(p.x, p.y); c.rotate(p.a);
-    c.fillStyle = j % 2 ? "#96917f" : "#8a8574";
-    rr(c, -.28, -2.05, .56, 4.1, .14); c.fill();
+    c.fillStyle = j % 2 ? "#82644a" : "#77593f";
+    rr(c, -.3, -1.75, .6, 3.5, .14); c.fill();
     c.restore();
   });
-  [-1.2, 1.2].forEach(function (o) {
+  [-1.15, 1.15].forEach(function (o) {
     sapuJalur(.42, "#4c4238", o);
     sapuJalur(.17, "#d6dde0", o);
   });

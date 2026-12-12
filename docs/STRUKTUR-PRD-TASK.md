@@ -4,7 +4,9 @@ Diperbarui 13 Desember 2026 atas arahan Agus: peta memakai map asli,
 irisan C mengemudi POV atas di rel asli selesai, lalu diperbaiki
 atas cek langsung Agus: rangkaian mulus di tikungan, double track
 dan rel emplasemen stasiun besar dari data asli, klakson lokomotif
-ditahan.
+ditahan. Cek berikutnya: gambar emplasemen diperbaiki supaya tiap
+jalur terpisah terbaca, dan 23 sprite gerbong terakhir terpasang,
+semua 65 gerbong sekarang bersprite.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
@@ -415,6 +417,45 @@ Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
    1,2 detik tetap satu bunyi lalu berhenti saat dilepas,
    regresi gerbong Kereta Acak rute Jelajahi lolos, tanpa
    pageerror. Push dikerjakan Muse.
+
+### Perbaikan gambar emplasemen dan sprite gerbong terakhir. SELESAI
+
+1. Emplasemen tidak melebur lagi. Di screenshot Agus Jakarta Kota
+   jadi hamparan abu-abu raksasa: rumus pelebaran jarak lama
+   melengkung logaritma, jalur luar emplasemen cuma berjarak
+   sekitar 2 meter game, lebih sempit dari tanah relnya yang
+   digambar 5,2 meter. Sekarang jarak menyamping hampir lurus
+   mengikuti meter asli sampai 50 meter asli, baru dipadatkan
+   lagi buat depo dan cabang jauh; tanah rel sempit dan terang,
+   bantalan kayu tiap 2,6 meter diukur sepanjang jalurnya, dua
+   batang baja, rumput kelihatan di antara jalur. Ujung tiap
+   potong jalur dipaku di titik sambung aslinya supaya wesel
+   menyambung, tidak putus jadi potongan rel melayang. Data rel
+   asli tidak dibuang: jumlah jalur, urutan, dan bentuknya sama.
+   Double track tetap dua jalur jelas, empat jalur Jatinegara ke
+   Bekasi terpisah semua. Dicek visual satu-satu 12 stasiun,
+   pembanding Jakarta Kota dari sudut screenshot Agus persis
+   (CC 300 + 6 Gerbong Jerami, Gambir 404 m), Manggarai, Bogor,
+   layar HP juga. Gambar emplasemen terpadat 4,8 ms per bingkai
+   di Chromium headless, lebih ringan dari kode lama 6,5 ms.
+2. 23 sprite gerbong terakhir dari dua lembar Gemini Agus
+   terpasang: Hopper Gabah, Van Sayur Bogor, Gerbong Jerami,
+   Boks Kayu Cokelat, Datar Bata Merah, Gerbong Sapi, Domba,
+   Kuda, Gondola Kerikil, Hopper Pasir, Pendingin Ikan, Susu,
+   Buah, Pengangkut Mobil, Van, Datar Traktor, Jati, Karet,
+   Papan, Gerbong Derek, Kereta Kru, Tangki Minyak, Tangki CPO.
+   Data lamanya tidak berubah, cuma sprite dan gemuk penyesuai
+   tinggi. Semua 65 gerbong sekarang bersprite, gambar kode
+   tinggal cadangan selama sprite belum termuat. Piksel magenta
+   di 23 sprite baru nol hasil hitung, bukan cuma lihat.
+3. Tes Playwright lolos semua: alur pemain menu, Jelajahi,
+   lokomotif, gerbong, rute Jakarta Kota ke Bogor, Mulai,
+   throttle keyboard dan slider, rem spasi sampai berhenti,
+   klakson H ditahan lalu dilepas, jeda, keluar; sudut antar
+   gerbong tikungan Jakarta Kota terburuk 34,7 derajat; Kereta
+   Acak 520 susunan (13 kategori x 5 gaya x 8) selalu satu
+   kategori dan tidak lewat daya tarik; tanpa pageerror.
+   Push dikerjakan Muse, Agus cek langsung hasilnya.
 
 ### Irisan D. Sinyal, berhenti, bongkar
 
