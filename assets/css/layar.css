@@ -308,6 +308,15 @@
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .dock::-webkit-scrollbar { display: none; }
+/* Di PC barisan kartunya diseret pakai mouse (kejadian.js); di HP tetap
+   usap jari bawaan, jadi kursor tangan ini cuma untuk penunjuk halus.
+   Tombol kecil di kartu (Tambah, kurang, bintang) tetap kursor tunjuk. */
+@media (hover: hover) and (pointer: fine) {
+  .dock, .dock .card-main { cursor: grab; }
+  .dock.dragging, .dock.dragging .card-main, .dock.dragging button { cursor: grabbing; }
+}
+.dock.dragging { user-select: none; -webkit-user-select: none; }
+.dock.dragging .card { transform: none; }
 .cards { display: flex; gap: 12px; height: 100%; width: max-content; min-width: 100%; }
 .card {
   position: relative; background: #fff; border-radius: 18px; flex: 0 0 auto;

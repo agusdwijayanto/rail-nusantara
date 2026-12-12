@@ -4,7 +4,8 @@ Diperbarui 13 Desember 2026 dini hari atas arahan Agus: peta memakai map asli.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
-stasiun Jabodetabek dulu, lokomotif dan gerbong model Indonesia,
+stasiun Jabodetabek dulu lalu meluas ke seluruh Jawa sebelum pulau lain,
+lokomotif dan gerbong model Indonesia,
 peta memakai data asli, bukan gambar kira-kira.
 Bangun per irisan sesudah Agus setuju. Tiap irisan dites, Agus cek langsung,
 lalu di-push ke GitHub supaya link live ikut baru.
@@ -158,7 +159,7 @@ Terpecah per tanggung jawab, tidak balik satu file:
 - Mengemudi, sinyal, nilai berhenti, bongkar, balik arah.
 - Rute selesai, uang, XP, naik level, simpan, beli, kunci level.
 - Peta saat mengemudi. Jelajahi bebas peta asli.
-- Kereta kedua, wilayah di luar Jabodetabek.
+- Kereta kedua, perluasan peta seluruh Jawa, pulau lain sesudahnya.
 
 ## 2. PRD
 
@@ -214,7 +215,9 @@ menerima uang dan XP untuk membuka lokomotif dan gerbong berikutnya.
 - Gamepass, toko uang asli, pakaian.
 - Multiplayer, kereta pemain lain, bangun rel bebas.
 - Kereta kedua otomatis, tetap terkunci dulu.
-- Wilayah di luar Jabodetabek, tile peta dari server luar.
+- Wilayah di luar Jawa dulu. Perluasan sesudah Jabodetabek adalah
+  seluruh Jawa, baru pulau lain sesudah Jawa beres.
+- Tile peta dari server luar.
 
 ### 2.4 Kriteria berhasil
 

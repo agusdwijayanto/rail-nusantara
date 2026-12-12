@@ -107,6 +107,64 @@ $("#btnToWagons").addEventListener("click", function () {
   if (e.cat === "dmu") bukaRute("engine");
   else showScreen("wagon");
 });
+/* Barisan kartu bawah: di HP usap jari bawaan browser sudah jalan, di PC
+   tidak ada cara menyeretnya, jadi mouse ditambah di sini. Cuma pointerType
+   mouse yang diurus; sentuhan tidak disentuh sama sekali.
+   Ada ambang gerak 6 piksel: di bawah itu tidak ada yang dicegah, klik
+   biasa persis seperti semula. Begitu ambangnya lewat, gerakannya jadi
+   seretan dan klik yang lahir di ujung seretan ditahan sekali, jadi tombol
+   Tambah, kurang, bintang, atau kartu lokomotif tidak kepicu gara-gara
+   menyeret. Tahanan itu dibuang di pointerdown berikutnya, jadi klik
+   sesudah menyeret tidak ikut ketahan, dan klik papan ketik (detail 0)
+   tidak pernah ditahan. */
+function pasangSeretMouse(dock) {
+  var awal = null, tahanKlik = false;
+  function selesai() {
+    if (awal && awal.menyeret) tahanKlik = true;
+    awal = null;
+    dock.classList.remove("dragging");
+  }
+  dock.addEventListener("pointerdown", function (ev) {
+    tahanKlik = false;
+    awal = null;
+    if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+    if (dock.scrollWidth <= dock.clientWidth) return;
+    awal = { id: ev.pointerId, x: ev.clientX, gulir: dock.scrollLeft, menyeret: false };
+  });
+  /* gerak dan lepas didengar di window supaya seretan yang keluar dari
+     barisan kartu, atau dilepas di luar, tetap beres dan tidak nyangkut */
+  window.addEventListener("pointermove", function (ev) {
+    if (!awal || ev.pointerId !== awal.id) return;
+    if (!(ev.buttons & 1)) { selesai(); return; }
+    var dx = ev.clientX - awal.x;
+    if (!awal.menyeret) {
+      if (Math.abs(dx) < 6) return;
+      awal.menyeret = true;
+      dock.classList.add("dragging");
+      var pilihan = window.getSelection();
+      if (pilihan) pilihan.removeAllRanges();
+    }
+    ev.preventDefault();
+    dock.scrollLeft = awal.gulir - dx;
+  });
+  window.addEventListener("pointerup", function (ev) {
+    if (awal && ev.pointerId === awal.id) selesai();
+  });
+  window.addEventListener("pointercancel", function (ev) {
+    if (awal && ev.pointerId === awal.id) selesai();
+  });
+  window.addEventListener("blur", selesai);
+  dock.addEventListener("dragstart", function (ev) { if (awal) ev.preventDefault(); });
+  dock.addEventListener("click", function (ev) {
+    if (!tahanKlik || ev.detail === 0) return;
+    tahanKlik = false;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+}
+pasangSeretMouse($("#engineDock"));
+pasangSeretMouse($("#wagonDock"));
+
 /* tombol Rute, panel perjalanan siap, dan peta rute ada di rute.js */
 /* peta jelajahi asli: geser, cubit, roda, tombol tambah kurang */
 function zoomJelajahi(faktor) {
