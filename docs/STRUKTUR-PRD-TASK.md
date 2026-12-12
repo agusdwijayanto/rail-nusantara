@@ -1,6 +1,7 @@
 # Rail Nusantara — Struktur, PRD, Task
 
-Diperbarui 13 Desember 2026 dini hari atas arahan Agus: peta memakai map asli.
+Diperbarui 13 Desember 2026 atas arahan Agus: peta memakai map asli,
+irisan C mengemudi POV atas di rel asli selesai.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
@@ -80,7 +81,12 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
   lurus. Waktu, bayaran, dan XP diturunkan dari jarak itu.
 - Dunia mengemudi mengikuti bentuk rel asli yang diskalakan supaya
   perjalanan terasa pas dimainkan, tidak selama perjalanan aslinya.
-  Skala dicatat di data, bukan disembunyikan.
+  Skalanya dikunci di irisan C dan dicatat di assets/data/skala.js:
+  1 km rel asli = 90 meter dunia game, sekitar 1 : 11,1. Jakarta
+  Kota ke Bogor 55,0 km asli jadi 4.938 meter game, CC 201 dengan
+  2 gerbong kecepatan penuh 90 km/h sampai dalam 3 menit 28 detik
+  hasil tes. Keretanya sendiri tidak dipadatkan, lokomotif dan
+  gerbong digambar sepanjang meter aslinya.
 - Kalau data asli gagal diambil, dilaporkan apa adanya ke Agus.
   Tidak diam-diam balik ke gambar kira-kira.
 
@@ -108,13 +114,15 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
 Terpecah per tanggung jawab, tidak balik satu file:
 
 - index.html: struktur saja.
-- assets/css/: dasar, layar, responsif, random, rute.
+- assets/css/: dasar, layar, responsif, random, rute, mengemudi.
 - assets/js/: util, data kereta, keadaan, gambar kereta, sprite kereta,
   pemandangan, peta, depo, stasiun, kanvas, antarmuka, kejadian,
-  random, rute, mengemudi, simpan. Satu file satu tanggung jawab.
+  random, rute, mengemudi-dunia, mengemudi, simpan. Satu file satu
+  tanggung jawab.
 - assets/sprite/: PNG sprite lokomotif dan gerbong Indonesia.
 - assets/data/: data peta asli Jabodetabek hasil sederhanakan,
-  jaringan rel dan stasiun. Data pisah dari kode.
+  jaringan rel dan stasiun, dan skala dunia mengemudi. Data pisah
+  dari kode.
 - docs/STRUKTUR-PRD-TASK.md: dokumen ini ikut di repo.
 - README.md: link live biasa di atas, cara main, status, struktur,
   cara jalanin lokal, atribusi OpenStreetMap.
@@ -150,13 +158,26 @@ Terpecah per tanggung jawab, tidak balik satu file:
 - Panel Kereta Acak kayak Drive, kategori tidak campur.
 - Layout samain Drive, panel tidak kepotong, kartu bisa digeser.
 - File terpecah, repo publik dan GitHub Pages live, README ada link.
-- Jelajahi masih peta gambar kira-kira 12 stasiun. Diganti peta asli
-  di irisan B.
+- Pilih rute Titik Awal dan Tujuan di peta asli OpenStreetMap,
+  garis rute mengikuti rel asli, ringkasan waktu berhenti bayaran
+  XP, Jelajahi peta asli yang sama (irisan B).
+- Tiap kategori gerbong isinya 5, kartu bawah bisa diseret mouse
+  di PC dan usap jari di HP.
+- Mengemudi POV atas di rel asli (irisan C): kamera mengikuti
+  kereta dari atas, skala 1 km asli = 90 m game, stasiun berpapan
+  nama di titik relnya, sawah sungai jalan rumah atap merah dan
+  pohon di sekitar rel, sprite rangkaian utuh mengikuti lengkung.
+  Panel throttle dan brake persen bisa diseret mouse dan jari,
+  jarum dan angka km/h, lampu, klakson bunyi, jeda, keluar ke rute
+  dengan rangkaian utuh. Keyboard PC: W S atau panah atas bawah
+  throttle, spasi rem penuh, H klakson. Fisika: tarik, meluncur,
+  rem sampai berhenti penuh, batas kecepatan lokomotif, berat
+  rangkaian berpengaruh. Berhenti di stasiun terdeteksi sederhana,
+  sampai tujuan tampil panel sederhana tanpa uang dan XP dulu.
 
 ### 1.7 Yang belum jadi
 
-- Irisan B sedang jalan: titik awal, tujuan, peta asli, ringkasan.
-- Mengemudi, sinyal, nilai berhenti, bongkar, balik arah.
+- Sinyal, nilai berhenti, bongkar, balik arah (irisan D).
 - Rute selesai, uang, XP, naik level, simpan, beli, kunci level.
 - Peta saat mengemudi. Jelajahi bebas peta asli.
 - Kereta kedua, perluasan peta seluruh Jawa, pulau lain sesudahnya.
@@ -242,7 +263,7 @@ Per irisan, dites, Agus cek, push, baru lanjut.
 Panel Kereta Acak kayak Drive, 13 kategori termasuk Bahan kimia,
 Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
 
-### Irisan B. Pilih rute dengan peta asli. SEDANG JALAN
+### Irisan B. Pilih rute dengan peta asli. SELESAI
 
 1. Ambil data OpenStreetMap Jabodetabek dari ekstrak Geofabrik Jawa:
    rel asli, stasiun asli, pantai sungai jalan besar seperlunya.
@@ -258,16 +279,38 @@ Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
    tujuan terkunci tidak bisa dipilih, kembali rangkaian utuh,
    peta digeser, atribusi kelihatan. Push, link live 200.
 
-### Irisan C. Mengemudi POV atas di rel asli
+### Irisan C. Mengemudi POV atas di rel asli. SELESAI
 
-1. Dunia POV atas mengikuti kereta: jalur rel asli diskalakan,
-   stasiun di titik aslinya, sawah sungai bangunan Indonesia,
-   sprite rangkaian utuh lokomotif di depan.
-2. Panel throttle brake persen, jarum dan angka km/h, lampu klakson.
-3. Fisika sederhana: throttle, meluncur, brake, batas kecepatan
-   lokomotif, berat rangkaian berpengaruh.
-4. Tes: kereta mengikuti rel tanpa keluar jalur, berhenti penuh,
-   kecepatan tidak lewat batas. Push, link live 200.
+1. Dunia POV atas mengikuti kereta: jalur rel asli diskalakan
+   1 km asli = 90 m game (assets/data/skala.js), stasiun di titik
+   aslinya dengan peron dan papan nama, sungai jalan dan pantai
+   data asli yang sama, sawah kebun rumah atap merah dan pohon
+   hiasan yang tidak menimpa rel, sungai, atau jalan. Sprite
+   rangkaian utuh lokomotif di depan mengikuti lengkung, KRL
+   JR 205 tanpa gerbong juga jalan. Tombol Mulai langsung masuk
+   layar mengemudi, panel perjalanan siap lama dihapus.
+2. Panel throttle brake persen bisa diseret mouse dan jari, jarum
+   dan angka km/h, lampu, klakson dua nada bunyi, penanda stasiun
+   berikut dan jaraknya, jeda, keluar ke rute rangkaian utuh.
+   Keyboard: W S atau panah atas bawah throttle, spasi rem penuh,
+   H klakson, petunjuk tombol kecil tampil.
+3. Fisika sederhana: throttle, meluncur, brake sampai berhenti
+   penuh, batas kecepatan lokomotif tidak lewat, berat rangkaian
+   berpengaruh. Berhenti penuh di dekat stasiun menampilkan
+   namanya, sampai tujuan panel sederhana tanpa uang dan XP.
+   Nilai ketepatan, sinyal, bongkar, Rute Selesai tetap irisan
+   D dan E.
+4. Tes Playwright 1220x586 dan HP miring 844x390 lolos semua:
+   CC 201 + 2 gerbong Jakarta Kota ke Bogor, throttle diseret
+   kecepatan naik dari 0, lepas throttle meluncur turun, brake
+   sampai 0, kecepatan tertinggi teramati 90 km/h pas batas
+   CC 201, kecepatan penuh sampai Bogor 3 menit 28 detik,
+   klakson kepicu dan bunyi, berhenti di Gambir terdeteksi,
+   rangkaian berat lebih lambat naik dan lebih lama berhenti,
+   keluar rangkaian utuh, KRL JR 205 langsung rute lalu mengemudi
+   batas 100 km/h. Regresi menu, lokomotif, 13 kategori isi 5
+   seret mouse, Kereta Acak, rute, Jelajahi tetap jalan. Rute lain
+   dan arah balik juga dites sampai. Push dikerjakan Muse.
 
 ### Irisan D. Sinyal, berhenti, bongkar
 

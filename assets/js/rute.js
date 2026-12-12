@@ -6,7 +6,7 @@
    panjang rel aslinya, garis rute menyala mengikuti rel itu.
    Waktu, bayaran, dan XP angka permainan yang diturunkan dari
    jarak asli, jumlah berhenti, kereta, dan jumlah gerbong.
-   Mengemudi belum ada; Mulai membuka panel perjalanan siap.
+   Mulai membuka layar mengemudi (mengemudi.js).
    ================================================================ */
 
 var LEVEL_PEMAIN = 1;
@@ -188,32 +188,6 @@ function pilihStasiunRute(id) {
   if (baris) baris.scrollIntoView({ block: "nearest" });
 }
 
-function bukaPanelSiap() {
-  var e = selectedEngine(), r = ruteSekarang();
-  if (!e || !r) return;
-  var nama = state.consist.map(function (id) { return ALL_WAGONS[id].name; });
-  var rangkaian = e.cat === "dmu"
-    ? e.name + " (unit tetap)"
-    : e.name + " (" + ENGINE_CATS[e.cat] + ")";
-  var lewat = r.stasiun.slice(1, -1).map(function (id) { return stasiunById(id).name; });
-  $("#routeTitle").textContent =
-    stasiunById(r.awal).name + " ke " + stasiunById(r.tujuan).name;
-  $("#routeSummary").innerHTML =
-    "<span>Rangkaian</span> &nbsp;" + rangkaian + "<br>" +
-    (e.cat === "dmu" ? "" :
-      "<span>Gerbong</span> &nbsp;" + (nama.length ? nama.length + " &middot; " + nama.join(", ") : "tanpa gerbong") + "<br>") +
-    "<span>Dari</span> &nbsp;" + stasiunById(r.awal).name + "<br>" +
-    "<span>Tujuan</span> &nbsp;" + stasiunById(r.tujuan).name +
-    (lewat.length ? " &middot; lewat " + lewat.join(", ") : "") + "<br>" +
-    "<span>Jarak rel</span> &nbsp;" + formatKm(r.km) + "<br>" +
-    "<span>Berhenti</span> &nbsp;" + r.berhenti + "<br>" +
-    "<span>Waktu</span> &nbsp;" + formatWaktu(r.waktu) + "<br>" +
-    "<span>Bayaran</span> &nbsp;" + formatRp(r.bayaran) + "<br>" +
-    "<span>XP</span> &nbsp;" + r.xp.toLocaleString("id-ID");
-  drawRouteArt();
-  $("#routeModal").classList.add("open");
-  $("#btnCloseRoute").focus();
-}
 
 /* ---------- tombol layar rute ---------- */
 $("#btnRoute").addEventListener("click", function () {
@@ -226,7 +200,7 @@ $("#btnRuteLanjut").addEventListener("click", function () {
     renderRute();
     $("#ruteDaftar").scrollTop = 0;
   } else {
-    bukaPanelSiap();
+    bukaMengemudi();
   }
 });
 $("#btnRuteGanti").addEventListener("click", function () {
@@ -241,14 +215,6 @@ $("#btnRuteKembali").addEventListener("click", function () {
     showScreen(state.rute.dari);
   }
 });
-$("#btnCloseRoute").addEventListener("click", function () { $("#routeModal").classList.remove("open"); });
-$("#routeModal").addEventListener("click", function (ev) {
-  if (ev.target === this) this.classList.remove("open");
-});
-document.addEventListener("keydown", function (ev) {
-  if (ev.key === "Escape") $("#routeModal").classList.remove("open");
-});
-
 /* ---------- peta rute: geser, cubit, roda, ketuk stasiun ---------- */
 function pandanganRute() {
   if (!state.rute.view) state.rute.view = petaPandanganAwal();

@@ -120,6 +120,11 @@ function drawScene(time, dt) {
     c.restore();
     var pv = fitCanvas($("#rutePeta"));
     drawPetaRute(pv.c, pv.w, pv.h, pandanganRute(), pilihanPetaRute());
+  } else if (state.screen === "mengemudi") {
+    v = fitCanvas($("#mengemudiCanvas")); c = v.c;
+    var em3 = drawMengemudi(c, v.w, v.h, time, dt);
+    updateSmoke(c, em3, time, dt);
+    drawSkyLife(c, v.w, v.h, time);
   }
 }
 var lastFrame = 0;
@@ -128,6 +133,7 @@ function loop(time) {
   lastFrame = time;
   if (state.screen === "engine" && state.turnDir && !reducedMotion)
     state.turnAngle += state.turnDir * dt * .38;
+  if (state.screen === "mengemudi") updateMengemudi(dt);
   drawScene(time, dt);
   requestAnimationFrame(loop);
 }

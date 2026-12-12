@@ -25,18 +25,28 @@ Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan tanpa akun.
   jaraknya dihitung dari panjang rel, dan ringkasannya menampilkan waktu,
   jumlah berhenti, bayaran, dan XP. Tujuan yang masih terkunci level
   ditandai. KRL sebagai unit tetap langsung masuk ke rute tanpa gerbong
-  bebas. Tombol Mulai saat ini membuka panel perjalanan siap.
+  bebas.
+- **Mengemudi POV atas di rel asli**: tombol Mulai menjalankan kereta di
+  jalur rel asli rute terpilih, dipadatkan 1 km asli = 90 meter game
+  supaya Jakarta Kota ke Bogor sekitar 3,5 menit kecepatan penuh.
+  Kamera mengikuti kereta dari atas, rangkaian utuh mengikuti lengkung
+  rel, stasiun berpapan nama di titik aslinya, sawah, sungai, jalan,
+  rumah atap merah, dan pohon di sekitar rel. Panel throttle dan brake
+  persen bisa diseret mouse dan jari, ada jarum dan angka km/h, lampu,
+  klakson, jeda, dan penanda stasiun berikut. Di PC bisa juga pakai
+  keyboard: W/S throttle, spasi rem penuh, H klakson. Berat rangkaian
+  berpengaruh dan kecepatan tidak lewat batas lokomotif.
 - **Peta Jelajahi Jabodetabek**: rel, posisi 12 stasiun, garis pantai,
   sungai, dan jalan besar dari data asli OpenStreetMap. Peta bisa digeser
   dan diperbesar, semua stasiunnya berlabel.
 
 ## Status
 
-Irisan B sudah jadi: pilih rute titik awal dan tujuan, peta asli
-OpenStreetMap untuk rute dan Jelajahi, garis rute mengikuti rel asli, dan
-ringkasan perjalanan. Game ini dibangun per irisan dan belum selesai.
-Yang belum jadi dan menyusul: mengemudi dengan throttle dan rem, sinyal,
-nilai berhenti, bongkar muatan, dan layar Route Completed. Rencana
+Irisan C sudah jadi: mengemudi POV atas di rel asli dengan throttle,
+rem, klakson, dan fisika sederhana, sesudah pilih rute di peta asli
+OpenStreetMap di irisan B. Game ini dibangun per irisan dan belum
+selesai. Yang belum jadi dan menyusul: sinyal, nilai berhenti, bongkar
+muatan, uang dan XP, dan layar Rute Selesai. Rencana
 lengkapnya ada di [docs/STRUKTUR-PRD-TASK.md](docs/STRUKTUR-PRD-TASK.md).
 
 ## Data peta
@@ -44,7 +54,8 @@ lengkapnya ada di [docs/STRUKTUR-PRD-TASK.md](docs/STRUKTUR-PRD-TASK.md).
 Data peta © OpenStreetMap contributors, berlisensi ODbL. Data Jabodetabek
 diambil dari ekstrak Geofabrik Jawa, disederhanakan, lalu dibundel di
 `assets/data/jabodetabek.js`, jadi game tidak memuat tile peta dari server
-luar. Atribusi OpenStreetMap juga tampil di peta rute dan Jelajahi.
+luar. Atribusi OpenStreetMap juga tampil di peta rute, Jelajahi, dan layar
+mengemudi.
 
 ## Struktur file
 
@@ -56,8 +67,10 @@ assets/css/
   responsif.css             penyesuaian ukuran layar
   random.css                panel Kereta Acak
   rute.css                  layar pilih rute dan peta jaringan
+  mengemudi.css             layar dan panel mengemudi
 assets/data/
   jabodetabek.js            data peta asli OpenStreetMap Jabodetabek
+  skala.js                  skala dan fisika dunia mengemudi
 assets/js/
   util.js                   alat bantu kecil
   data-kereta.js            data lokomotif, gerbong, kategori
@@ -72,6 +85,8 @@ assets/js/
   antarmuka.js              panel, kartu, tab
   random.js                 panel Kereta Acak
   rute.js                   titik awal, tujuan, dan hitung rute
+  mengemudi-dunia.js        jalur rel asli dan dunia POV atas
+  mengemudi.js              fisika, kamera, dan panel mengemudi
   kejadian.js               klik, ketuk, geser
 assets/sprite/              gambar lokomotif dan gerbong (PNG)
 docs/STRUKTUR-PRD-TASK.md   dokumen struktur, PRD, dan task

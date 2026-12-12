@@ -1,0 +1,156 @@
+/* ================= Mengemudi (irisan C) =================
+   Panel kanan bawah seperti screenshot Drive: slider throttle
+   persen di kiri, jarum dan angka km/h di tengah, lampu dan
+   klakson, slider brake persen di kanan. */
+#mengemudiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.target-pil {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 12;
+  display: flex; align-items: center; gap: 9px;
+  background: var(--panel); color: #fff; border-radius: 99px;
+  padding: 0 20px 0 14px; height: 46px; white-space: nowrap;
+  box-shadow: 0 10px 22px rgba(16,32,24,.30);
+  font-family: "Baloo 2", sans-serif; font-size: 17px; font-weight: 800;
+}
+.target-pil b { color: #ffd166; font-variant-numeric: tabular-nums; }
+.target-pil svg { flex: 0 0 auto; }
+
+.stasiun-tulisan {
+  position: absolute; top: 76px; left: 50%; z-index: 12;
+  transform: translate(-50%, -8px);
+  background: #fff; color: var(--ink); border-radius: 16px;
+  padding: 10px 22px; white-space: nowrap;
+  font-family: "Baloo 2", sans-serif; font-size: 21px; font-weight: 800;
+  box-shadow: 0 14px 30px rgba(16,32,24,.32);
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+.stasiun-tulisan.tampil { opacity: 1; transform: translate(-50%, 0); }
+
+.panel-kemudi {
+  position: absolute; z-index: 13;
+  right: 16px; bottom: calc(14px + var(--safe-b));
+  display: flex; align-items: stretch; gap: 6px;
+  background: rgba(19, 30, 27, .82);
+  border: 1px solid var(--panel-line);
+  border-radius: 30px; padding: 16px 18px 12px;
+  box-shadow: 0 22px 48px rgba(10,24,17,.42);
+  color: #fff; user-select: none; -webkit-user-select: none;
+}
+
+/* slider tegak: --v 0 sampai 100 dari mengemudi.js */
+.tuas { display: flex; flex-direction: column; align-items: center; width: 64px; }
+.tuas-jalur {
+  --v: 0;
+  position: relative; width: 52px; height: 168px;
+  touch-action: none; cursor: grab; border-radius: 16px;
+}
+.tuas-jalur.diseret { cursor: grabbing; }
+.tuas-jalur:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 1px; }
+.tuas-jalur::before {
+  content: ""; position: absolute; left: 50%; top: 15px; bottom: 15px;
+  width: 6px; margin-left: -3px; border-radius: 99px;
+  background: rgba(255,255,255,.92);
+}
+.tuas-jalur .tuas-isi {
+  position: absolute; left: 50%; bottom: 15px;
+  width: 6px; margin-left: -3px; border-radius: 99px;
+  height: calc((100% - 30px) * var(--v) / 100);
+}
+.tuas-gas .tuas-isi { background: var(--green-hi); }
+.tuas-rem .tuas-isi { background: #e05a4a; }
+.tuas-jalur .tuas-knob {
+  position: absolute; left: 50%;
+  bottom: calc(15px + (100% - 30px) * var(--v) / 100);
+  width: 38px; height: 24px; border-radius: 9px;
+  transform: translate(-50%, 50%);
+  background: linear-gradient(180deg, #9aa79f, #67766d);
+  box-shadow: 0 3px 0 rgba(8,16,12,.65), inset 0 2px 0 rgba(255,255,255,.45);
+  pointer-events: none;
+}
+.tuas-jalur .tuas-knob::after {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 50%;
+  height: 3px; margin-top: -1.5px; border-radius: 99px;
+  background: rgba(20,32,26,.55);
+}
+.tuas-nama { margin-top: 5px; font-size: 12.5px; font-weight: 800; color: #c6d4ca; }
+.tuas-angka {
+  font-family: "Baloo 2", sans-serif; font-size: 18px; font-weight: 800; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.speedo { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 2px; }
+.speedo canvas { width: 176px; height: 128px; }
+.kecepatan { display: flex; align-items: baseline; gap: 6px; margin-top: -6px; }
+.kecepatan b {
+  font-family: "Baloo 2", sans-serif; font-size: 46px; font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.kecepatan span { font-size: 14px; font-weight: 800; color: #c6d4ca; }
+
+.kemudi-tombol {
+  display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 4px;
+}
+.kemudi-tombol button {
+  width: 54px; height: 54px; border: 0; border-radius: 50%; cursor: pointer;
+  background: #fff; color: var(--dark);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 0 rgba(8,16,12,.55), 0 10px 20px rgba(10,24,17,.3);
+  transition: transform .07s ease, background .15s ease, color .15s ease;
+}
+.kemudi-tombol button:active { transform: translateY(3px); }
+.kemudi-tombol button.nyala { background: #ffe3a1; color: #7c5510; }
+.kemudi-tombol button.bunyi { background: #ffd166; color: #6b4a08; }
+
+.petunjuk-tombol {
+  position: absolute; left: 16px; bottom: calc(14px + var(--safe-b)); z-index: 12;
+  background: var(--panel-soft); color: #e6efe7; border-radius: 99px;
+  padding: 8px 16px; font-size: 13px; font-weight: 800; white-space: nowrap;
+}
+.mengemudi-atribusi {
+  position: absolute; left: 16px; bottom: calc(56px + var(--safe-b)); z-index: 12;
+  background: rgba(19,30,27,.55); color: rgba(255,255,255,.85); border-radius: 8px;
+  padding: 3px 8px; font-size: 10.5px; font-weight: 700;
+}
+
+.tombol-lembut {
+  margin-top: 10px; width: 100%; height: 50px; border: 0; border-radius: 15px;
+  cursor: pointer; background: #e7ede4; color: var(--ink);
+  font-family: "Baloo 2", sans-serif; font-size: 17px; font-weight: 800;
+}
+.tombol-lembut:hover { background: #dbe5d8; }
+
+/* HP miring dan layar pendek: panel dipadatkan, tetap bisa diseret */
+@media (orientation: landscape) and (max-height: 480px) {
+  .panel-kemudi { right: 10px; bottom: calc(8px + var(--safe-b)); padding: 10px 12px 8px; border-radius: 24px; gap: 2px; }
+  .tuas { width: 54px; }
+  .tuas-jalur { height: 118px; width: 48px; }
+  .tuas-nama { font-size: 11px; margin-top: 3px; }
+  .tuas-angka { font-size: 15px; }
+  .speedo canvas { width: 128px; height: 93px; }
+  .kecepatan { margin-top: -4px; }
+  .kecepatan b { font-size: 34px; }
+  .kemudi-tombol { gap: 10px; }
+  .kemudi-tombol button { width: 46px; height: 46px; }
+  .target-pil { top: 10px; height: 40px; font-size: 15px; padding: 0 16px 0 11px; }
+  .stasiun-tulisan { top: 60px; font-size: 18px; padding: 8px 18px; }
+  .petunjuk-tombol { display: none; }
+  .mengemudi-atribusi { bottom: calc(8px + var(--safe-b)); left: 10px; }
+}
+
+/* HP tegak: panel selebar layar di bawah */
+@media (orientation: portrait) and (max-width: 860px) {
+  .panel-kemudi {
+    left: 10px; right: 10px; bottom: calc(10px + var(--safe-b));
+    justify-content: space-between; padding: 12px 10px 9px; border-radius: 26px;
+  }
+  .tuas { width: 58px; }
+  .tuas-jalur { height: 132px; }
+  .speedo canvas { width: 132px; height: 96px; }
+  .kecepatan b { font-size: 36px; }
+  .kemudi-tombol button { width: 48px; height: 48px; }
+  .target-pil { top: 78px; font-size: 15px; height: 42px; }
+  .stasiun-tulisan { top: 132px; font-size: 18px; }
+  .petunjuk-tombol { display: none; }
+  .mengemudi-atribusi { bottom: auto; top: 128px; left: 10px; }
+}
