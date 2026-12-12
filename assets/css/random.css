@@ -1,0 +1,107 @@
+/* ================= Panel Kereta Acak (irisan A) =================
+   Mengikuti screenshot referensi di Drive: lapisan gelap tembus
+   pandang di sisi kanan, judul di kiri, Done dan X di kanan atas,
+   pilihan berbentuk pil (terpilih putih bercentang, yang lain
+   gelap tembus pandang), tombol hijau besar Acak Lagi di bawah.
+   Pil Level di atas tetap kelihatan; isi panel bisa digeser di
+   dalam kalau layarnya pendek, tombol Acak Lagi tetap di bawah. */
+.panel-acak {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 11;
+  width: clamp(400px, 48vw, 600px);
+  display: none; flex-direction: column;
+  background: rgba(13, 20, 18, .78);
+  padding: calc(var(--top) + var(--top-h) + 14px) 26px calc(16px + var(--safe-b));
+  color: #fff;
+}
+.panel-acak.open { display: flex; animation: acak-masuk .22s ease; }
+@keyframes acak-masuk {
+  from { transform: translateX(36px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.acak-kepala { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.acak-kepala h2 {
+  margin: 0; flex: 1; min-width: 0;
+  font-family: "Baloo 2", sans-serif; font-size: 25px; font-weight: 800; line-height: 1.1;
+}
+.acak-done {
+  border: 0; cursor: pointer; height: 44px; padding: 0 26px; border-radius: 99px;
+  background: rgba(255,255,255,.20); color: #fff;
+  font-family: "Baloo 2", sans-serif; font-size: 17px; font-weight: 800;
+  transition: background .15s ease, transform .08s ease;
+}
+.acak-done:hover { background: rgba(255,255,255,.34); }
+.acak-done:active { transform: translateY(2px); }
+.acak-tutup {
+  width: 44px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255,255,255,.20); color: #fff; display: grid; place-items: center;
+  transition: background .15s ease, transform .08s ease;
+}
+.acak-tutup:hover { background: rgba(255,255,255,.34); }
+.acak-tutup:active { transform: scale(.93); }
+
+.acak-isi {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  margin-top: 16px; padding-right: 2px;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent;
+}
+.acak-isi h3 {
+  margin: 20px 0 10px; font-size: 15.5px; font-weight: 800; color: #fff;
+}
+.pil-baris { display: flex; flex-wrap: wrap; gap: 8px; }
+.pil-acak {
+  border: 0; cursor: pointer; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 19px; background: rgba(255,255,255,.16); color: #eaf5ec;
+  font-size: 15px; font-weight: 800; white-space: nowrap;
+  transition: background .15s ease, color .15s ease, transform .08s ease;
+}
+.pil-acak:hover { background: rgba(255,255,255,.28); color: #fff; }
+.pil-acak:active { transform: translateY(2px); }
+.pil-acak .centang { display: none; }
+.pil-acak.terpilih { background: #fff; color: var(--ink); }
+.pil-acak.terpilih .centang { display: block; }
+
+.acak-lagi {
+  flex: 0 0 auto; width: 100%; height: 60px; margin-top: 16px;
+  border-radius: 17px; font-size: 21px;
+}
+
+/* Layar miring tidak tinggi (termasuk 1220x586 dan 1264x720) */
+@media (orientation: landscape) and (max-height: 780px) {
+  .panel-acak { padding: calc(var(--top) + var(--top-h) + 10px) 22px calc(12px + var(--safe-b)); }
+  .acak-kepala h2 { font-size: 22px; }
+  .acak-done { height: 40px; padding: 0 22px; font-size: 16px; }
+  .acak-tutup { width: 40px; height: 40px; }
+  .acak-isi { margin-top: 12px; }
+  .acak-isi h3 { margin: 15px 0 8px; font-size: 14.5px; }
+  .pil-baris { gap: 7px; }
+  .pil-acak { padding: 8px 16px; font-size: 14px; }
+  .acak-lagi { height: 54px; margin-top: 12px; font-size: 19px; }
+}
+/* HP miring / layar pendek: panel lebih lebar, isinya dipadatkan */
+@media (orientation: landscape) and (max-height: 540px) {
+  .panel-acak { width: clamp(360px, 56vw, 520px); padding: calc(var(--top) + var(--top-h) + 8px) 18px calc(10px + var(--safe-b)); }
+  .acak-kepala h2 { font-size: 19px; }
+  .acak-done { height: 36px; padding: 0 18px; font-size: 15px; }
+  .acak-tutup { width: 36px; height: 36px; }
+  .acak-isi { margin-top: 9px; }
+  .acak-isi h3 { margin: 11px 0 6px; font-size: 13.5px; }
+  .pil-baris { gap: 6px; }
+  .pil-acak { padding: 6.5px 13px; font-size: 13px; }
+  .acak-lagi { height: 48px; margin-top: 10px; font-size: 17.5px; border-radius: 14px; }
+}
+/* HP tegak: panel menutup layar penuh di atas tombol hijau bawah */
+@media (orientation: portrait) and (max-width: 860px) {
+  .panel-acak {
+    left: 0; width: auto; z-index: 25;
+    background: rgba(13, 20, 18, .88);
+    padding: 18px 18px calc(14px + var(--safe-b));
+  }
+  .acak-kepala h2 { font-size: 22px; }
+  .pil-acak { padding: 9px 16px; font-size: 14px; }
+  .acak-lagi { height: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-acak.open { animation: none; }
+  .pil-acak, .acak-done, .acak-tutup { transition: none; }
+}

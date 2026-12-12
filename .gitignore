@@ -1,0 +1,21 @@
+# Rahasia
+.env
+.env.*
+*.pem
+*.key
+credentials*
+*secret*
+*token*
+
+# Hasil generate dan sampah sistem
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+node_modules/
+__pycache__/
+.space-build/
+.space-build-cvm/
+.space-build-cloudflare/
+.harness/
+audits/
