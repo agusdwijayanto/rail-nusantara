@@ -65,8 +65,10 @@ function updateSmoke(c, emitter, time, dt) {
 }
 
 function exploreScale(w, h) {
-  if (portraitLayout()) return Math.max(w / 680, h / 1030);
-  return clamp(Math.min(w / 1580, h / 980) * 1.06, .5, 1.1);
+  var dasar = portraitLayout()
+    ? Math.max(w / 920, h / (WORLD.h * .9))
+    : clamp(Math.min(w / (WORLD.w * .96), h / (WORLD.h * .94)), .26, 1);
+  return dasar * state.exploreZoom;
 }
 function clampPan(w, h) {
   var s = exploreScale(w, h), hw = w / s / 2, hh = h / s / 2;
@@ -75,17 +77,20 @@ function clampPan(w, h) {
 }
 function drawScene(time, dt) {
   var v, c;
+  function dasarRumput() { c.fillStyle = "#84b064"; c.fillRect(0, 0, v.w, v.h); }
   if (state.screen === "menu") {
     v = fitCanvas($("#menuCanvas")); c = v.c;
-    var s = Math.max(v.w / 1320, v.h / 870);
-    var cx = portraitLayout() ? 840 : 800;
+    dasarRumput();
+    var s = Math.max(v.w / WORLD.w, v.h / WORLD.h) * 1.18;
     c.save();
-    c.translate(v.w / 2, v.h / 2); c.scale(s, s); c.translate(-cx, -490);
+    c.translate(v.w / 2, v.h / 2); c.scale(s, s);
+    c.translate(-duniaX(portraitLayout() ? 0 : 2), -duniaY(-2));
     drawMapCached(c, false);
     c.restore();
     drawSkyLife(c, v.w, v.h, time);
   } else if (state.screen === "explore") {
     v = fitCanvas($("#exploreCanvas")); c = v.c;
+    dasarRumput();
     clampPan(v.w, v.h);
     var es = exploreScale(v.w, v.h);
     c.save();
@@ -103,6 +108,18 @@ function drawScene(time, dt) {
     var em2 = drawStationScene(c, v.w, v.h, time);
     updateSmoke(c, em2, time, dt);
     drawSkyLife(c, v.w, v.h, time);
+  } else if (state.screen === "rute") {
+    /* latar peta asli yang sama, diburamkan CSS seperti Drive */
+    v = fitCanvas($("#ruteLatar")); c = v.c;
+    dasarRumput();
+    var rs = Math.max(v.w / WORLD.w, v.h / WORLD.h) * 1.25;
+    c.save();
+    c.translate(v.w / 2, v.h / 2); c.scale(rs, rs);
+    c.translate(-duniaX(2), -duniaY(-2));
+    drawMapCached(c, false);
+    c.restore();
+    var pv = fitCanvas($("#rutePeta"));
+    drawPetaRute(pv.c, pv.w, pv.h, pandanganRute(), pilihanPetaRute());
   }
 }
 var lastFrame = 0;
@@ -136,7 +153,7 @@ function drawMenuArt() {
 
   var e = $("#exploreArt").getContext("2d");
   e.save();
-  e.translate(220, 220); e.scale(.50, .50); e.translate(-820, -430);
+  e.translate(220, 220); e.scale(.235, .235); e.translate(-duniaX(2), -duniaY(-2));
   drawMap(e, { labels: false });
   e.restore();
 }
@@ -189,7 +206,7 @@ var mapCaches = {};
 function drawMapCached(c, labels) {
   var key = labels ? "labels" : "plain";
   if (!mapCaches[key]) {
-    var s = 1.5, cv = document.createElement("canvas");
+    var s = 1.25, cv = document.createElement("canvas");
     cv.width = (WORLD.w + 400) * s; cv.height = (WORLD.h + 400) * s;
     var cc = cv.getContext("2d");
     cc.scale(s, s); cc.translate(200, 200);

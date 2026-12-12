@@ -1,267 +1,295 @@
 # Rail Nusantara — Struktur, PRD, Task
 
-Sumber: 41 screenshot Streamlined dari Drive Agus, dibaca urut dari awal.
+Diperbarui 13 Desember 2026 dini hari atas arahan Agus: peta memakai map asli.
+
+Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
-stasiun Jabodetabek dulu, lokomotif dan gerbong model Indonesia.
-Dokumen ini belum perintah bangun. Bangun per irisan sesudah Agus setuju.
+stasiun Jabodetabek dulu, lokomotif dan gerbong model Indonesia,
+peta memakai data asli, bukan gambar kira-kira.
+Bangun per irisan sesudah Agus setuju. Tiap irisan dites, Agus cek langsung,
+lalu di-push ke GitHub supaya link live ikut baru.
+Kalau butuh gambar atau sprite baru, minta Agus buatkan di Gemini dengan
+prompt dari Muse, seperti lembar lokomotif dan gerbong sebelumnya.
+
+Repo publik: https://github.com/agusdwijayanto/rail-nusantara
+Main langsung: https://agusdwijayanto.github.io/rail-nusantara/
 
 ## 1. STRUKTUR
 
 ### 1.1 Alur layar, urut seperti screenshot Drive
 
 1. Layar muat. Screenshot 1: Loading game, tahap DATA, GAME, ASSETS.
-2. Menu utama. Screenshot 2: latar dunia buram, judul besar di tengah atas,
-   dua pilihan bundar Drive dan Explore.
-3. Pilih lokomotif. Screenshot 3 sampai 6: tab DMU, STEAM, DIESEL bisa
-   digeser panah, langkah Pick an engine aktif, 2nd engine terkunci,
-   panel Choose an engine di kanan, kartu lokomotif di bawah, tombol hijau
-   Wagons di kanan bawah, filter dan cari di kiri bawah, kontrol meja putar
-   dan Stop di tengah bawah, ikon dadu di kiri tombol hijau.
-4. Pilih gerbong. Screenshot 7 sampai 21: kategori muatan digeser panah,
-   panel Length dan Weight di kiri atas, panel Choose a wagon di kanan,
-   Flip dan Remove di tengah bawah, dadu di kiri tombol hijau Route,
-   kartu gerbong di bawah.
-5. Random train. Screenshot 22: panel kategori muatan, Special wagon,
-   Style, tombol Reroll, Done, dan X.
-6. Pilih titik awal. Screenshot 23 sampai 28: panel Starting Point di kiri,
-   peta jaringan di kanan bisa digeser, tombol Pick a destination mati
-   sebelum tujuan dipilih, ringkasan Time, Stops, Pay, XP kosong.
-7. Pilih tujuan. Screenshot 29: panel Destination, daftar tujuan dengan
-   bayaran, waktu, jumlah berhenti, kunci level, peta menandai titik awal
-   dan tujuan, ringkasan Time, Stops, Pay, XP, tombol hijau Start.
-8. Mengemudi. Screenshot 30, 31, 35, 36, 39, 40: dunia penuh, panel kontrol
-   kanan bawah berisi throttle persen, brake persen, jarum kecepatan km/h,
-   ikon lampu, klakson, kamera, dan kontrol lain. Penanda jarak ke target.
-9. Peta saat mengemudi. Screenshot 32, 37, 38: peta besar menutup layar,
-   garis rute, nama stasiun, Next tujuan berikutnya, zoom tambah kurang,
-   tombol pusatkan, cari, dan X.
-10. Toko. Screenshot 33: tab Gamepasses, Gulden, Clothing. Ini bagian
-    Roblox, bukan inti gameplay.
-11. Balik arah lokomotif. Screenshot 34: dialog Reverse the engine,
-    pilihan Engine runs backwards dan Engine faces forward, Yes dan No.
-    Screenshot 39: penanda Tap to reverse di titik balik.
-12. Berhenti dan bongkar. Screenshot 35: penanda angka di stasiun.
-    Screenshot 36: tulisan Stopped at nama tempat. Screenshot 40:
-    Tap to unload livestock, ketuk untuk bongkar muatan.
-13. Rute selesai. Screenshot 41: panel Route Completed berisi Stops
-    Completed, Stopping Accuracy, Signal Bonus, Total uang dan XP,
-    pertanyaan lanjut mengemudi, tombol Continue dan Leave.
+2. Menu utama. Screenshot 2: latar dunia buram, judul besar tengah atas,
+   dua pilihan bundar Mengemudi dan Jelajahi.
+3. Pilih lokomotif. Screenshot 3 sampai 6: tab Uap, Diesel, DMU digeser
+   panah, langkah Pilih lokomotif aktif, Lokomotif kedua terkunci, panel
+   kanan, kartu lokomotif bawah, tombol hijau Gerbong, filter, cari,
+   meja putar dan Stop, dadu lokomotif acak.
+4. Pilih gerbong. Screenshot 7 sampai 21: 13 kategori muatan digeser
+   panah, panel Panjang dan Berat kiri atas, panel kanan, Balik, Lepas,
+   dadu Kereta Acak, tombol hijau Rute, kartu gerbong bawah.
+5. Kereta Acak. Screenshot 22: panel kategori, gerbong khusus, gaya,
+   Acak Lagi, Done, X. Sudah jadi.
+6. Pilih titik awal. Screenshot 23 sampai 28: panel Titik Awal kiri,
+   peta asli Jabodetabek kanan bisa digeser dan diperbesar, ringkasan
+   Waktu, Berhenti, Bayaran, XP, tombol Pilih Tujuan mati sebelum
+   titik awal dipilih.
+7. Pilih tujuan. Screenshot 29: panel Tujuan, daftar tujuan bayaran
+   waktu berhenti kunci level, peta asli menandai awal dan tujuan,
+   garis rute menyala mengikuti rel asli, ringkasan terisi, tombol
+   hijau Mulai.
+8. Mengemudi. Screenshot 30, 31, 35, 36, 39, 40: dunia POV atas
+   mengikuti kereta di atas jalur rel asli yang diskalakan, panel
+   kontrol kanan bawah throttle persen, brake persen, jarum km/h,
+   lampu, klakson. Penanda jarak ke target.
+9. Peta saat mengemudi. Screenshot 32, 37, 38: peta asli besar menutup
+   layar, garis rute, posisi kereta, Next berhenti berikut, zoom,
+   pusatkan, cari, X.
+10. Jelajahi. Dari menu: peta asli Jabodetabek bebas digeser dan
+    diperbesar, semua stasiun berlabel, ketuk stasiun menampilkan
+    namanya. Tanpa rangkaian, tanpa rute, tanpa nilai.
+11. Balik arah lokomotif. Screenshot 34 dan 39: penanda ketuk untuk
+    balik, dialog lokomotif jalan mundur atau menghadap depan.
+12. Berhenti dan bongkar. Screenshot 35, 36, 40: penanda di stasiun,
+    tulisan Berhenti di, ketuk bongkar muatan atau naik turun penumpang.
+13. Rute selesai. Screenshot 41: Stops Completed, Stopping Accuracy,
+    Signal Bonus, Total uang dan XP, Continue, Leave.
 
-### 1.2 Layout global semua layar
+Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
 
-- Kiri atas: tombol hitam bundar menu, pesan, toko, dan panah kembali.
-  Di Rail Nusantara cukup menu dan kembali, tanpa ikon Roblox.
+### 1.2 Peta asli
+
+- Sumber data: OpenStreetMap, diambil dari ekstrak Geofabrik Jawa,
+  dipotong wilayah Jabodetabek. Overpass API publik memblokir IP Muse,
+  jadi tidak dipakai.
+- Yang diambil: garis rel kereta asli, posisi stasiun asli, dan lapisan
+  pendukung seperlunya seperti garis pantai, sungai, danau, dan jalan
+  besar supaya peta terbaca sebagai Jabodetabek beneran.
+- Data disederhanakan dan dibundel jadi file data sendiri di game.
+  Game tetap jalan tanpa internet, tidak memuat tile dari server luar.
+- Atribusi OpenStreetMap contributors tampil kecil di tiap peta.
+  Lisensi data ODbL, atribusi wajib, tidak boleh dihapus.
+- Satu data peta dipakai bersama oleh layar Titik Awal, Tujuan,
+  Jelajahi, peta saat mengemudi, dan jalur dunia mengemudi. Tidak ada
+  peta gambar kira-kira yang terpisah-pisah.
+- Posisi 12 stasiun utama adalah titik aslinya: Jakarta Kota, Gambir,
+  Manggarai, Tanah Abang, Duri, Jatinegara, Bekasi, Cikarang, Depok,
+  Bogor, Tangerang, Serpong.
+- Jarak antarstasiun dihitung dari panjang rel aslinya, bukan garis
+  lurus. Waktu, bayaran, dan XP diturunkan dari jarak itu.
+- Dunia mengemudi mengikuti bentuk rel asli yang diskalakan supaya
+  perjalanan terasa pas dimainkan, tidak selama perjalanan aslinya.
+  Skala dicatat di data, bukan disembunyikan.
+- Kalau data asli gagal diambil, dilaporkan apa adanya ke Agus.
+  Tidak diam-diam balik ke gambar kira-kira.
+
+### 1.3 Layout global semua layar
+
+- Kiri atas: tombol hitam bundar menu dan panah kembali.
 - Kanan atas: pil hitam Level dan uang. Saat mengemudi pil melebar
   menampilkan XP sekarang dari XP naik level.
-- Baris kedua: langkah atau tab kategori di tengah dengan panah kiri
+- Baris kedua: langkah atau tab kategori tengah dengan panah kiri
   kanan, tab aktif putih, tab lain gelap tembus pandang.
-- Panel kanan: mulai di bawah pil Level, berhenti sekitar 72 persen
-  tinggi layar, tidak menutup tombol hijau dan kartu.
-- Baris kontrol bawah: filter dan cari di kiri, kontrol tengah,
-  dadu, lalu tombol hijau besar di kanan sekitar 73 sampai 83 persen
-  tinggi layar, selalu kelihatan dan bisa ditekan.
-- Kartu pilihan: paling bawah sekitar 84 sampai 98 persen tinggi layar,
-  berderet ke kanan, kartu berikutnya mengintip di tepi, bisa ditarik
-  geser. Kartu berisi nama, kecepatan atau berat, bintang favorit,
-  harga dan kunci level bila belum punya.
-- Panel gelap tembus pandang, sudut membulat, tulisan putih.
-  Tombol lanjut selalu hijau. Kartu putih tulisan hitam.
+- Panel kanan berhenti sekitar 72 persen tinggi layar, tidak menutup
+  tombol hijau dan kartu.
+- Baris kontrol bawah: filter dan cari kiri, kontrol tengah, dadu,
+  tombol hijau besar kanan sekitar 73 sampai 83 persen tinggi layar,
+  selalu kelihatan dan bisa ditekan.
+- Kartu pilihan paling bawah sekitar 84 sampai 98 persen tinggi layar,
+  berderet ke kanan, kartu berikutnya mengintip, bisa ditarik geser.
+- Layar rute: panel daftar kiri, peta asli kanan, ringkasan dan tombol
+  lanjut di bawah peta, sama seperti screenshot Drive 23 sampai 29.
+- Panel gelap tembus pandang sudut membulat tulisan putih, tombol
+  lanjut hijau, kartu putih tulisan hitam.
 
-### 1.3 Struktur file kode
+### 1.4 Struktur file kode
 
-Sudah terpecah dan dipertahankan, tidak balik satu file:
+Terpecah per tanggung jawab, tidak balik satu file:
 
 - index.html: struktur saja.
-- assets/css/: dasar, layar, responsif.
+- assets/css/: dasar, layar, responsif, random, rute.
 - assets/js/: util, data kereta, keadaan, gambar kereta, sprite kereta,
-  pemandangan, peta Jabodetabek, depo, stasiun, kanvas, antarmuka,
-  kejadian. Irisan baru menambah file per tanggung jawab, contoh
-  rute.js, mengemudi.js, random.js, simpan.js.
+  pemandangan, peta, depo, stasiun, kanvas, antarmuka, kejadian,
+  random, rute, mengemudi, simpan. Satu file satu tanggung jawab.
 - assets/sprite/: PNG sprite lokomotif dan gerbong Indonesia.
-- data terpisah dari kode gambar: lokomotif, gerbong, kategori,
-  stasiun, jaringan rel, rute.
+- assets/data/: data peta asli Jabodetabek hasil sederhanakan,
+  jaringan rel dan stasiun. Data pisah dari kode.
+- docs/STRUKTUR-PRD-TASK.md: dokumen ini ikut di repo.
+- README.md: link live biasa di atas, cara main, status, struktur,
+  cara jalanin lokal, atribusi OpenStreetMap.
 
-### 1.4 Data inti
+### 1.5 Data inti
 
-- Lokomotif: id, nama model, tab Uap Diesel DMU, sprite, kecepatan maks,
-  daya tarik ton, gerbong maks, panjang meter, harga, level kunci,
-  favorit, punya atau belum.
-- Gerbong: id, nama, kategori muatan, sprite, berat ton, panjang meter,
-  kapasitas penumpang atau muatan, harga, level kunci, favorit.
-- Kategori muatan dari Drive: Hasil tani, Bahan kimia, Bahan bangunan,
-  Barang umum, Ternak, Tambang, Penumpang, Bubuk, Dingin, Kendaraan,
-  Kayu, Khusus.
-- Rangkaian: lokomotif terpilih, daftar gerbong urut, arah hadap tiap
-  gerbong, total panjang, total berat, batas panjang dan berat.
-- Stasiun: id, nama asli Jabodetabek, posisi peta, posisi dunia,
-  peron, titik berhenti, jenis layanan penumpang atau barang.
-- Jaringan: stasiun dan sambungan rel antarstasiun, jarak, waktu tempuh.
-- Rute: titik awal, tujuan, daftar berhenti, waktu, bayaran, XP.
-- Pemain: level, XP, uang Rupiah, lokomotif dan gerbong yang dimiliki,
-  favorit, pengaturan.
-- Perjalanan: posisi kereta di rel, kecepatan, throttle, brake,
-  sinyal berikut, berhenti berikut, jarak ke target, nilai berhenti,
-  nilai sinyal.
+- Lokomotif: id, nama model, tab, sprite, kecepatan maks, daya tarik,
+  gerbong maks, panjang, harga, level kunci, favorit, kepemilikan.
+- Gerbong: id, nama, kategori, sprite, berat, panjang, kapasitas,
+  harga, level kunci, favorit, jenis bodi dan warna buat gaya acak.
+- Kategori 13: Hasil tani, Bahan kimia, Bahan bangunan, Barang umum,
+  Ternak, Tambang, Penumpang, Bubuk, Dingin, Kendaraan, Kayu, Khusus,
+  Bahan bakar.
+- Rangkaian: lokomotif, daftar gerbong urut dan arah hadapnya, total
+  panjang dan berat, batasnya.
+- Stasiun: id, nama asli, koordinat asli, titik di peta, peron, titik
+  berhenti, layanan penumpang atau barang, level kunci tujuan.
+- Jaringan: garis rel asli tersederhanakan, sambungan antarstasiun,
+  jarak rel asli km, waktu tempuh permainan.
+- Rute: titik awal, tujuan, jalur rel yang dilewati, daftar berhenti,
+  jarak, waktu, bayaran, XP.
+- Pemain: level, XP, uang Rupiah, kepemilikan, favorit, pengaturan.
+- Perjalanan: posisi di jalur rel, kecepatan, throttle, brake, sinyal
+  berikut, berhenti berikut, jarak target, nilai berhenti dan sinyal.
 
-### 1.5 Yang sudah jadi sekarang
+### 1.6 Yang sudah jadi
 
 - Menu Mengemudi dan Jelajahi.
-- Pilih lokomotif tab Uap Diesel DMU, sprite Indonesia CC 201, CC 203,
-  CC 206, CC 300, D 52, KRL JR 205.
-- Pilih gerbong per kategori, sprite K1, K3, restorasi, pembangkit,
-  bagasi, tangki BBM, batubara, kontainer.
-- Layout samain Drive, panel kanan tidak kepotong, kartu bisa digeser.
-- Peta Jelajahi Jabodetabek 12 stasiun asli.
-- File kode sudah terpecah.
+- Pilih lokomotif sprite Indonesia: D 52, CC 201, CC 203, CC 206,
+  CC 300, KRL JR 205.
+- Pilih gerbong 13 kategori, sprite Indonesia termasuk Bahan kimia,
+  Bahan bangunan, Bubuk dari lembar Gemini Agus.
+- Panel Kereta Acak kayak Drive, kategori tidak campur.
+- Layout samain Drive, panel tidak kepotong, kartu bisa digeser.
+- File terpecah, repo publik dan GitHub Pages live, README ada link.
+- Jelajahi masih peta gambar kira-kira 12 stasiun. Diganti peta asli
+  di irisan B.
 
-### 1.6 Yang belum jadi
+### 1.7 Yang belum jadi
 
-- Panel Random train kayak Drive. Dadu sekarang masih asal campur.
-- Pilih titik awal dan tujuan, ringkasan rute, tombol Start.
-- Mengemudi POV atas, throttle, brake, kecepatan, sinyal.
-- Peta saat mengemudi, Next berhenti berikut.
-- Berhenti dinilai, bongkar muatan, balik arah.
-- Rute selesai, uang, XP, naik level.
-- Simpan kemajuan, beli lokomotif dan gerbong, kunci level.
-- Jelajahi bebas. Kereta kedua.
+- Irisan B sedang jalan: titik awal, tujuan, peta asli, ringkasan.
+- Mengemudi, sinyal, nilai berhenti, bongkar, balik arah.
+- Rute selesai, uang, XP, naik level, simpan, beli, kunci level.
+- Peta saat mengemudi. Jelajahi bebas peta asli.
+- Kereta kedua, wilayah di luar Jabodetabek.
 
 ## 2. PRD
 
 ### 2.1 Tujuan
 
 Pemain menyusun rangkaian kereta Indonesia, memilih rute antarstasiun
-Jabodetabek, mengemudi dari POV atas, berhenti tepat di tiap pemberhentian,
-menjaga sinyal, lalu menerima uang dan XP untuk membuka lokomotif dan
-gerbong berikutnya.
+asli Jabodetabek di peta asli, mengemudi dari POV atas mengikuti rel
+aslinya, berhenti tepat di tiap pemberhentian, menjaga sinyal, lalu
+menerima uang dan XP untuk membuka lokomotif dan gerbong berikutnya.
 
 ### 2.2 Aturan main
 
-1. Menu: Mengemudi masuk alur rute. Jelajahi membuka peta bebas.
-2. Pilih lokomotif dari tab Uap, Diesel, DMU. Kartu menunjukkan nama,
-   kecepatan, daya tarik atau batas gerbong, bintang favorit, harga dan
-   kunci level bila belum punya. Lokomotif terpilih tampil besar di depo
-   meja putar, bisa diputar dan di-Stop. Tombol Gerbong aktif sesudah
-   lokomotif dipilih.
-3. DMU dan KRL adalah unit tetap: tidak pakai layar gerbong bebas,
-   langsung ke rute. Di Drive, tab DMU tombolnya langsung Route dan
-   panelnya Choose a unit, ada Length dan Units. Screenshot 5.
-4. Pilih gerbong per kategori muatan. Tambah dan lepas gerbong, Flip
-   membalik gerbong terpilih, panah memilih gerbong di rangkaian.
-   Total panjang dan berat tidak boleh lewat batas. Kartu yang bikin
-   rangkaian terlalu berat ditandai Train too heavy dan tidak bisa
-   ditambah. Screenshot 22.
-5. Random train: tekan dadu, panel muncul. Pemain memilih satu kategori
-   muatan, contoh Penumpang berarti isinya gerbong penumpang saja.
-   Pilihan Add a special wagon menyelipkan satu gerbong khusus.
-   Style: Matching model sama, Mixed model campur satu kategori,
-   Material bahan sama, Blocks gerbong sejenis berblok, Matching livery
-   corak sama. Reroll mengacak ulang rangkaian utuh dalam batas panjang
-   dan berat. Done menutup panel dan rangkaian dipakai.
-6. Pilih titik awal dari daftar atau peta. Daftar menunjukkan bayaran,
-   waktu. Peta bisa digeser dan diperbesar.
-7. Pilih tujuan. Tiap tujuan menunjukkan bayaran, waktu, jumlah
-   berhenti, kunci level. Ringkasan rute menampilkan Time, Stops, Pay,
-   XP sebelum Start. Tombol Start hijau aktif sesudah tujuan dipilih.
-8. Mengemudi POV atas mengikuti kereta dekat, bukan peta seluruh rute
-   kecil. Throttle dan brake persen digeser, kecepatan km/h jarum dan
-   angka, kereta meluncur saat throttle nol, rem memperlambat sampai
-   berhenti. Sinyal di sepanjang rel harus dipatuhi untuk Signal Bonus.
-9. Penanda target menunjukkan jarak meter ke berhenti berikut dan nama
-   tempatnya. Peta saat mengemudi menunjukkan garis rute, posisi kereta,
-   Next berhenti berikut.
-10. Berhenti di zona peron atau titik bongkar. Ketepatan berhenti
-    dinilai persen. Sesudah berhenti tepat, ketuk untuk bongkar muatan
-    atau naik turun penumpang, lalu lanjut ke berhenti berikut.
-11. Bila arah lokomotif perlu dibalik, penanda Tap to reverse muncul,
-    dialog menanyakan lokomotif jalan mundur atau menghadap depan.
-12. Rute selesai sesudah semua berhenti tuntas. Panel menunjukkan
-    Stops Completed, Stopping Accuracy, Signal Bonus, Total uang dan
-    XP. Continue lanjut memilih rute baru dengan rangkaian sama.
-    Leave kembali ke menu.
-13. Uang dan XP masuk ke pil kanan atas. XP cukup membuat level naik
-    dan membuka lokomotif, gerbong, dan tujuan berkunci level.
-14. Kemajuan tersimpan di perangkat: level, XP, uang, kepemilikan,
-    favorit. Tanpa akun, tanpa server dulu.
+1. Menu: Mengemudi masuk alur rute. Jelajahi membuka peta asli bebas.
+2. Pilih lokomotif dari tab Uap, Diesel, DMU. Kartu nama, kecepatan,
+   daya tarik, favorit, harga dan kunci level. Pratinjau besar di depo
+   meja putar bisa diputar dan di-Stop.
+3. DMU dan KRL unit tetap: langsung Rute, tidak pakai gerbong bebas.
+4. Pilih gerbong per kategori. Tambah, lepas, balik. Total panjang dan
+   berat tidak lewat batas. Yang bikin terlalu berat ditandai dan
+   tidak bisa ditambah.
+5. Kereta Acak: kategori dipilih dulu, Penumpang isinya gerbong
+   penumpang saja. Gerbong khusus satu bila dinyalakan. Gaya Seragam,
+   Campur, Bahan sama, Berblok, Corak sama. Acak Lagi menyusun ulang
+   dalam batas. Done memakai, X membatalkan.
+6. Titik awal dipilih dari daftar atau ketuk stasiun di peta asli.
+   Daftar menunjukkan perkiraan bayaran dan waktu. Peta digeser dan
+   diperbesar, atribusi OpenStreetMap kelihatan.
+7. Tujuan dipilih dari daftar atau peta. Tiap tujuan bayaran, waktu,
+   jumlah berhenti, kunci level. Garis rute menyala mengikuti rel
+   asli dari awal ke tujuan. Ringkasan Waktu, Berhenti, Bayaran, XP
+   tampil sebelum Mulai. Mulai aktif hanya untuk tujuan tidak terkunci.
+8. Jarak rute dari panjang rel asli. Contoh Jakarta Kota ke Bogor
+   lewat Manggarai dan Depok, lebih jauh, lebih lama, berhenti lebih
+   banyak, bayaran lebih besar dari Jakarta Kota ke Manggarai.
+9. Mengemudi POV atas mengikuti kereta dekat di jalur rel asli yang
+   diskalakan. Throttle dan brake persen, kecepatan km/h, meluncur,
+   rem sampai berhenti. Sinyal dipatuhi untuk Signal Bonus.
+10. Penanda target jarak meter dan nama berhenti berikut. Peta saat
+    mengemudi peta asli yang sama: garis rute, posisi kereta, Next.
+11. Berhenti di zona peron atau titik bongkar, ketepatan dinilai
+    persen, ketuk bongkar atau naik turun penumpang, lanjut berikutnya.
+12. Balik arah bila rute membutuhkan: penanda ketuk untuk balik,
+    dialog jalan mundur atau menghadap depan.
+13. Rute selesai: Stops Completed, Stopping Accuracy, Signal Bonus,
+    Total uang dan XP, Continue rute baru rangkaian sama, Leave menu.
+14. Uang dan XP masuk pil kanan atas, level naik membuka lokomotif,
+    gerbong, tujuan. Kemajuan tersimpan di perangkat, tanpa akun.
+15. Jelajahi: peta asli bebas, geser dan perbesar, ketuk stasiun
+    menampilkan nama, tidak mengubah rangkaian atau kemajuan.
 
 ### 2.3 Di luar lingkup awal
 
-- Gamepass, toko uang asli, pakaian. Screenshot 33 tidak ditiru.
-- Multiplayer, kereta pemain lain.
-- Bangun rel bebas.
-- Kereta kedua otomatis. Langkah 2nd engine tetap terkunci dulu.
-- Wilayah di luar Jabodetabek.
+- Gamepass, toko uang asli, pakaian.
+- Multiplayer, kereta pemain lain, bangun rel bebas.
+- Kereta kedua otomatis, tetap terkunci dulu.
+- Wilayah di luar Jabodetabek, tile peta dari server luar.
 
 ### 2.4 Kriteria berhasil
 
-- Alur utuh bisa dimainkan dari menu sampai Route Completed tanpa macet.
-- Random Penumpang tidak pernah berisi tangki atau gerbong barang.
-- Rangkaian tidak pernah lewat batas panjang dan berat.
-- Tombol hijau selalu kelihatan di layar Agus dan HP miring tegak.
-- Berhenti tepat dinilai lebih tinggi dari berhenti meleset.
-- Uang, XP, level berubah sesudah rute selesai dan tetap sesudah muat ulang.
-- Agus cek langsung tiap irisan, kata Agus yang menentukan.
+- Alur utuh menu sampai Rute Selesai tanpa macet.
+- Peta terbaca sebagai Jabodetabek asli: Bogor di selatan, Bekasi dan
+  Cikarang di timur, Tangerang dan Serpong di barat, Jakarta Kota di
+  utara dekat laut, relnya berbentuk seperti aslinya.
+- Garis rute mengikuti rel asli, jarak dan ringkasan masuk akal.
+- Random Penumpang tidak pernah campur barang, rangkaian tidak lewat
+  batas, tombol hijau selalu kelihatan di layar Agus dan HP.
+- Berhenti tepat dinilai lebih tinggi dari meleset, uang XP level
+  berubah dan tetap sesudah muat ulang.
+- Tiap irisan dites, Agus cek langsung, lalu push dan link live
+  diverifikasi 200. Kata Agus yang menentukan.
 
 ## 3. TASK
 
-Dikerjakan per irisan, satu irisan dites dan dicek Agus sebelum lanjut.
+Per irisan, dites, Agus cek, push, baru lanjut.
 
-### Irisan A. Random train kayak Drive
+### Irisan A. Kereta Acak dan kategori lengkap. SELESAI
 
-1. Panel Random train dari tombol dadu layar gerbong: kategori muatan,
-   Add a special wagon, Style Matching Mixed Material Blocks Matching
-   livery, Reroll, Done, X.
-2. Reroll menyusun rangkaian utuh satu kategori dalam batas panjang
-   dan berat lokomotif terpilih.
-3. Tes: kategori Penumpang hasilnya gerbong penumpang saja, Reroll
-   berkali-kali tidak campur barang, Done rangkaian tetap, X batal.
+Panel Kereta Acak kayak Drive, 13 kategori termasuk Bahan kimia,
+Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
 
-### Irisan B. Pilih rute
+### Irisan B. Pilih rute dengan peta asli. SEDANG JALAN
 
-1. Layar titik awal: daftar stasiun Jabodetabek, peta jaringan bisa
-   digeser, ringkasan kosong, tombol Pilih tujuan mati dulu.
-2. Layar tujuan: daftar tujuan bayaran waktu berhenti kunci level,
-   peta menandai awal dan tujuan, ringkasan Time Stops Pay XP,
-   tombol Start.
-3. Data jaringan rel Jabodetabek dan hitung rute antarstasiun.
-4. Tes: Jakarta Kota ke Bogor ringkasannya masuk akal, Start aktif
-   hanya sesudah tujuan dipilih, kembali tidak menghilangkan rangkaian.
+1. Ambil data OpenStreetMap Jabodetabek dari ekstrak Geofabrik Jawa:
+   rel asli, stasiun asli, pantai sungai jalan besar seperlunya.
+   Sederhanakan, bundel file data sendiri, atribusi tampil di peta.
+2. Layar Titik Awal: daftar stasiun, peta asli geser dan perbesar,
+   ringkasan kosong, tombol Pilih Tujuan mati dulu.
+3. Layar Tujuan: daftar tujuan bayaran waktu berhenti kunci level,
+   garis rute menyala mengikuti rel asli, ringkasan terisi, Mulai.
+4. Hitung rute dari jaringan rel asli: jarak, berhenti, waktu,
+   bayaran, XP. KRL langsung Rute tanpa gerbong.
+5. Jelajahi diganti peta asli yang sama.
+6. Tes: Jakarta Kota ke Bogor lewat Manggarai Depok, ringkasan dicatat,
+   tujuan terkunci tidak bisa dipilih, kembali rangkaian utuh,
+   peta digeser, atribusi kelihatan. Push, link live 200.
 
-### Irisan C. Mengemudi POV atas
+### Irisan C. Mengemudi POV atas di rel asli
 
-1. Dunia POV atas mengikuti kereta: rel, stasiun, sawah, sungai,
-   bangunan Indonesia, sprite rangkaian utuh lokomotif di depan.
-2. Panel kontrol throttle brake persen, jarum dan angka km/h,
-   lampu dan klakson.
-3. Fisika sederhana: throttle menambah kecepatan, meluncur, brake
-   memperlambat, batas kecepatan lokomotif, berat rangkaian berpengaruh.
-4. Tes: kereta jalan mengikuti rel tanpa keluar jalur, berhenti penuh
-   dengan brake 100 persen, kecepatan tidak lewat batas lokomotif.
+1. Dunia POV atas mengikuti kereta: jalur rel asli diskalakan,
+   stasiun di titik aslinya, sawah sungai bangunan Indonesia,
+   sprite rangkaian utuh lokomotif di depan.
+2. Panel throttle brake persen, jarum dan angka km/h, lampu klakson.
+3. Fisika sederhana: throttle, meluncur, brake, batas kecepatan
+   lokomotif, berat rangkaian berpengaruh.
+4. Tes: kereta mengikuti rel tanpa keluar jalur, berhenti penuh,
+   kecepatan tidak lewat batas. Push, link live 200.
 
 ### Irisan D. Sinyal, berhenti, bongkar
 
 1. Sinyal di rel, penanda jarak dan nama berhenti berikut.
-2. Zona berhenti peron, nilai ketepatan persen, tulisan Berhenti di.
-3. Ketuk bongkar muatan atau naik turun penumpang per berhenti.
-4. Balik arah lokomotif bila rute membutuhkannya.
-5. Tes: berhenti tepat nilai tinggi, meleset nilai turun, semua
-   berhenti tuntas membuka Route Completed.
+2. Zona berhenti, nilai ketepatan, tulisan Berhenti di.
+3. Ketuk bongkar atau naik turun penumpang, balik arah lokomotif.
+4. Tes: tepat nilai tinggi, meleset turun, semua berhenti membuka
+   Rute Selesai. Push, link live 200.
 
 ### Irisan E. Hasil, uang, XP, simpan
 
-1. Panel Route Completed persis susunan Drive: Stops Completed,
-   Stopping Accuracy, Signal Bonus, Total, Continue, Leave.
-2. Uang Rupiah dan XP masuk, level naik, tersimpan di perangkat.
-3. Beli lokomotif dan gerbong, kunci level di kartu dan tujuan.
-4. Tes: selesai rute, muat ulang halaman, uang XP level tetap.
+1. Panel Rute Selesai susunan Drive, Continue dan Leave.
+2. Uang Rupiah, XP, level naik, tersimpan di perangkat.
+3. Beli lokomotif dan gerbong, kunci level kartu dan tujuan.
+4. Tes: selesai rute, muat ulang, uang XP level tetap. Push.
 
-### Irisan F. Peta mengemudi dan Jelajahi
+### Irisan F. Peta mengemudi dan Jelajahi bebas
 
-1. Peta besar saat mengemudi: garis rute, posisi, Next, zoom, pusatkan.
-2. Jelajahi bebas di peta Jabodetabek.
-3. Tes: peta mengikuti posisi kereta, Next berubah sesudah berhenti.
+1. Peta asli besar saat mengemudi: garis rute, posisi, Next, zoom,
+   pusatkan, cari stasiun.
+2. Jelajahi bebas: ketuk stasiun nama tampil, cari stasiun.
+3. Tes: peta mengikuti kereta, Next berubah sesudah berhenti. Push.
 
 ### Irisan G. Poles akhir
 
-1. Layar muat DATA GAME ASSETS.
-2. Suara kereta, klakson, rem.
-3. Tes penuh HP miring tegak dan layar Agus, perbaiki yang Agus temukan.
+1. Layar muat DATA GAME ASSETS, suara kereta klakson rem.
+2. Tes penuh HP miring tegak dan layar Agus, perbaiki temuan Agus.
+3. Push terakhir, README status diperbarui, link live diverifikasi.

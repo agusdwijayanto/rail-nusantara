@@ -1,337 +1,396 @@
 "use strict";
 /* ================================================================
-   PETA JABODETABEK (menu + jelajahi) — dunia 1600 x 1000, dari atas.
-   Nama stasiun asli, posisi kira-kira sesuai arah sebenarnya:
-   laut dan Jakarta Kota di utara, Bogor di selatan, Bekasi dan
-   Cikarang di timur, Tangerang dan Serpong di barat.
+   PETA JABODETABEK — data asli OpenStreetMap
+   (assets/data/jabodetabek.js), POV tegak dari atas. Garis rel,
+   titik 12 stasiun, pantai, sungai, dan jalan besar persis
+   bentuk aslinya; yang hiasan cuma rumput, sawah, dan pohon di
+   peta Jelajahi. Dua rupa dari data yang sama:
+   - drawMap: peta tropis terang buat menu dan Jelajahi.
+   - drawPetaRute: peta jaringan gelap tembus pandang buat layar
+     Titik Awal dan Tujuan, seperti screenshot Drive.
+   Koordinat kerja kilometer dari titik tengah Jabodetabek,
+   x ke timur, y ke selatan.
    ================================================================ */
-var WORLD = { w: 1600, h: 1000 };
-var STATIONS = [
-  { id: "jakarta-kota", name: "Jakarta Kota", x: 770, y: 188, angle: 0, label: [6, -60], roof: "#a84a3a" },
-  { id: "duri", name: "Duri", x: 655, y: 242, angle: .55, label: [-76, -44], roof: "#96402f" },
-  { id: "gambir", name: "Gambir", x: 808, y: 292, angle: 1.35, label: [82, -38], roof: "#7d4a3a" },
-  { id: "tanah-abang", name: "Tanah Abang", x: 685, y: 372, angle: .85, label: [-104, 16], roof: "#a84a3a" },
-  { id: "manggarai", name: "Manggarai", x: 858, y: 442, angle: .25, label: [34, 72], roof: "#96402f" },
-  { id: "jatinegara", name: "Jatinegara", x: 978, y: 396, angle: -.08, label: [14, -66], roof: "#a84a3a" },
-  { id: "bekasi", name: "Bekasi", x: 1162, y: 376, angle: -.05, label: [0, -64], roof: "#96402f" },
-  { id: "cikarang", name: "Cikarang", x: 1412, y: 350, angle: -.06, label: [0, -64], roof: "#a84a3a" },
-  { id: "depok", name: "Depok", x: 838, y: 656, angle: 1.52, label: [88, -4], roof: "#96402f" },
-  { id: "bogor", name: "Bogor", x: 818, y: 856, angle: 1.52, label: [92, 2], roof: "#a84a3a" },
-  { id: "tangerang", name: "Tangerang", x: 305, y: 286, angle: .22, label: [8, 74], roof: "#96402f" },
-  { id: "serpong", name: "Serpong", x: 388, y: 576, angle: .72, label: [-10, 74], roof: "#a84a3a" }
-];
-var MAP_LINES = [
-  /* Cikarang - Bekasi - Jatinegara - lingkar utara - Jakarta Kota */
-  [[1560, 338], [1412, 350], [1285, 362], [1162, 376], [1065, 390], [978, 396], [942, 308], [872, 222], [770, 188]],
-  /* Jakarta Kota - Gambir - Manggarai - Depok - Bogor */
-  [[770, 188], [792, 238], [808, 292], [828, 366], [858, 442], [848, 548], [838, 656], [828, 758], [818, 856]],
-  /* Lingkar: Jakarta Kota - Duri - Tanah Abang - Manggarai - Jatinegara */
-  [[770, 188], [706, 206], [655, 242], [654, 308], [685, 372], [762, 426], [858, 442], [920, 424], [978, 396]],
-  /* Duri - Tangerang */
-  [[655, 242], [542, 230], [422, 254], [305, 286]],
-  /* Tanah Abang - Serpong, lanjut ke barat daya */
-  [[685, 372], [602, 442], [482, 512], [388, 576], [292, 668], [228, 748]]
-];
-function catmull(p0, p1, p2, p3, t) {
-  var t2 = t * t, t3 = t2 * t;
-  return [
-    0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-    0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
-  ];
+var PETA = { lon0: 106.85, lat0: -6.40, kx: 110.63, ky: 110.57 };
+function kmDari(lon, lat) {
+  return [(lon - PETA.lon0) * PETA.kx, (PETA.lat0 - lat) * PETA.ky];
 }
-function samplePath(pts) {
-  var n = pts.length;
-  var ext = [[2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]]].concat(pts)
-    .concat([[2 * pts[n - 1][0] - pts[n - 2][0], 2 * pts[n - 1][1] - pts[n - 2][1]]]);
-  var raw = [];
-  for (var i = 1; i < ext.length - 2; i++)
-    for (var j = 0; j < 36; j++) raw.push(catmull(ext[i - 1], ext[i], ext[i + 1], ext[i + 2], j / 36));
-  raw.push(pts[n - 1]);
-  var out = [], s = 0;
-  raw.forEach(function (p, k) {
-    if (k) s += Math.hypot(p[0] - raw[k - 1][0], p[1] - raw[k - 1][1]);
-    out.push({ x: p[0], y: p[1], s: s });
-  });
-  out.forEach(function (p, k) {
-    var a = out[Math.max(0, k - 2)], b = out[Math.min(out.length - 1, k + 2)];
-    var dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1;
-    p.tx = dx / m; p.ty = dy / m; p.angle = Math.atan2(dy, dx);
-  });
+function jalurKm(flat) {
+  var out = [];
+  for (var i = 0; i < flat.length; i += 2) out.push(kmDari(flat[i], flat[i + 1]));
   return out;
 }
-var MAP_LINE_SAMPLES = MAP_LINES.map(samplePath);
-function distToTrack(x, y) {
-  var bd = 1e12;
-  MAP_LINE_SAMPLES.forEach(function (samples) {
-    for (var i = 0; i < samples.length; i += 3) {
-      var p = samples[i], d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
-      if (d < bd) bd = d;
-    }
-  });
-  return Math.sqrt(bd);
-}
-var COAST = [[-220, 158], [120, 122], [400, 142], [680, 108], [960, 132], [1240, 104], [1500, 126], [1820, 98]];
-function coastY(x) {
-  for (var i = 1; i < COAST.length; i++) {
-    if (x <= COAST[i][0]) {
-      var a = COAST[i - 1], b = COAST[i];
-      return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0]));
-    }
-  }
-  return 100;
-}
-var MAP_TREES = [], MAP_HOUSES = [];
-(function scatter() {
-  var r = mulberry(20261212);
-  function free(x, y, trackD, stationD) {
-    if (x < 20 || x > 1580 || y < coastY(x) + 26 || y > 982) return false;
-    if (distToTrack(x, y) < trackD) return false;
-    return !STATIONS.some(function (st) { return Math.hypot(st.x - x, st.y - y) < stationD; });
-  }
-  /* kelapa di sepanjang pantai utara */
-  for (var i = 0; i < 64; i++) {
-    var px = 30 + r() * 1540, py = coastY(px) + 30 + r() * 62;
-    if (free(px, py, 46, 82)) MAP_TREES.push({ x: px, y: py, r: 20 + r() * 10, seed: 600 + i * 17, kind: "palm" });
-  }
-  /* rumpun pohon rindang dan kelapa di dataran */
-  var clusters = [
-    [150, 420], [470, 360], [540, 640], [180, 760], [470, 850], [1080, 560],
-    [1300, 620], [1490, 520], [1120, 800], [1360, 860], [980, 220], [1240, 220],
-    [430, 180], [140, 600], [660, 760], [1020, 700], [1520, 760], [560, 470]
-  ];
-  clusters.forEach(function (cl, ci) {
-    var n = 13 + Math.floor(r() * 10);
-    for (var j = 0; j < n; j++) {
-      var x = cl[0] + (r() + r() - 1) * 170, y = cl[1] + (r() + r() - 1) * 120;
-      if (!free(x, y, 48, 88)) continue;
-      MAP_TREES.push({
-        x: x, y: y, r: 17 + r() * 14, seed: 1000 + ci * 97 + j * 13,
-        kind: r() < .30 ? "palm" : "broad"
-      });
-    }
-  });
-  /* pinus di kaki gunung selatan */
-  [[610, 880], [990, 900], [720, 960], [1120, 950], [520, 960]].forEach(function (cl, ci) {
-    for (var j = 0; j < 18; j++) {
-      var x = cl[0] + (r() + r() - 1) * 180, y = cl[1] + (r() + r() - 1) * 95;
-      if (!free(x, y, 50, 92)) continue;
-      MAP_TREES.push({ x: x, y: y, r: 16 + r() * 12, seed: 2400 + ci * 83 + j * 11, kind: "pine" });
-    }
-  });
-  /* rumah atap genteng merah: rapat di Jakarta, kampung di stasiun lain */
-  var roofs = ["#a84a3a", "#96402f", "#b85c42", "#8a4a34", "#c47f3a", "#7d5a48", "#5d6a72"];
-  var towns = [
-    { x: 790, y: 330, n: 30, spread: 210, small: true },
-    { x: 700, y: 250, n: 12, spread: 130, small: true },
-    { x: 950, y: 470, n: 10, spread: 120, small: true },
-    { x: 1162, y: 460, n: 9, spread: 115 },
-    { x: 1412, y: 440, n: 8, spread: 105 },
-    { x: 305, y: 380, n: 9, spread: 110 },
-    { x: 440, y: 650, n: 7, spread: 95 },
-    { x: 920, y: 700, n: 8, spread: 100 },
-    { x: 900, y: 880, n: 8, spread: 100 },
-    { x: 720, y: 600, n: 6, spread: 85 }
-  ];
-  towns.forEach(function (t, ti) {
-    var placed = 0, tries = 0;
-    while (placed < t.n && tries < 320) {
-      tries++;
-      var x = t.x + (r() + r() - 1) * t.spread, y = t.y + (r() + r() - 1) * t.spread * .74;
-      if (!free(x, y, 58, 76)) continue;
-      if (MAP_HOUSES.some(function (h) { return Math.hypot(h.x - x, h.y - y) < (t.small ? 46 : 58); })) continue;
-      MAP_HOUSES.push({
-        x: x, y: y,
-        w: (t.small ? 38 : 48) + r() * 24, h: (t.small ? 28 : 34) + r() * 13,
-        angle: (r() - .5) * .8 + (ti % 2 ? .18 : -.08),
-        roof: roofs[Math.floor(r() * roofs.length)], seed: 3000 + ti * 131 + placed * 17
-      });
-      placed++;
-    }
-  });
-})();
+STASIUN.forEach(function (st) {
+  var p = kmDari(st.lon, st.lat);
+  st.x = p[0]; st.y = p[1];
+});
+function stasiunById(id) { return STASIUN.filter(function (s) { return s.id === id; })[0]; }
+var REL_KM = REL_OSM.map(jalurKm);
+var PANTAI_KM = jalurKm(PANTAI_OSM);
+var SUNGAI_KM = SUNGAI_OSM.map(jalurKm);
+var JALAN_KM = JALAN_OSM.map(jalurKm);
+SAMBUNGAN.forEach(function (s) { s.pts = jalurKm(s.jalur); });
 
-function strokeSamples(c, samples, width, color, offset) {
-  c.strokeStyle = color; c.lineWidth = width; c.lineCap = "round"; c.lineJoin = "round";
+/* dunia peta Jelajahi: kilometer dijadikan piksel dunia */
+var DUNIA = { x0: -37, y0: -35, x1: 43, y1: 35, skala: 26 };
+var WORLD = {
+  w: (DUNIA.x1 - DUNIA.x0) * DUNIA.skala,
+  h: (DUNIA.y1 - DUNIA.y0) * DUNIA.skala
+};
+function duniaX(km) { return (km - DUNIA.x0) * DUNIA.skala; }
+function duniaY(km) { return (km - DUNIA.y0) * DUNIA.skala; }
+
+function garisDari(c, pts, ubah) {
   c.beginPath();
-  samples.forEach(function (p, i) {
-    var x = p.x + p.ty * (offset || 0), y = p.y - p.tx * (offset || 0);
+  pts.forEach(function (p, i) {
+    var q = ubah(p);
+    if (i === 0) c.moveTo(q[0], q[1]); else c.lineTo(q[0], q[1]);
+  });
+}
+function sapu(c, pts, ubah, lebar, warna) {
+  c.strokeStyle = warna; c.lineWidth = lebar; c.lineCap = "round"; c.lineJoin = "round";
+  garisDari(c, pts, ubah); c.stroke();
+}
+/* satu lapisan utuh dalam satu sapuan, supaya peta rute tetap
+   mulus digeser di HP walau garisnya ratusan */
+function sapuLapisan(c, lapisan, ubah, lebar, warna) {
+  c.strokeStyle = warna; c.lineWidth = lebar; c.lineCap = "round"; c.lineJoin = "round";
+  c.beginPath();
+  lapisan.forEach(function (pts) {
+    pts.forEach(function (p, i) {
+      var q = ubah(p);
+      if (i === 0) c.moveTo(q[0], q[1]); else c.lineTo(q[0], q[1]);
+    });
+  });
+  c.stroke();
+}
+/* laut di utara garis pantai asli: rantai pantai ditutup ke atas */
+function gambarLaut(c, ubah, atasKm, isi) {
+  if (PANTAI_KM.length < 2) return;
+  var a = PANTAI_KM[0], b = PANTAI_KM[PANTAI_KM.length - 1];
+  c.fillStyle = isi;
+  garisDari(c, PANTAI_KM, ubah);
+  var p1 = ubah([b[0] + 30, atasKm]), p2 = ubah([a[0] - 30, atasKm]);
+  c.lineTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.closePath(); c.fill();
+}
+/* satu rel baja digeser tegak lurus dari garis tengah jalur */
+function sapuGeser(c, ptsPx, geser, lebar, warna) {
+  c.strokeStyle = warna; c.lineWidth = lebar; c.lineCap = "round"; c.lineJoin = "round";
+  c.beginPath();
+  ptsPx.forEach(function (p, i) {
+    var a = ptsPx[Math.max(0, i - 1)], b = ptsPx[Math.min(ptsPx.length - 1, i + 1)];
+    var dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1;
+    var x = p[0] - dy / m * geser, y = p[1] + dx / m * geser;
     if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
   });
   c.stroke();
 }
+function titikDiJalur(pts, t) {
+  var total = 0, i;
+  for (i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  var mau = total * t, jalan = 0;
+  for (i = 1; i < pts.length; i++) {
+    var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (jalan + d >= mau) {
+      var f = d ? (mau - jalan) / d : 0;
+      return {
+        x: lerp(pts[i - 1][0], pts[i][0], f), y: lerp(pts[i - 1][1], pts[i][1], f),
+        angle: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])
+      };
+    }
+    jalan += d;
+  }
+  var n = pts.length;
+  return { x: pts[n - 1][0], y: pts[n - 1][1], angle: 0 };
+}
+
+/* pohon hiasan Jelajahi: ditanam sekali, tidak menimpa rel asli */
+var MAP_TREES = [];
+(function tanamPohon() {
+  var sel = {};
+  REL_KM.forEach(function (pts) {
+    pts.forEach(function (p) {
+      var k = Math.round(p[0]) + ":" + Math.round(p[1]);
+      (sel[k] = sel[k] || []).push(p);
+    });
+  });
+  function dekatRel(x, y) {
+    for (var gx = Math.round(x) - 1; gx <= Math.round(x) + 1; gx++)
+      for (var gy = Math.round(y) - 1; gy <= Math.round(y) + 1; gy++) {
+        var isi = sel[gx + ":" + gy] || [];
+        for (var i = 0; i < isi.length; i++)
+          if (Math.hypot(isi[i][0] - x, isi[i][1] - y) < 1.1) return true;
+      }
+    return false;
+  }
+  /* pantai aslinya jadi batas: pohon hanya di darat, selatan garis pantai */
+  function yPantai(x) {
+    var terdekat = null, bd = 1e9;
+    PANTAI_KM.forEach(function (p) {
+      var d = Math.abs(p[0] - x);
+      if (d < bd) { bd = d; terdekat = p; }
+    });
+    return terdekat ? terdekat[1] : -30;
+  }
+  var r = mulberry(20261213);
+  var rumpun = [
+    [-30, -14], [-18, -20], [10, -24], [26, -20], [37, -12], [-32, 2], [-20, 12],
+    [-8, 20], [14, 8], [28, 4], [38, 14], [10, 24], [24, 22], [-26, 26], [-12, 30],
+    [34, 28], [-34, -6], [18, -10], [-14, 2], [6, 14]
+  ];
+  rumpun.forEach(function (cl, ci) {
+    var n = 16 + Math.floor(r() * 12);
+    for (var j = 0; j < n; j++) {
+      var x = cl[0] + (r() + r() - 1) * 7.5, y = cl[1] + (r() + r() - 1) * 5.5;
+      if (x < DUNIA.x0 + 1 || x > DUNIA.x1 - 1 || y < DUNIA.y0 + 1 || y > DUNIA.y1 - 1) continue;
+      if (y < yPantai(x) + 1.2) continue;
+      if (dekatRel(x, y)) continue;
+      if (STASIUN.some(function (st) { return Math.hypot(st.x - x, st.y - y) < 2.2; })) continue;
+      MAP_TREES.push({
+        x: duniaX(x), y: duniaY(y), r: 17 + r() * 14,
+        seed: 1000 + ci * 97 + j * 13,
+        kind: y > 22 && r() < .6 ? "pine" : r() < .30 ? "palm" : "broad"
+      });
+    }
+  });
+})();
+
+/* arah label pilihan tiap stasiun, derajat: 0 timur, -90 utara.
+   Gugus Jakarta tengah disebar supaya labelnya tidak bertumpuk. */
+var LABEL_ARAH = {
+  "jakarta-kota": -95, "duri": 175, "gambir": -25, "tanah-abang": 160,
+  "manggarai": 55, "jatinegara": -35, "bekasi": -90, "cikarang": -90,
+  "depok": 0, "bogor": 0, "tangerang": 90, "serpong": 95
+};
+
 function drawMap(c, opts) {
   opts = opts || {};
+  function ke(p) { return [duniaX(p[0]), duniaY(p[1])]; }
   drawTropicalGround(c, -200, -200, WORLD.w + 400, WORLD.h + 400, 11);
-  var i, r;
 
-  /* gunung hijau di selatan Bogor */
-  drawMountain(c, 590, 965, 190, 501);
-  drawMountain(c, 1010, 975, 210, 537);
-  drawMountain(c, 800, 1075, 175, 571);
-  drawMountain(c, 1330, 1010, 145, 601);
-  drawMountain(c, 300, 1020, 135, 631);
-
-  /* sawah dan kebun */
+  /* gunung hijau di selatan Bogor, sawah dan kebun hiasan di bawah rel */
+  [[-10, 33, 200, 501], [4, 36, 220, 537], [18, 34, 170, 571], [-24, 34, 150, 601], [34, 32, 140, 631]]
+    .forEach(function (m) { drawMountain(c, duniaX(m[0]), duniaY(m[1]), m[2], m[3]); });
   [
-    [1220, 235, 300, 130, -.06, 101], [1460, 610, 260, 170, .10, 103],
-    [1080, 660, 280, 160, -.12, 107], [170, 470, 240, 150, .14, 109],
-    [480, 760, 260, 150, -.08, 113], [660, 860, 200, 120, .16, 127],
-    [985, 820, 190, 115, -.14, 131], [1300, 840, 280, 150, .05, 137],
-    [430, 180, 190, 90, -.04, 139], [1500, 230, 210, 105, .08, 149]
-  ].forEach(function (f) { drawSawah(c, f[0], f[1], f[2], f[3], f[4], f[5]); });
-  [
-    [210, 820, 230, 140, .12, 151], [570, 560, 190, 120, -.18, 157],
-    [1180, 540, 200, 115, .08, 163], [720, 720, 160, 105, .20, 167],
-    [150, 250, 170, 105, -.10, 173]
-  ].forEach(function (f) { drawKebun(c, f[0], f[1], f[2], f[3], f[4], f[5]); });
+    [28, -22, 300, 130, -.06, 101], [36, 8, 260, 170, .10, 103],
+    [16, 16, 280, 160, -.12, 107], [-30, -2, 240, 150, .14, 109],
+    [-16, 24, 260, 150, -.08, 113], [8, 28, 200, 120, .16, 127],
+    [30, 26, 280, 150, .05, 137], [-28, -20, 200, 95, -.04, 139],
+    [-32, 18, 220, 140, .12, 151], [22, -4, 190, 110, .08, 163]
+  ].forEach(function (f, i) {
+    (i % 3 === 2 ? drawKebun : drawSawah)(c, duniaX(f[0]), duniaY(f[1]), f[2], f[3], f[4], f[5]);
+  });
 
-  /* sungai ke laut utara */
-  drawRiver(c, [[735, 1030], [748, 920], [772, 815], [752, 705], [778, 600], [758, 495], [782, 395], [760, 285], [728, 190], [716, 96]], 15);
-  drawRiver(c, [[500, 1030], [452, 880], [402, 735], [330, 620], [282, 480], [238, 350], [252, 220], [232, 110]], 13);
-  drawRiver(c, [[1325, 1030], [1365, 850], [1315, 680], [1352, 520], [1330, 400], [1372, 260], [1358, 100]], 14);
-
-  /* laut Jawa dan pantai di utara */
-  function coastPath() {
-    c.beginPath(); c.moveTo(COAST[0][0], COAST[0][1]);
-    for (var j = 1; j < COAST.length - 1; j++) {
-      var mx = (COAST[j][0] + COAST[j + 1][0]) / 2, my = (COAST[j][1] + COAST[j + 1][1]) / 2;
-      c.quadraticCurveTo(COAST[j][0], COAST[j][1], mx, my);
-    }
-    c.lineTo(COAST[COAST.length - 1][0], COAST[COAST.length - 1][1]);
-  }
-  c.strokeStyle = "#e8d3a0"; c.lineWidth = 24; c.lineCap = "round";
-  coastPath(); c.stroke();
-  var sg = c.createLinearGradient(0, -200, 0, 150);
+  /* laut Jawa mengikuti garis pantai asli, sungai asli, jalan besar asli */
+  var sg = c.createLinearGradient(0, -200, 0, duniaY(-24));
   sg.addColorStop(0, "#2e7fa8"); sg.addColorStop(.6, "#4b9bbd"); sg.addColorStop(1, "#79bcd2");
-  c.fillStyle = sg;
-  coastPath(); c.lineTo(1820, -220); c.lineTo(-220, -220); c.closePath(); c.fill();
-  c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 5;
-  coastPath(); c.stroke();
-  c.strokeStyle = "rgba(255,255,255,.72)"; c.lineWidth = 3.4; c.lineCap = "round";
-  r = mulberry(23);
-  for (i = 0; i < 42; i++) {
-    var wx = r() * 1600, wy = coastY(wx) - 22 - r() * 95;
-    c.beginPath();
-    c.arc(wx, wy, 14, Math.PI * 1.08, Math.PI * 1.62);
-    c.arc(wx + 25, wy, 14, Math.PI * 1.08, Math.PI * 1.62);
-    c.stroke();
-  }
-  /* perahu nelayan dari atas */
-  [[520, 52, .3, "#c9503c"], [1120, 44, -.2, "#2f6cab"], [1450, 66, .5, "#1f6b4a"]].forEach(function (b) {
-    c.save(); c.translate(b[0], b[1]); c.rotate(b[2]);
-    c.fillStyle = "rgba(30,90,120,.5)"; ell(c, 4, 8, 52, 17); c.fill();
-    c.fillStyle = b[3];
-    c.beginPath();
-    c.moveTo(-50, 0);
-    c.quadraticCurveTo(-34, -16, 6, -15);
-    c.quadraticCurveTo(42, -13, 58, 0);
-    c.quadraticCurveTo(42, 13, 6, 15);
-    c.quadraticCurveTo(-34, 16, -50, 0);
-    c.closePath(); c.fill();
-    c.fillStyle = "#f2e3c2";
-    c.beginPath();
-    c.moveTo(-41, 0);
-    c.quadraticCurveTo(-28, -11, 6, -10);
-    c.quadraticCurveTo(36, -9, 48, 0);
-    c.quadraticCurveTo(36, 9, 6, 10);
-    c.quadraticCurveTo(-28, 11, -41, 0);
-    c.closePath(); c.fill();
-    drawRoof(c, -6, 0, 36, 20, 0, "#2f5d84", { seed: 811 });
-    c.fillStyle = "#6e4c2e"; circ(c, 30, 0, 3.6); c.fill();
-    c.restore();
-  });
+  sapu(c, PANTAI_KM, ke, 17, "#e8d3a0");
+  gambarLaut(c, ke, DUNIA.y0 - 12, sg);
+  sapu(c, PANTAI_KM, ke, 4, "rgba(255,255,255,.95)");
+  sapuLapisan(c, SUNGAI_KM, ke, 5.5, "rgba(84,150,180,.75)");
+  sapuLapisan(c, SUNGAI_KM, ke, 2.6, "rgba(140,195,220,.9)");
+  sapuLapisan(c, JALAN_KM, ke, 7, "rgba(196,180,150,.75)");
+  sapuLapisan(c, JALAN_KM, ke, 4.4, "rgba(238,230,212,.92)");
 
-  /* jalan raya tipis antar kota */
-  c.lineCap = "round"; c.lineJoin = "round";
-  [
-    [[305, 330], [520, 330], [700, 450], [900, 500], [1162, 470], [1412, 450], [1580, 440]],
-    [[790, 460], [790, 620], [780, 800], [760, 920]],
-    [[388, 640], [560, 680], [760, 700]]
-  ].forEach(function (pts) {
-    var samples = samplePath(pts);
-    strokeSamples(c, samples, 15, "rgba(216,198,164,.85)");
-    strokeSamples(c, samples, 3, "rgba(255,250,235,.9)");
-  });
-
-  /* semua jalur rel */
-  MAP_LINE_SAMPLES.forEach(function (samples) {
-    strokeSamples(c, samples, 38, "rgba(80,96,66,.45)");
-    strokeSamples(c, samples, 33, "#b0a48f");
-  });
-  MAP_LINE_SAMPLES.forEach(function (samples) {
-    var nextS = 6;
-    samples.forEach(function (p) {
-      if (p.s < nextS) return;
-      nextS = p.s + 17;
-      c.save(); c.translate(p.x, p.y); c.rotate(p.angle);
-      c.fillStyle = Math.round(p.s / 17) % 2 ? "#96917f" : "#8a8574";
-      rr(c, -3.2, -14, 6.4, 28, 3); c.fill();
-      c.restore();
-    });
-    [-8, 8].forEach(function (o) {
-      strokeSamples(c, samples, 4.2, "#4c4238", o);
-      strokeSamples(c, samples, 1.8, "#d6dde0", o);
+  /* semua jalur rel asli: timbunan, bantalan kayu, dua rel baja */
+  var garisPx = REL_KM.map(function (pts) { return pts.map(ke); });
+  function apaAdanya(p) { return p; }
+  sapuLapisan(c, garisPx, apaAdanya, 15, "rgba(80,96,66,.40)");
+  sapuLapisan(c, garisPx, apaAdanya, 12, "#b0a48f");
+  c.save(); c.setLineDash([4.5, 8]);
+  sapuLapisan(c, garisPx, apaAdanya, 9.5, "#8a7a5f");
+  c.restore();
+  garisPx.forEach(function (pts) {
+    [-3.4, 3.4].forEach(function (o) {
+      sapuGeser(c, pts, o, 2.6, "#4c4238");
+      sapuGeser(c, pts, o, 1.2, "#d6dde0");
     });
   });
 
-  /* peron dan bangunan stasiun kecil */
-  STATIONS.forEach(function (st, si) {
-    c.save(); c.translate(st.x, st.y); c.rotate(st.angle);
-    c.fillStyle = "rgba(40,70,42,.35)"; rr(c, -54 + 3, 14 + 5, 108, 23, 8); c.fill();
-    c.fillStyle = "#b98a58"; rr(c, -54, 14, 108, 23, 8); c.fill();
-    c.fillStyle = "#cfa06d"; rr(c, -54, 16, 108, 19, 7); c.fill();
-    c.fillStyle = "#f4e3bc"; c.fillRect(-50, 16, 100, 4);
-    c.strokeStyle = "rgba(122,84,48,.5)"; c.lineWidth = 2;
-    for (var px = -44; px <= 44; px += 15) line(c, px, 18, px, 35);
-    /* kanopi peron */
-    c.fillStyle = "rgba(40,70,42,.35)"; rr(c, -39 + 3, 22 + 5, 78, 20, 7); c.fill();
-    c.fillStyle = bodyGrad(c, 22, "#1f6b4a", .16);
-    c.save(); c.translate(0, 32); rr(c, -39, -10, 78, 20, 7); c.fill(); c.restore();
-    c.strokeStyle = "rgba(14,44,30,.55)"; c.lineWidth = 2;
-    for (var cx2 = -28; cx2 <= 28; cx2 += 14) line(c, cx2, 24, cx2, 40);
-    c.restore();
-    /* bangunan di sisi peron, digeser searah normal rel */
-    var bx = st.x - Math.sin(st.angle) * 64, by = st.y + Math.cos(st.angle) * 64;
-    drawRoof(c, bx, by, 70, 38, st.angle, st.roof, { seed: 700 + si * 41, dormers: true });
-    [-58, 58].forEach(function (along) {
-      drawLamp(c,
-        st.x + Math.cos(st.angle) * along - Math.sin(st.angle) * 44,
-        st.y + Math.sin(st.angle) * along + Math.cos(st.angle) * 44, 1.05);
-    });
-    c.fillStyle = "#ffffff"; circ(c, st.x, st.y, 10); c.fill();
-    c.fillStyle = "#d6453a"; circ(c, st.x, st.y, 6.5); c.fill();
+  /* titik stasiun asli */
+  STASIUN.forEach(function (st) {
+    var x = duniaX(st.x), y = duniaY(st.y);
+    c.fillStyle = "rgba(35,65,45,.35)"; circ(c, x + 2, y + 4, 13); c.fill();
+    c.fillStyle = "#ffffff"; circ(c, x, y, 12.5); c.fill();
+    c.fillStyle = "#d6453a"; circ(c, x, y, 8); c.fill();
+    c.fillStyle = "#fff"; circ(c, x, y, 3.4); c.fill();
   });
 
-  /* rumah lalu pohon, diurut dari atas ke bawah */
-  MAP_HOUSES.forEach(function (h) { drawRoof(c, h.x, h.y, h.w, h.h, h.angle, h.roof, { seed: h.seed }); });
   MAP_TREES.slice().sort(function (a, b) { return a.y - b.y; })
     .forEach(function (t) { drawTree(c, t.x, t.y, t.r, t.seed, t.kind); });
 
-  /* kereta kecil di jalur Bekasi dan KRL dekat Depok */
+  /* kereta kecil di jalur aslinya: CC 201 ke Bekasi, KRL dekat Depok */
   if (opts.train !== false) {
-    c.strokeStyle = "#20272d"; c.lineWidth = 4; c.lineCap = "round";
-    line(c, 1246, 366, 1276, 364);
-    c.save(); c.translate(1204, 368); c.rotate(-.05);
-    drawWagon(c, ALL_WAGONS.p1, 88, 29); c.restore();
-    c.save(); c.translate(1320, 361); c.rotate(-.05);
-    drawEngine(c, engineById("cc201"), 92, 30); c.restore();
-    c.save(); c.translate(843, 562); c.rotate(Math.PI / 2 + .04);
-    drawEngine(c, engineById("jr205"), 96, 30); c.restore();
+    function keretaDi(a, b, t, gambar) {
+      var s = SAMBUNGAN.filter(function (x) {
+        return (x.a === a && x.b === b) || (x.a === b && x.b === a);
+      })[0];
+      if (!s) return;
+      var p = titikDiJalur(s.a === a ? s.pts : s.pts.slice().reverse(), t);
+      c.save(); c.translate(duniaX(p.x), duniaY(p.y)); c.rotate(p.angle);
+      gambar(); c.restore();
+    }
+    keretaDi("jatinegara", "bekasi", .58, function () {
+      c.save(); c.translate(-62, 0); drawWagon(c, ALL_WAGONS.p1, 96, 30); c.restore();
+      c.save(); c.translate(48, 0); drawEngine(c, engineById("cc201"), 104, 31); c.restore();
+    });
+    keretaDi("manggarai", "depok", .62, function () {
+      drawEngine(c, engineById("jr205"), 108, 31);
+    });
   }
 
   if (opts.labels) {
-    STATIONS.forEach(function (st) {
-      c.font = "800 25px 'Baloo 2', 'Nunito', sans-serif";
-      var tw = c.measureText(st.name).width, w = tw + 50, h = 43;
-      var x = st.x + st.label[0], y = st.y + st.label[1];
-      c.strokeStyle = "rgba(35,65,45,.6)"; c.lineWidth = 3; c.lineCap = "round";
-      line(c, x, y, st.x, st.y);
-      c.fillStyle = "rgba(30,60,40,.35)"; rr(c, x - w / 2 + 2, y - h / 2 + 5, w, h, 14); c.fill();
-      c.fillStyle = "#ffffff"; rr(c, x - w / 2, y - h / 2, w, h, 14); c.fill();
-      c.fillStyle = "#d6453a"; circ(c, x - w / 2 + 21, y, 7.5); c.fill();
-      c.fillStyle = "#fff"; circ(c, x - w / 2 + 21, y, 3.4); c.fill();
+    STASIUN.forEach(function (st) {
+      c.font = "800 27px 'Baloo 2', 'Nunito', sans-serif";
+      var tw = c.measureText(st.name).width, w = tw + 54, h = 47;
+      var sx = duniaX(st.x), sy = duniaY(st.y);
+      var sudut = (LABEL_ARAH[st.id] || -90) * Math.PI / 180;
+      var jauh = 62 + Math.abs(Math.cos(sudut)) * w / 2.6;
+      var x = sx + Math.cos(sudut) * jauh, y = sy + Math.sin(sudut) * (jauh * .82 + 14);
+      c.strokeStyle = "rgba(35,65,45,.6)"; c.lineWidth = 3.4; c.lineCap = "round";
+      line(c, x, y, sx, sy);
+      c.fillStyle = "rgba(30,60,40,.35)"; rr(c, x - w / 2 + 2, y - h / 2 + 5, w, h, 15); c.fill();
+      c.fillStyle = "#ffffff"; rr(c, x - w / 2, y - h / 2, w, h, 15); c.fill();
+      c.fillStyle = "#d6453a"; circ(c, x - w / 2 + 23, y, 8); c.fill();
+      c.fillStyle = "#fff"; circ(c, x - w / 2 + 23, y, 3.6); c.fill();
       c.fillStyle = "#1d2b26"; c.textAlign = "left"; c.textBaseline = "middle";
-      c.fillText(st.name, x - w / 2 + 37, y + 2);
+      c.fillText(st.name, x - w / 2 + 41, y + 2);
     });
   }
+}
+
+/* ================================================================
+   PETA RUTE GELAP — pandangan {cx, cy, zoom} dalam kilometer,
+   zoom 1 berarti 12 stasiun muat semua di kotak peta.
+   ================================================================ */
+function petaBatasStasiun() {
+  var xs = STASIUN.map(function (s) { return s.x; }), ys = STASIUN.map(function (s) { return s.y; });
+  return {
+    x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs),
+    y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys)
+  };
+}
+function petaSkalaMuat(w, h) {
+  var b = petaBatasStasiun();
+  return Math.min(w / (b.x1 - b.x0 + 13), h / (b.y1 - b.y0 + 11));
+}
+function petaPandanganAwal() {
+  var b = petaBatasStasiun();
+  return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, zoom: 1 };
+}
+/* ubah kilometer jadi piksel kotak peta, dan sebaliknya */
+function petaUbah(view, w, h) {
+  var s = petaSkalaMuat(w, h) * view.zoom;
+  return {
+    skala: s,
+    ke: function (p) { return [w / 2 + (p[0] - view.cx) * s, h / 2 + (p[1] - view.cy) * s]; },
+    dari: function (px, py) { return [view.cx + (px - w / 2) / s, view.cy + (py - h / 2) / s]; }
+  };
+}
+
+function drawPetaRute(c, w, h, view, pilihan) {
+  pilihan = pilihan || {};
+  var u = petaUbah(view, w, h);
+  c.clearRect(0, 0, w, h);
+
+  /* laut, sungai, jalan besar samar supaya petanya terbaca Jabodetabek */
+  gambarLaut(c, u.ke, DUNIA.y0 - 14, "rgba(36,82,110,.50)");
+  sapu(c, PANTAI_KM, u.ke, 1.6, "rgba(170,215,235,.55)");
+  sapuLapisan(c, SUNGAI_KM, u.ke, 1.3, "rgba(110,175,205,.35)");
+  sapuLapisan(c, JALAN_KM, u.ke, 1.3, "rgba(234,226,200,.20)");
+
+  /* rel asli tipis terang di atas panel gelap */
+  sapuLapisan(c, REL_KM, u.ke, 3.4, "rgba(10,18,16,.35)");
+  sapuLapisan(c, REL_KM, u.ke, 1.7, "rgba(216,233,222,.66)");
+
+  /* garis rute menyala mengikuti rel aslinya */
+  if (pilihan.jalur && pilihan.jalur.length > 1) {
+    sapu(c, pilihan.jalur, u.ke, 10, "rgba(93,179,240,.30)");
+    sapu(c, pilihan.jalur, u.ke, 5, "#4aa3e8");
+    sapu(c, pilihan.jalur, u.ke, 2, "#cfeaff");
+  }
+
+  var diRute = {};
+  (pilihan.berhenti || []).forEach(function (id) { diRute[id] = true; });
+
+  /* titik stasiun */
+  STASIUN.forEach(function (st) {
+    var p = u.ke([st.x, st.y]);
+    var utama = st.id === pilihan.awal || st.id === pilihan.tujuan;
+    if (utama) {
+      c.fillStyle = "#10181a"; circ(c, p[0], p[1], 9); c.fill();
+      c.fillStyle = "#ffffff"; circ(c, p[0], p[1], 6.4); c.fill();
+    } else if (diRute[st.id]) {
+      c.fillStyle = "#10181a"; circ(c, p[0], p[1], 7); c.fill();
+      c.fillStyle = "#8fd0ff"; circ(c, p[0], p[1], 4.6); c.fill();
+    } else {
+      c.fillStyle = "rgba(16,24,26,.9)"; circ(c, p[0], p[1], 6.2); c.fill();
+      c.strokeStyle = "rgba(234,245,236,.9)"; c.lineWidth = 2.2;
+      circ(c, p[0], p[1], 6.2); c.stroke();
+    }
+  });
+
+  /* Label dicari tempatnya satu-satu: stasiun terpilih dulu jadi pil
+     besar seperti Drive, sisanya label kecil yang digeser menjauh
+     dengan garis penunjuk kalau gugus Jakarta tengah terlalu rapat.
+     Tidak ada label yang bertumpuk atau keluar kotak. */
+  var terpasang = [];
+  function tabrakan(r) {
+    if (r.x < 4 || r.y < 4 || r.x + r.w > w - 4 || r.y + r.h > h - 4) return true;
+    return terpasang.some(function (q) {
+      return r.x < q.x + q.w + 5 && r.x + r.w + 5 > q.x && r.y < q.y + q.h + 4 && r.y + r.h + 4 > q.y;
+    });
+  }
+  function pasangLabel(st, utama) {
+    var p = u.ke([st.x, st.y]);
+    if (p[0] < -60 || p[0] > w + 60 || p[1] < -40 || p[1] > h + 40) return;
+    var teks = utama ? st.name.toUpperCase() : st.name;
+    var sempit = w < 440 || h < 250;
+    c.font = utama
+      ? "800 " + (sempit ? 12.5 : 14.5) + "px 'Baloo 2', 'Nunito', sans-serif"
+      : "800 " + (sempit ? 10.5 : 12) + "px 'Nunito', sans-serif";
+    var tw = c.measureText(teks).width;
+    var lw = tw + (utama ? 28 : 10), lh = utama ? (sempit ? 25 : 29) : (sempit ? 16 : 19);
+    var arah0 = (LABEL_ARAH[st.id] || -90) * Math.PI / 180;
+    var calon = [];
+    [15, 24, 36, 52, 72, 96, 124, 156].forEach(function (jarak) {
+      for (var k = 0; k < 12; k++) {
+        var sudut = arah0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6;
+        calon.push({ jarak: jarak + Math.ceil(k / 2) * 7, sudut: sudut });
+      }
+    });
+    calon.sort(function (a, b) { return a.jarak - b.jarak; });
+    var kotak = null, tengah = null;
+    for (var i = 0; i < calon.length; i++) {
+      var j = calon[i].jarak, a2 = calon[i].sudut;
+      var cx = p[0] + Math.cos(a2) * (j + Math.abs(Math.cos(a2)) * lw / 2.4);
+      var cy = p[1] + Math.sin(a2) * (j * .9 + Math.abs(Math.sin(a2)) * lh / 2.2);
+      var r = { x: cx - lw / 2, y: cy - lh / 2, w: lw, h: lh };
+      if (!tabrakan(r)) { kotak = r; tengah = [cx, cy]; break; }
+    }
+    if (!kotak) return;
+    terpasang.push(kotak);
+    if (Math.hypot(tengah[0] - p[0], tengah[1] - p[1]) > 26) {
+      c.strokeStyle = "rgba(234,245,236,.38)"; c.lineWidth = 1.4; c.lineCap = "round";
+      line(c, p[0], p[1], tengah[0], tengah[1]);
+    }
+    c.textAlign = "center"; c.textBaseline = "middle";
+    if (utama) {
+      c.fillStyle = "rgba(6,12,14,.45)"; rr(c, kotak.x + 2, kotak.y + 4, lw, lh, 99); c.fill();
+      c.fillStyle = "#35506e"; rr(c, kotak.x, kotak.y, lw, lh, 99); c.fill();
+      c.fillStyle = "#ffffff";
+      c.fillText(teks, tengah[0], tengah[1] + 1.5);
+    } else {
+      c.lineWidth = 3.5; c.strokeStyle = "rgba(12,20,18,.78)"; c.lineJoin = "round";
+      c.strokeText(teks, tengah[0], tengah[1] + .5);
+      c.fillStyle = diRute[st.id] ? "#bfe3ff" : "rgba(226,240,231,.94)";
+      c.fillText(teks, tengah[0], tengah[1] + .5);
+    }
+  }
+  [pilihan.awal, pilihan.tujuan].forEach(function (id) {
+    if (id) pasangLabel(stasiunById(id), true);
+  });
+  STASIUN.forEach(function (st) {
+    if (st.id !== pilihan.awal && st.id !== pilihan.tujuan) pasangLabel(st, false);
+  });
 }

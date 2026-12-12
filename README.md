@@ -3,9 +3,9 @@
 Main langsung di sini: https://agusdwijayanto.github.io/rail-nusantara/
 
 Game kereta Indonesia dari POV atas. Susun rangkaian lokomotif dan gerbong
-model Indonesia, lalu jelajahi peta Jabodetabek dari Jakarta Kota sampai
-Bogor. Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan
-tanpa akun.
+model Indonesia, pilih rute antarstasiun Jabodetabek di peta asli
+OpenStreetMap, atau jelajahi petanya dari Jakarta Kota sampai Bogor.
+Dibuat dengan HTML, CSS, dan JavaScript biasa, tanpa server dan tanpa akun.
 
 ## Yang sudah bisa dimainkan
 
@@ -20,16 +20,31 @@ tanpa akun.
 - **Panel Kereta Acak**: pilih kategori dulu, rangkaian yang teracak
   selalu satu kategori (Penumpang isinya gerbong penumpang saja), plus
   pilihan gerbong khusus dan gaya rangkaian.
-- **Peta Jelajahi Jabodetabek**: 12 stasiun dengan posisi kira-kira,
-  geser peta untuk menjelajah.
+- **Pilih rute di peta asli**: tentukan titik awal dan tujuan dari daftar
+  atau dengan mengetuk stasiun di peta. Garis rute mengikuti rel asli,
+  jaraknya dihitung dari panjang rel, dan ringkasannya menampilkan waktu,
+  jumlah berhenti, bayaran, dan XP. Tujuan yang masih terkunci level
+  ditandai. KRL sebagai unit tetap langsung masuk ke rute tanpa gerbong
+  bebas. Tombol Mulai saat ini membuka panel perjalanan siap.
+- **Peta Jelajahi Jabodetabek**: rel, posisi 12 stasiun, garis pantai,
+  sungai, dan jalan besar dari data asli OpenStreetMap. Peta bisa digeser
+  dan diperbesar, semua stasiunnya berlabel.
 
 ## Status
 
-Game ini dibangun per irisan dan belum selesai. Yang belum jadi dan
-menyusul: pilih rute (titik awal dan tujuan), mengemudi dengan throttle
-dan rem, sinyal, nilai berhenti, bongkar muatan, dan layar Route
-Completed. Rencana lengkapnya ada di
-[docs/STRUKTUR-PRD-TASK.md](docs/STRUKTUR-PRD-TASK.md).
+Irisan B sudah jadi: pilih rute titik awal dan tujuan, peta asli
+OpenStreetMap untuk rute dan Jelajahi, garis rute mengikuti rel asli, dan
+ringkasan perjalanan. Game ini dibangun per irisan dan belum selesai.
+Yang belum jadi dan menyusul: mengemudi dengan throttle dan rem, sinyal,
+nilai berhenti, bongkar muatan, dan layar Route Completed. Rencana
+lengkapnya ada di [docs/STRUKTUR-PRD-TASK.md](docs/STRUKTUR-PRD-TASK.md).
+
+## Data peta
+
+Data peta © OpenStreetMap contributors, berlisensi ODbL. Data Jabodetabek
+diambil dari ekstrak Geofabrik Jawa, disederhanakan, lalu dibundel di
+`assets/data/jabodetabek.js`, jadi game tidak memuat tile peta dari server
+luar. Atribusi OpenStreetMap juga tampil di peta rute dan Jelajahi.
 
 ## Struktur file
 
@@ -40,6 +55,9 @@ assets/css/
   layar.css                 gaya tiap layar
   responsif.css             penyesuaian ukuran layar
   random.css                panel Kereta Acak
+  rute.css                  layar pilih rute dan peta jaringan
+assets/data/
+  jabodetabek.js            data peta asli OpenStreetMap Jabodetabek
 assets/js/
   util.js                   alat bantu kecil
   data-kereta.js            data lokomotif, gerbong, kategori
@@ -47,12 +65,13 @@ assets/js/
   sprite-kereta.js          muat dan gambar sprite
   gambar-kereta.js          gambar kereta di kanvas
   pemandangan.js            pemandangan tropis
-  peta-jabodetabek.js       peta Jelajahi
+  peta-jabodetabek.js       peta asli Jelajahi dan rute
   depo.js                   layar depo lokomotif
   stasiun.js                layar stasiun dan rangkaian
   kanvas.js                 pengelolaan kanvas
   antarmuka.js              panel, kartu, tab
   random.js                 panel Kereta Acak
+  rute.js                   titik awal, tujuan, dan hitung rute
   kejadian.js               klik, ketuk, geser
 assets/sprite/              gambar lokomotif dan gerbong (PNG)
 docs/STRUKTUR-PRD-TASK.md   dokumen struktur, PRD, dan task

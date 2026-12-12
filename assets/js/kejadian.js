@@ -102,49 +102,57 @@ window.addEventListener("resize", function () {
   }, 180);
 });
 $("#btnToWagons").addEventListener("click", function () {
-  if (selectedEngine()) showScreen("wagon");
-});
-$("#btnRoute").addEventListener("click", function () {
   var e = selectedEngine();
   if (!e) return;
-  var names = state.consist.map(function (id) { return ALL_WAGONS[id].name; });
-  $("#routeSummary").innerHTML =
-    "<span>Kereta</span> &nbsp;" + e.name + " (" + ENGINE_CATS[e.cat] + ")<br>" +
-    "<span>Gerbong</span> &nbsp;" + (names.length ? names.length + " &middot; " + names.join(", ") : "tanpa gerbong") + "<br>" +
-    "<span>Total</span> &nbsp;" + consistWeight() + " ton &middot; " +
-    consistLength().toFixed(1).replace(".", ",") + " m";
-  drawRouteArt();
-  $("#routeModal").classList.add("open");
-  $("#btnCloseRoute").focus();
+  if (e.cat === "dmu") bukaRute("engine");
+  else showScreen("wagon");
 });
-$("#btnCloseRoute").addEventListener("click", function () { $("#routeModal").classList.remove("open"); });
-$("#routeModal").addEventListener("click", function (ev) {
-  if (ev.target === this) this.classList.remove("open");
-});
-document.addEventListener("keydown", function (ev) {
-  if (ev.key === "Escape") $("#routeModal").classList.remove("open");
-});
-
-/* geser peta jelajahi */
+/* tombol Rute, panel perjalanan siap, dan peta rute ada di rute.js */
+/* peta jelajahi asli: geser, cubit, roda, tombol tambah kurang */
+function zoomJelajahi(faktor) {
+  state.exploreZoom = clamp(state.exploreZoom * faktor, .8, 4);
+}
+$("#btnJelajahiBesar").addEventListener("click", function () { zoomJelajahi(1.45); });
+$("#btnJelajahiKecil").addEventListener("click", function () { zoomJelajahi(1 / 1.45); });
 (function () {
-  var canvas = $("#exploreCanvas"), drag = null;
+  var canvas = $("#exploreCanvas"), jari = {}, cubit = null;
   canvas.addEventListener("pointerdown", function (ev) {
-    drag = { x: ev.clientX, y: ev.clientY };
     canvas.setPointerCapture(ev.pointerId);
-    canvas.classList.add("dragging");
+    jari[ev.pointerId] = [ev.clientX, ev.clientY];
+    var semua = Object.keys(jari);
+    if (semua.length === 1) canvas.classList.add("dragging");
+    if (semua.length === 2) {
+      var a = jari[semua[0]], b = jari[semua[1]];
+      cubit = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    }
   });
   canvas.addEventListener("pointermove", function (ev) {
-    if (!drag) return;
-    var rect = canvas.getBoundingClientRect();
-    var s = exploreScale(rect.width, rect.height);
-    state.pan.x -= (ev.clientX - drag.x) / s;
-    state.pan.y -= (ev.clientY - drag.y) / s;
-    drag = { x: ev.clientX, y: ev.clientY };
-    clampPan(rect.width, rect.height);
+    if (!jari[ev.pointerId]) return;
+    var lama = jari[ev.pointerId];
+    jari[ev.pointerId] = [ev.clientX, ev.clientY];
+    var semua = Object.keys(jari), rect = canvas.getBoundingClientRect();
+    if (semua.length === 2 && cubit) {
+      var a = jari[semua[0]], b = jari[semua[1]];
+      var jarak = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (cubit > 8) zoomJelajahi(jarak / cubit);
+      cubit = jarak;
+    } else if (semua.length === 1) {
+      var s = exploreScale(rect.width, rect.height);
+      state.pan.x -= (ev.clientX - lama[0]) / s;
+      state.pan.y -= (ev.clientY - lama[1]) / s;
+      clampPan(rect.width, rect.height);
+    }
   });
-  function end() { drag = null; canvas.classList.remove("dragging"); }
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
+  function lepas(ev) {
+    delete jari[ev.pointerId];
+    if (!Object.keys(jari).length) { canvas.classList.remove("dragging"); cubit = null; }
+  }
+  canvas.addEventListener("pointerup", lepas);
+  canvas.addEventListener("pointercancel", lepas);
+  canvas.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    zoomJelajahi(ev.deltaY < 0 ? 1.18 : 1 / 1.18);
+  }, { passive: false });
 })();
 
 drawMenuArt();

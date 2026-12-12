@@ -122,6 +122,8 @@ function selectEngine(id) {
 function renderEnginePanel() {
   var e = selectedEngine(), panel = $("#enginePanel");
   $("#btnToWagons").disabled = !e;
+  /* DMU dan KRL unit tetap: tombolnya langsung Rute, tanpa gerbong bebas */
+  $("#btnToWagonsLabel").textContent = e && e.cat === "dmu" ? "Rute" : "Gerbong";
   if (!e) {
     panel.innerHTML = "<h2>Pilih kereta</h2>" +
       '<p class="empty-text">Meja putarnya masih kosong. Ketuk salah satu kartu di bawah, keretanya akan masuk ke depo.</p>' +

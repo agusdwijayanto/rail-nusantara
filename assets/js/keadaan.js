@@ -19,7 +19,10 @@ var state = {
   pickedWagon: -1,
   favOnly: { engine: false, wagon: false },
   query: { engine: "", wagon: "" },
-  pan: { x: 800, y: 500 }
+  pan: { x: 1010, y: 880 },
+  exploreZoom: 1,
+  /* pilih rute (rute.js): langkah, stasiun, layar asal, pandangan peta */
+  rute: { mode: "awal", awal: null, tujuan: null, dari: "wagon", view: null }
 };
 function selectedEngine() { return state.engineId ? engineById(state.engineId) : null; }
 function consistWeight() { return state.consist.reduce(function (a, id) { return a + ALL_WAGONS[id].weight; }, 0); }
