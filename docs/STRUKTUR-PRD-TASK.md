@@ -6,7 +6,10 @@ atas cek langsung Agus: rangkaian mulus di tikungan, double track
 dan rel emplasemen stasiun besar dari data asli, klakson lokomotif
 ditahan. Cek berikutnya: gambar emplasemen diperbaiki supaya tiap
 jalur terpisah terbaca, dan 23 sprite gerbong terakhir terpasang,
-semua 65 gerbong sekarang bersprite.
+semua 65 gerbong sekarang bersprite. Cek Agus berikutnya: rel masih
+kurang bersih dibanding rel satu jalur yang awal, jadi gaya gambar
+rel dibersihkan tanpa mengurangi jalur, dan multiplayer dicatat
+sebagai arah update nanti dengan double track sebagai fondasinya.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
@@ -457,9 +460,61 @@ Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
    kategori dan tidak lewat daya tarik; tanpa pageerror.
    Push dikerjakan Muse, Agus cek langsung hasilnya.
 
+### Rel bersih seperti rel awal, jalur tetap asli. SELESAI
+
+Agus menilai rel sesudah perbaikan emplasemen masih kurang: datanya
+benar, tapi gambarnya ramai, rel satu jalur yang awal lebih bersih
+dilihat. Keputusan Agus 13 Desember 2026: double track dan
+emplasemen asli dipertahankan sebagai fondasi multiplayer nanti,
+yang dibersihkan cuma gaya gambarnya. Tidak balik single track,
+jumlah dan bentuk jalur asli tidak dibuang.
+
+1. Hierarki gambar tiga tingkat di mengemudi-dunia.js. Jalur yang
+   dilewati kereta paling menonjol: tanah rel terang polos tanpa
+   bintik, bantalan kayu cokelat jelas tiap 3 meter diukur
+   sepanjang jalur, dua batang baja terang. Jalur utama lain
+   sekeluarga tapi lebih ramping dan pucat, bantalan tiap 3,4
+   meter, rumput lega di antara jalur. Jalur simpan dan wesel
+   cuma dua batang baja tipis pudar tanpa tanah rel dan tanpa
+   bantalan, bentuknya ada, ramainya hilang. Bayangan hijau lebar
+   di tiap jalur dan bintik balas dibuang, itu yang bikin kotor.
+2. Jarak antarjalur dilegakan sedikit: jalur sebelah yang aslinya
+   4 sampai 5 meter duduk sekitar 9,5 meter game dari kereta, satu
+   meter asli sesudahnya sekitar 1,2 meter game. Double track
+   terbaca dua jalur terpisah, empat jalur Jatinegara ke Bekasi
+   terbaca empat (cek angka di titik tengah: jarak menyamping
+   jalur utama -20, -16, 0, +8,4 meter game).
+3. Tes visual screenshot pembanding: tikungan Jakarta Kota yang
+   sama seperti screenshot Agus (CC 300 + 6 Gerbong Jerami),
+   double track tengah rute Jakarta Kota ke Bogor, Manggarai,
+   Bogor, empat jalur Jatinegara ke Bekasi, Jatinegara, layar HP.
+   Tiap jalur terpisah, tidak blob, wesel tidak kusut lagi.
+   Regresi Playwright lolos: Jelajahi, menu, lokomotif, gerbong,
+   Kereta Acak, rute Jakarta Kota ke Bogor 54,8 km, fisika gas
+   penuh dan rem penuh sampai berhenti, keyboard W, klakson H
+   ditahan bunyi lalu lepas, rem spasi, jeda, tanpa pageerror.
+   Push dikerjakan Muse, Agus cek langsung hasilnya.
+
+### Arah update: multiplayer. BELUM DIBANGUN
+
+Agus 13 Desember 2026: game ini nanti akan update bisa main
+multiplayer. Multiplayer-nya sendiri belum dibangun sekarang dan
+bukan irisan berikutnya, tapi fondasinya disiapkan dari sekarang
+supaya tidak bongkar ulang:
+
+1. Double track dan emplasemen asli dipertahankan. Satu jalur arah
+   pergi, satu jalur arah pulang, stasiun besar buat simpangan dan
+   susul. Rel satu jalur tidak bisa buat papasan dua pemain.
+2. Jalur rute tiap kereta harus jelas jalurnya sendiri, biar nanti
+   server bisa tahu kereta siapa di jalur mana.
+3. Sinyal irisan D dibuat per blok jalur: satu ruas cuma boleh
+   diisi satu kereta. Di single player kelihatannya lampu sinyal,
+   di multiplayer itu pengaman tabrakan.
+
 ### Irisan D. Sinyal, berhenti, bongkar
 
-1. Sinyal di rel, penanda jarak dan nama berhenti berikut.
+1. Sinyal di rel per blok jalur (fondasi multiplayer, lihat arah
+   update di atas), penanda jarak dan nama berhenti berikut.
 2. Zona berhenti, nilai ketepatan, tulisan Berhenti di.
 3. Ketuk bongkar atau naik turun penumpang, balik arah lokomotif.
 4. Tes: tepat nilai tinggi, meleset turun, semua berhenti membuka
