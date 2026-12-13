@@ -495,6 +495,66 @@ jumlah dan bentuk jalur asli tidak dibuang.
    ditahan bunyi lalu lepas, rem spasi, jeda, tanpa pageerror.
    Push dikerjakan Muse, Agus cek langsung hasilnya.
 
+### Rel gaya referensi Gemini di semua stasiun. SELESAI
+
+Agus 13 Desember 2026 main sendiri dan bilang rel masih belum
+mirip, lalu membuat gambar referensi Gemini: bantalan kayu rapat,
+tanah rel bertekstur batu, double track sejajar, peron kanopi
+hijau, sinyal, tiang listrik. Sampel Jakarta Kota dulu di Space,
+Agus setujui, lalu gas semua stasiun. Akar masalahnya cara gambar,
+bukan warna: garis rel mentah OpenStreetMap di skala game jadi
+bergelombang dan kusut.
+
+1. Satu pembangun umum di `assets/js/rel-rapi.js`, bukan salin
+   tempel 12 kali dan bukan lagi sampel khusus Jakarta Kota.
+   Susunan jalur sejajar rapi di rangka rute, kipas wesel
+   berurutan, bantalan cokelat rapat tiap 1,5 meter, satu
+   hamparan tanah rel bertekstur batu yang menyempit sendiri di
+   kipas, baja terang, peron garis kuning kanopi hijau, gedung
+   stasiun atap merah, sinyal lampu, portal tiang listrik,
+   penahan ujung di tiap jalur yang berhenti. Tidak ada garis
+   baja telanjang, jalur menyilang kusut, ujung jalur di rumput,
+   lengkung U tajam, atau X gunting.
+2. Jumlah jalur dan sisi emplasemen dari data asli OpenStreetMap,
+   tabelnya `EMPLASEMEN_OSM` di `assets/data/rel-detail.js`:
+   Jakarta Kota 11, Gambir 4, Manggarai 13, Tanah Abang 6,
+   Duri 5, Jatinegara 8, Bekasi 8, Cikarang 8, Depok 4,
+   Bogor 8, Tangerang 6, Serpong 7. Garis mentah OpenStreetMap
+   tetap disimpan sebagai data sumber dan fondasi multiplayer.
+3. Double track tengah rute dan empat jalur Jatinegara Bekasi
+   gaya yang sama dan sejajar konsisten. Batas sampel Jakarta
+   Kota hilang, tidak ada dua gaya rel dalam satu perjalanan.
+   Wesel silang di tengah sambungan yang cukup panjang, sinyal
+   dan portal tiang listrik sepanjang rute. Sinyal ini masih
+   gambar; sinyal per blok yang mengatur kereta tetap irisan D.
+4. Jakarta Kota sebagai stasiun tengah juga gaya baru, contoh
+   Duri ke Gambir dan sebaliknya. Rute yang berbalik arah di
+   stasiun persimpangan, Jakarta Kota, Tanah Abang, Duri, dan
+   Manggarai, sekarang mendapat lengkung putar mulus dan
+   stasiunnya digambar sebagai stasiun ujung, bukan rangkaian
+   melipat. Radius terburuk semua 132 rute antarstasiun sekitar
+   17 meter di lengkung putar, tikungan biasa sekitar 45 meter
+   atau lebih.
+5. Atribusi OpenStreetMap contributors dikecilkan jadi 8,5px dan
+   disamarkan di pojok, tetap tampil dan terbaca karena lisensi
+   ODbL mewajibkannya. Tidak dihapus.
+6. Tes main sendiri: screenshot dan periksa satu-satu semua 12
+   stasiun, double track tengah rute, empat jalur Jatinegara
+   Bekasi dua arah, Jakarta Kota tengah dua arah, Tanah Abang,
+   Duri, dan Manggarai berbalik, Kampung Bandan, layar HP.
+   Cek angka 132 rute: jumlah jalur tiap stasiun sesuai data,
+   tidak ada geometri rusak, empat jalur terbaca empat di titik
+   tengah. Regresi Playwright lolos tanpa pageerror: Jelajahi dan
+   zoom, menu, lokomotif, gerbong, Kereta Acak 78 susunan satu
+   kategori dan tutup mengembalikan rangkaian, rute 12 stasiun,
+   gas penuh, rem penuh sampai berhenti, panel, klakson ditahan
+   bunyi lalu lepas, Duri ke Gambir lewat Jakarta Kota sampai
+   modal tujuan. Catatan jujur: tenggorokan wesel Jakarta Kota
+   tengah tetap ramai karena dua lengkung putar berdekatan dan
+   wesel aslinya memang banyak, dan rel menyilang sungai masih
+   berupa tanggul tanah rel, belum jembatan khusus. Multiplayer
+   tetap belum dibangun, irisan D dan E belum dimulai.
+
 ### Arah update: multiplayer. BELUM DIBANGUN
 
 Agus 13 Desember 2026: game ini nanti akan update bisa main

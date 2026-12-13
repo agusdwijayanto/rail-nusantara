@@ -4,19 +4,15 @@
 
    Jalurnya sambungan rel asli OpenStreetMap rute terpilih,
    dipadatkan menurut assets/data/skala.js (1 km asli = 90 m
-   game) dan sudut-sudutnya dilengkungkan sedikit supaya kereta
-   tidak patah di titik sederhanakan. Semua jalur rel lain dari
-   assets/data/rel-detail.js ikut digambar apa adanya: double
-   track, empat jalur Jatinegara ke Bekasi, emplasemen dan depo
-   stasiun besar, wesel. Karena jarak antarjalur asli cuma 4
-   sampai 5 meter (di skala game kurang dari setengah meter),
-   jarak menyampingnya diperlebar dan emplasemen dipanjangkan
-   sedikit di sekitar stasiun, seperti kereta mainan; jumlah
-   jalur, urutan, dan bentuknya tetap dari data asli, tidak
-   dikarang. Pelebarannya hampir lurus mengikuti meter asli
-   dan tanah relnya digambar sempit, jadi tiap jalur
-   emplasemen berdiri sendiri dengan rumput di antaranya,
-   bukan melebur jadi satu hamparan abu-abu. Sungai, jalan besar, dan
+   game) dan lengkungnya dihaluskan gaya kereta mainan supaya
+   rangkaian tidak patah. Jalur relnya sendiri, double track,
+   empat jalur Jatinegara ke Bekasi, emplasemen, wesel, peron,
+   dan gedung stasiun, dibangun dan digambar di
+   assets/js/rel-rapi.js: jumlah jalur dan sisi emplasemennya
+   dari data asli assets/data/rel-detail.js, gambarnya
+   dirapikan gaya game mengikuti referensi Gemini Agus, bukan
+   garis mentah peta yang di skala game bergelombang kusut.
+   Sungai, jalan besar, dan
    garis pantai yang kelihatan juga data asli yang sama dengan
    peta; yang hiasan cuma rumput, sawah, rumah atap merah, dan
    pohon Indonesia dari pemandangan.js, ditanam sekali per rute
@@ -68,10 +64,20 @@ function buatJalur(r) {
   });
   idxStasiun = idxStasiun.map(function (j) { return petaIdx[j]; });
   /* Patahan pendek dari graf rel (masuk wesel lalu berbalik
-     beberapa meter) dibuang. Satu-satunya berbalik arah yang
-     beneran, Jakarta Kota ke Duri di Kampung Bandan, dibuat
+     beberapa meter) dibuang. Berbalik arah yang beneran dibuat
      lengkung putar mulus: di rel asli kereta berhenti dan
-     berbalik di situ, di game rangkaian tidak boleh patah. */
+     berbalik di situ, di game rangkaian tidak boleh patah.
+     Itu bukan cuma Kampung Bandan di Jakarta Kota ke Duri.
+     Diukur dari semua kombinasi rute, kereta juga berbalik di
+     stasiun persimpangan kalau rutenya pindah lintas yang
+     arahnya lawan: Jakarta Kota di tengah, Tanah Abang dari
+     Serpong ke Manggarai, Duri dari Tangerang ke Tanah Abang,
+     Manggarai dari Depok ke Jatinegara. Dulu titik stasiun
+     dilewatkan dari perbaikan ini, jadi di situ rangkaian
+     melipat dengan radius 6 meter dan relnya kusut. Sekarang
+     semua titik berbalik dapat lengkung putar yang sama, dan
+     stasiunnya ditandai berbalik supaya emplasemennya di
+     rel-rapi.js digambar sebagai stasiun ujung, bukan tembus. */
   function sudutBelok(a, b, d2) {
     var v1 = [b[0] - a[0], b[1] - a[1]], v2 = [d2[0] - b[0], d2[1] - b[1]];
     var n = Math.hypot(v1[0], v1[1]) * Math.hypot(v2[0], v2[1]);
@@ -93,11 +99,20 @@ function buatJalur(r) {
       }
     }
   }
-  for (var q2 = 1; q2 < bersih.length - 1; q2++) {
-    if (idxStasiun.indexOf(q2) >= 0 ||
-        sudutBelok(bersih[q2 - 1], bersih[q2], bersih[q2 + 1]) <= 1.65) continue;
-    /* titik berbalik: setengah lingkaran radius 40 meter lalu
-       lengkung S panjang balik ke jalur keluarnya */
+  var stasiunBerbalik = {};
+  var adaPutar = true, jagaPutar = 0;
+  while (adaPutar && jagaPutar++ < 8) {
+    adaPutar = false;
+    for (var q2 = 1; q2 < bersih.length - 1; q2++) {
+      if (sudutBelok(bersih[q2 - 1], bersih[q2], bersih[q2 + 1]) <= 1.65) continue;
+      var urutStasiun = idxStasiun.indexOf(q2);
+      if (urutStasiun >= 0) stasiunBerbalik[urutStasiun] = true;
+    /* titik berbalik: setengah lingkaran radius 44 meter lalu
+       lengkung S balik ke jalur keluarnya. Radius dan panjang
+       potongannya hasil ukur semua rute: sesudah penghalusan
+       di bawah lengkung putarnya tinggal radius sekitar 20
+       meter, dan potongan yang lebih panjang menelan lengkung
+       berikutnya di Jakarta Kota sampai patah lagi. */
     function jalanDari(i, arahJalan, jauh) {
       var sisa = jauh;
       while (i + arahJalan >= 0 && i + arahJalan < bersih.length) {
@@ -108,13 +123,24 @@ function buatJalur(r) {
       }
       return { i: i, p: bersih[i] };
     }
-    var masuk = jalanDari(q2, -1, 10), keluar = jalanDari(q2, 1, 150);
+    /* potongan keluar tidak boleh menelan stasiun berikutnya:
+       lengkung Kampung Bandan dulu menelan titik Jakarta Kota */
+    var batasKeluar = 112;
+    idxStasiun.forEach(function (j) {
+      if (j <= q2) return;
+      var jarakSt = 0;
+      for (var jj = q2; jj < j; jj++)
+        jarakSt += Math.hypot(bersih[jj + 1][0] - bersih[jj][0],
+                              bersih[jj + 1][1] - bersih[jj][1]);
+      batasKeluar = Math.min(batasKeluar, Math.max(48, jarakSt - 38));
+    });
+    var masuk = jalanDari(q2, -1, 10), keluar = jalanDari(q2, 1, batasKeluar);
     var B = bersih[q2];
     var u0 = [B[0] - masuk.p[0], B[1] - masuk.p[1]];
     var uL = Math.hypot(u0[0], u0[1]) || 1; u0 = [u0[0] / uL, u0[1] / uL];
     var n0 = [-u0[1], u0[0]];
     if (n0[0] * (keluar.p[0] - B[0]) + n0[1] * (keluar.p[1] - B[1]) < 0) n0 = [-n0[0], -n0[1]];
-    var R = 40, pusat = [masuk.p[0] + n0[0] * R, masuk.p[1] + n0[1] * R];
+    var R = 44, pusat = [masuk.p[0] + n0[0] * R, masuk.p[1] + n0[1] * R];
     var lengkung = [];
     for (var t3 = 0; t3 <= 14; t3++) {
       var a3 = Math.PI * t3 / 14;
@@ -126,8 +152,8 @@ function buatJalur(r) {
     var v0 = [bersih[Math.min(keluar.i + 1, bersih.length - 1)][0] - keluar.p[0],
               bersih[Math.min(keluar.i + 1, bersih.length - 1)][1] - keluar.p[1]];
     var vL = Math.hypot(v0[0], v0[1]) || 1; v0 = [v0[0] / vL, v0[1] / vL];
-    var C1 = [E[0] - u0[0] * 60, E[1] - u0[1] * 60];
-    var C2 = [keluar.p[0] - v0[0] * 60, keluar.p[1] - v0[1] * 60];
+    var C1 = [E[0] - u0[0] * 46, E[1] - u0[1] * 46];
+    var C2 = [keluar.p[0] - v0[0] * 46, keluar.p[1] - v0[1] * 46];
     for (var t4 = 1; t4 <= 16; t4++) {
       var t = t4 / 16, m3 = 1 - t;
       lengkung.push([0, 1].map(function (k) {
@@ -138,9 +164,15 @@ function buatJalur(r) {
     var buangDari = masuk.i, buangSampai = keluar.i;
     bersih = bersih.slice(0, buangDari).concat(lengkung, bersih.slice(buangSampai + 1));
     idxStasiun = idxStasiun.map(function (j) {
-      return j > buangSampai ? j - (buangSampai - buangDari + 1) + lengkung.length : j;
+      if (j > buangSampai) return j - (buangSampai - buangDari + 1) + lengkung.length;
+      /* stasiun yang berbalik duduk di awal lengkung putarnya:
+         rangkaian berhenti di emplasemen, baru memutar keluar */
+      if (j >= buangDari) return buangDari;
+      return j;
     });
+    adaPutar = true;
     break;
+    }
   }
   var stasiunDi = {};
   idxStasiun.forEach(function (j, n) { stasiunDi[j] = n; });
@@ -179,20 +211,22 @@ function buatJalur(r) {
   idxTitikStasiun[r.stasiun.length - 1] = pts.length - 1;
 
   /* rel diteruskan lurus sedikit: ke belakang supaya rangkaian
-     panjang muat di stasiun awal, ke depan sampai penahan ujung */
+     panjang muat di stasiun awal, ke depan sampai penahan ujung.
+     Ditambah sedikit dari skala.js karena penghalusan lengkung
+     di bawah memakan kedua ujungnya. */
   function arah(p, q) {
     var d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
     return [(q.x - p.x) / d, (q.y - p.y) / d];
   }
   var mundur = arah(pts[Math.min(8, pts.length - 1)], pts[0]);
   var depan = [];
-  for (var m = Math.round(SKALA.relBelakang / 2.3); m >= 1; m--)
+  for (var m = Math.round((SKALA.relBelakang + 24) / 2.3); m >= 1; m--)
     depan.push({ x: pts[0].x + mundur[0] * m * 2.3, y: pts[0].y + mundur[1] * m * 2.3 });
   var geser = depan.length;
   pts = depan.concat(pts);
   var maju = arah(pts[pts.length - 1 - Math.min(8, pts.length - 1)], pts[pts.length - 1]);
   var ujung = pts[pts.length - 1];
-  for (var n2 = 1; n2 <= Math.round(SKALA.relDepan / 2.3); n2++)
+  for (var n2 = 1; n2 <= Math.round((SKALA.relDepan + 20) / 2.3); n2++)
     pts.push({ x: ujung.x + maju[0] * n2 * 2.3, y: ujung.y + maju[1] * n2 * 2.3 });
 
   var jalan = 0;
@@ -208,20 +242,22 @@ function buatJalur(r) {
   });
   /* Lengkung dihaluskan: rel asli radius 200 meter jadi 18
      meter game sesudah dipadatkan, gerbong 15 meter patah 50
-     derajat di tikungan Jakarta Kota. Rata-rata bergerak
-     sekitar 26 meter tiga kali membuat radiusnya seperti
-     kereta mainan, sudut antar gerbong turun ke bawah 40
-     derajat. Jalur aslinya disimpan: rel detail diukur dari
-     yang asli, lalu diletakkan di lengkung halus ini, jadi
-     semua jalur ikut melengkung bersama dan tidak ada jalur
-     bayangan di samping kereta. */
+     derajat di tikungan Jakarta Kota, dan getaran titik
+     OpenStreetMap membuat rel bergelombang di persimpangan
+     Manggarai Jatinegara. Rata-rata bergerak sekitar 46 meter
+     empat kali membuat radiusnya seperti kereta mainan.
+     Diukur di semua 132 rute antarstasiun: tikungan biasa
+     tersempit radius 45 meter, yang lebih sempit cuma lengkung
+     putar berbalik arah, tersempit 17 meter. Panjang rute
+     menyusut sekitar satu persen dari penghalusan ini, bentuk
+     dan arah jalurnya tetap bentuk rel aslinya. */
   var asli = pts;
   pts = asli.map(function (q) { return { x: q.x, y: q.y, s0: q.s }; });
-  for (var lewat = 0; lewat < 3; lewat++) {
+  for (var lewat = 0; lewat < 4; lewat++) {
     var sebelum = pts.map(function (q) { return [q.x, q.y]; });
     pts.forEach(function (q, j) {
       var x = 0, y = 0, n = 0;
-      for (var k = j - 12; k <= j + 12; k++) {
+      for (var k = j - 20; k <= j + 20; k++) {
         var a3 = sebelum[clamp(k, 0, sebelum.length - 1)];
         x += a3[0]; y += a3[1]; n++;
       }
@@ -244,7 +280,8 @@ function buatJalur(r) {
     sMin: pts[0].s, sMax: pts[pts.length - 1].s,
     total: pts[geser + idxTitikStasiun[r.stasiun.length - 1]].s,
     stasiun: r.stasiun.map(function (id, n) {
-      return { id: id, name: stasiunById(id).name, s: pts[geser + idxTitikStasiun[n]].s };
+      return { id: id, name: stasiunById(id).name, s: pts[geser + idxTitikStasiun[n]].s,
+               berbalik: !!stasiunBerbalik[n] };
     })
   };
 }
@@ -282,185 +319,14 @@ function lapisanM() {
 }
 function kotakKena(k, v) { return k.x1 >= v.x0 && k.x0 <= v.x1 && k.y1 >= v.y0 && k.y0 <= v.y1; }
 
-/* ---------- semua jalur rel asli di sekitar rute ----------
-   Tiap titik rel dari rel-detail.js diukur terhadap jalur rute:
-   s jarak sepanjang rute, d jarak menyamping. Yang digambar
-   s dan d yang sudah dilebarkan, lalu diletakkan balik di
-   rangka jalur rute. Jadi jalur sebelah tetap sejajar persis,
-   emplasemen tetap urut, tapi jarak antarjalur terbaca.
-   Jalur yang dijalani kereta sendiri jaraknya di bawah 1,6
-   meter asli dari rute, jadi menempel tepat di bawah kereta,
-   bukan jadi jalur bayangan. */
-var REL_DETAIL_M = null;
-function relDetailM() {
-  if (REL_DETAIL_M) return REL_DETAIL_M;
-  REL_DETAIL_M = REL_DETAIL.map(function (baris) {
-    var pts = jalurKm(baris.slice(1)).map(kmKeM);
-    var k = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-    pts.forEach(function (q) {
-      k.x0 = Math.min(k.x0, q[0]); k.y0 = Math.min(k.y0, q[1]);
-      k.x1 = Math.max(k.x1, q[0]); k.y1 = Math.max(k.y1, q[1]);
-    });
-    return { jenis: baris[0], pts: pts, k: k };
-  });
-  return REL_DETAIL_M;
-}
-function lebarJalur(dGame) {
-  /* Jarak menyamping asli (meter beneran) jadi meter game.
-     Jalur sebelah yang aslinya 4 sampai 5 meter duduk sekitar
-     9,5 meter game dari kereta, lega buat peron dan rumput di
-     antaranya. Sesudah itu pelebarannya hampir lurus, satu
-     meter asli sekitar 1,2 meter game, jadi jalur kelima, kedelapan,
-     kesebelas di emplasemen tetap berjarak sama seperti
-     jalur kedua. Rumus lama melengkung logaritma: jalur luar
-     cuma berjarak 2 meter game, lebih sempit dari tanah
-     relnya sendiri, dan seluruh emplasemen melebur jadi satu
-     hamparan abu-abu. Baru lewat 50 meter asli, di luar
-     emplasemen mana pun, jaraknya dipadatkan lagi supaya
-     depo dan jalur cabang yang jauh tidak terlempar keluar
-     dunia. Wesel tetap menyambung: di bawah 1,6 meter asli
-     jalur menempel di rute, lalu menjauh mulus. */
-  var asli = dGame * 1000 / SKALA.mPerKm, a = Math.abs(asli);
-  if (a <= 1.6) return 0;
-  var x = a - 1.6;
-  var jauh = x > 50 ? 13 * Math.log(1 + (x - 50) / 12) + (x - 50) * .08 : 0;
-  return (asli < 0 ? -1 : 1) *
-    (8.2 * x / (x + 1.1) + Math.min(x, 50) * 1.22 + jauh);
-}
-function panjangStasiun(jalur, s) {
-  /* emplasemen dipanjangkan di sekitar stasiun rute saja,
-     balik ke skala biasa 230 meter game sesudahnya */
-  var hasil = s;
-  jalur.stasiun.forEach(function (st) {
-    var d = s - st.s;
-    if (Math.abs(d) < 230) hasil += 62 * Math.tanh(d / 34) - 62 * d / 230;
-  });
-  return hasil;
-}
+/* titik jalur yang boleh sedikit lewat ujungnya, diteruskan
+   lurus: penahan ujung dan tanah rel stasiun ujung duduk di situ */
 function titikJalurLuas(jalur, s) {
   if (s >= jalur.sMin && s <= jalur.sMax) return titikJalur(jalur, s);
   var ujung = titikJalur(jalur, s < jalur.sMin ? jalur.sMin : jalur.sMax);
   var lebih = s < jalur.sMin ? s - jalur.sMin : s - jalur.sMax;
   return { x: ujung.x + Math.cos(ujung.a) * lebih,
            y: ujung.y + Math.sin(ujung.a) * lebih, a: ujung.a };
-}
-function sHalus(jalur, s0) {
-  var pts = jalur.pts, lo = 0, hi = pts.length - 1;
-  if (s0 <= pts[0].s0) return pts[0].s + (s0 - pts[0].s0);
-  if (s0 >= pts[hi].s0) return pts[hi].s + (s0 - pts[hi].s0);
-  while (lo < hi - 1) {
-    var tengah = (lo + hi) >> 1;
-    if (pts[tengah].s0 <= s0) lo = tengah; else hi = tengah;
-  }
-  var d = pts[hi].s0 - pts[lo].s0;
-  return d ? lerp(pts[lo].s, pts[hi].s, (s0 - pts[lo].s0) / d) : pts[lo].s;
-}
-function buatRelDetail(jalur) {
-  var petak = {}, kotak = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-  jalur.asli.forEach(function (q, j) {
-    kotak.x0 = Math.min(kotak.x0, q.x - 46); kotak.y0 = Math.min(kotak.y0, q.y - 46);
-    kotak.x1 = Math.max(kotak.x1, q.x + 46); kotak.y1 = Math.max(kotak.y1, q.y + 46);
-    if (j % 2) return;
-    var k = Math.floor(q.x / 24) + ":" + Math.floor(q.y / 24);
-    (petak[k] = petak[k] || []).push(q);
-  });
-  function terdekat(x, y) {
-    var gx = Math.floor(x / 24), gy = Math.floor(y / 24), best = null, bd = 38 * 38;
-    for (var i = gx - 2; i <= gx + 2; i++)
-      for (var j = gy - 2; j <= gy + 2; j++) {
-        var isi = petak[i + ":" + j] || [];
-        for (var n = 0; n < isi.length; n++) {
-          var d = (isi[n].x - x) * (isi[n].x - x) + (isi[n].y - y) * (isi[n].y - y);
-          if (d < bd) { bd = d; best = isi[n]; }
-        }
-      }
-    return best;
-  }
-  var hasil = [];
-  relDetailM().forEach(function (w) {
-    if (!kotakKena(w.k, kotak)) return;
-    var mentah = [];
-    function tutup() {
-      if (mentah.length >= 2) {
-        /* Titik OpenStreetMap bergetar 1 sampai 3 meter asli;
-           sesudah jarak menyamping diperlebar getarannya ikut
-           besar, jadi d dihaluskan sedikit sepanjang jalurnya.
-           Ujungnya dipaku di titik aslinya: tiap potong jalur
-           di data berakhir persis di wesel atau sambungan
-           potong berikutnya, dan penghalusan yang menggeser
-           ujung membuat emplasemen putus-putus jadi potongan
-           rel melayang. Dekat ujung penghalusannya memudar,
-           jadi wesel tetap menyambung di titik benerannya. */
-        var asal = mentah.map(function (q) { return q.d; });
-        for (var lewat = 0; lewat < 3; lewat++) {
-          var lama = mentah.map(function (q) { return q.d; });
-          mentah.forEach(function (q, j) {
-            var jumlah = 0, n = 0;
-            for (var k2 = j - 4; k2 <= j + 4; k2++) {
-              jumlah += lama[clamp(k2, 0, lama.length - 1)]; n++;
-            }
-            q.d = jumlah / n;
-          });
-        }
-        mentah.forEach(function (q, j) {
-          var tepi = Math.min(j, mentah.length - 1 - j);
-          q.d = lerp(asal[j], q.d, clamp(tepi / 4, 0, 1));
-        });
-        var pts = [];
-        mentah.forEach(function (q) {
-          var r = titikJalurLuas(jalur, panjangStasiun(jalur, sHalus(jalur, q.s0)));
-          var p2 = { x: r.x - Math.sin(r.a) * q.d, y: r.y + Math.cos(r.a) * q.d, s0: q.s0, d: q.d };
-          if (!pts.length || Math.hypot(p2.x - pts[pts.length - 1].x,
-                                        p2.y - pts[pts.length - 1].y) > .4) pts.push(p2);
-        });
-        for (var mulai = 0; mulai < pts.length - 1; mulai += 47) {
-          var potong = pts.slice(mulai, mulai + 48);
-          var k = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-          potong.forEach(function (q, j) {
-            k.x0 = Math.min(k.x0, q.x); k.y0 = Math.min(k.y0, q.y);
-            k.x1 = Math.max(k.x1, q.x); k.y1 = Math.max(k.y1, q.y);
-            var a2 = potong[Math.max(0, j - 1)], b2 = potong[Math.min(potong.length - 1, j + 1)];
-            q.a = Math.atan2(b2.y - a2.y, b2.x - a2.x);
-          });
-          hasil.push({ jenis: w.jenis, pts: potong, k: k });
-        }
-      }
-      mentah = [];
-    }
-    function titik(x, y) {
-      var q = terdekat(x, y);
-      if (!q) { tutup(); return; }
-      var vx = x - q.x, vy = y - q.y;
-      var s0 = q.s + vx * Math.cos(q.a) + vy * Math.sin(q.a);
-      var d = lebarJalur(-vx * Math.sin(q.a) + vy * Math.cos(q.a));
-      var akhir = mentah[mentah.length - 1];
-      if (akhir && (Math.abs(s0 - akhir.s0) > 36 || Math.abs(d - akhir.d) > 26)) tutup();
-      mentah.push({ s0: s0, d: d });
-    }
-    for (var i = 1; i < w.pts.length; i++) {
-      var a = w.pts[i - 1], b = w.pts[i];
-      /* titik cukup rapat supaya lengkung wesel tidak patah
-         jadi garis lurus panjang */
-      var n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.8));
-      for (var j = i === 1 ? 0 : 1; j <= n; j++)
-        titik(lerp(a[0], b[0], j / n), lerp(a[1], b[1], j / n));
-    }
-    tutup();
-  });
-  /* sisi peron: sisi yang emplasemennya lebih sempit, gedung
-     diletakkan di luar rel terluar sisi itu */
-  jalur.stasiun.forEach(function (st) {
-    var tepi = { "-1": 0, "1": 0 };
-    hasil.forEach(function (g) {
-      g.pts.forEach(function (q) {
-        if (Math.abs(sHalus(jalur, q.s0) - st.s) < 30 && Math.abs(q.d) > 2)
-          tepi[q.d < 0 ? -1 : 1] = Math.max(tepi[q.d < 0 ? -1 : 1], Math.abs(q.d));
-      });
-    });
-    st.peron = tepi[1] <= tepi[-1] ? 1 : -1;
-    st.tepiPeron = tepi[st.peron];
-  });
-  return hasil;
 }
 
 /* ---------- tanam pemandangan di sepanjang rute ---------- */
@@ -478,14 +344,13 @@ function buatDuniaMengemudi(r) {
     var k = Math.floor(p.x / 24) + ":" + Math.floor(p.y / 24);
     (petak[k] = petak[k] || []).push(p);
   });
-  /* semua jalur rel asli ikut jadi rintangan pemandangan,
-     supaya pohon dan rumah tidak berdiri di emplasemen */
-  var relDetail = buatRelDetail(jalur);
-  relDetail.forEach(function (g) {
-    g.pts.forEach(function (q) {
-      var k = Math.floor(q.x / 24) + ":" + Math.floor(q.y / 24);
-      (petak[k] = petak[k] || []).push(q);
-    });
+  /* rel rapi semua stasiun dan double track-nya, sekalian jadi
+     rintangan pemandangan supaya pohon dan rumah tidak berdiri
+     di tanah rel, peron, gedung, atau jalan stasiun */
+  var relRapi = buatRelRapi(jalur);
+  relRapi.rintangan.forEach(function (q) {
+    var k = Math.floor(q.x / 24) + ":" + Math.floor(q.y / 24);
+    (petak[k] = petak[k] || []).push(q);
   });
   function dekatRel(x, y, batas) {
     var gx = Math.floor(x / 24), gy = Math.floor(y / 24), jangkau = Math.ceil(batas / 24);
@@ -594,7 +459,7 @@ function buatDuniaMengemudi(r) {
   }
   tegak.sort(function (a, b) { return a.y - b.y; });
 
-  return { jalur: jalur, ladang: ladang, tegak: tegak, relDetail: relDetail };
+  return { jalur: jalur, ladang: ladang, tegak: tegak, relRapi: relRapi };
 }
 
 /* ================================================================
@@ -682,179 +547,10 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
   lap.jalan.forEach(function (g) { if (kotakKena(g.k, lihat)) sapuGaris(g.pts, .32, "rgba(244,227,188,.9)"); });
   c.restore();
 
-  /* Semua jalur rel asli, digambar sebersih rel satu jalur
-     yang awal: tanah rel sempit warna terang polos tanpa
-     bintik dan tanpa bayangan lebar, bantalan kayu cokelat
-     berjarak teratur, dua batang baja terang, rumput lega
-     di antara jalur. Hierarkinya tiga tingkat supaya
-     emplasemen tidak ramai kotor: jalur yang dilewati kereta
-     paling menonjol (digambar sendiri di bawah), jalur utama
-     lain bersih tapi lebih ramping dan pucat, jalur simpan
-     dan wesel cuma dua batang baja tipis pudar tanpa tanah
-     rel dan tanpa bantalan. Jumlah, urutan, dan bentuk jalur
-     aslinya tidak ada yang dibuang: double track, empat
-     jalur Jatinegara ke Bekasi, dan emplasemen stasiun besar
-     tetap terbaca apa adanya. Itu fondasi multiplayer nanti,
-     yang dibersihkan cuma gambarnya. */
-  var relKelihatan = dunia.relDetail.filter(function (g) { return kotakKena(g.k, lihat); });
-  function sapuRel(daftar, lebar, warna, geser) {
-    if (!daftar.length) return;
-    c.strokeStyle = warna; c.lineWidth = lebar;
-    c.beginPath();
-    daftar.forEach(function (g) {
-      g.pts.forEach(function (q, j) {
-        var x = q.x - Math.sin(q.a) * (geser || 0), y = q.y + Math.cos(q.a) * (geser || 0);
-        if (j) c.lineTo(x, y); else c.moveTo(x, y);
-      });
-    });
-    c.stroke();
-  }
-  /* tempat bantalan satu potong jalur: tiap 3,4 meter diukur
-     sepanjang jalurnya, bukan tiap titik data, jadi rapatnya
-     sama di jalur lurus, lengkung, dan wesel, dan tidak jadi
-     tangga rapat di emplasemen. Dihitung sekali lalu
-     disimpan di potongannya. */
-  function bantalanRel(g) {
-    if (g.bantalan) return g.bantalan;
-    var hasil = [], sisa = 1.7;
-    for (var j = 1; j < g.pts.length; j++) {
-      var a = g.pts[j - 1], b = g.pts[j];
-      var d = Math.hypot(b.x - a.x, b.y - a.y);
-      while (d && sisa <= d) {
-        hasil.push({
-          x: lerp(a.x, b.x, sisa / d), y: lerp(a.y, b.y, sisa / d),
-          a: Math.atan2(b.y - a.y, b.x - a.x)
-        });
-        sisa += 3.4;
-      }
-      sisa -= d;
-    }
-    g.bantalan = hasil;
-    return hasil;
-  }
-  var relUtama = relKelihatan.filter(function (g) { return g.jenis === 0; });
-  var relSimpan = relKelihatan.filter(function (g) { return g.jenis === 1; });
-  /* tanah rel jalur utama lain: tepi tipis buat batas, isinya
-     terang polos */
-  sapuRel(relUtama, 3.0, "rgba(146,128,96,.38)");
-  sapuRel(relUtama, 2.75, "#d8c8a6");
-  c.strokeStyle = "#8a6a48"; c.lineWidth = .5;
-  c.beginPath();
-  relUtama.forEach(function (g) {
-    bantalanRel(g).forEach(function (q) {
-      if (q.x < lihat.x0 || q.x > lihat.x1 || q.y < lihat.y0 || q.y > lihat.y1) return;
-      c.moveTo(q.x + Math.sin(q.a) * 1.2, q.y - Math.cos(q.a) * 1.2);
-      c.lineTo(q.x - Math.sin(q.a) * 1.2, q.y + Math.cos(q.a) * 1.2);
-    });
-  });
-  c.stroke();
-  [-.85, .85].forEach(function (o) {
-    sapuRel(relUtama, .3, "#4c4238", o);
-    sapuRel(relUtama, .14, "#e6ecee", o);
-  });
-  /* jalur simpan dan wesel: dua batang baja tipis pudar di
-     atas rumput, bentuknya ada, ramainya hilang */
-  [-.72, .72].forEach(function (o) {
-    sapuRel(relSimpan, .24, "rgba(76,66,56,.62)", o);
-    sapuRel(relSimpan, .1, "rgba(230,236,238,.75)", o);
-  });
-  /* ---------- stasiun: peron, kanopi, gedung ---------- */
-  var sisiPeron = 1;
-  function pitaJalur(s0, s1, jauh0, jauh1, warna) {
-    c.fillStyle = warna;
-    for (var s = s0; s < s1; s += 4.6) {
-      var a = titikJalur(jalur, s), b = titikJalur(jalur, Math.min(s1, s + 4.9));
-      function tepi(p, jauh) {
-        return [p.x - Math.sin(p.a) * sisiPeron * jauh, p.y + Math.cos(p.a) * sisiPeron * jauh];
-      }
-      poly(c, [tepi(a, jauh0), tepi(b, jauh0), tepi(b, jauh1), tepi(a, jauh1)]);
-      c.fill();
-    }
-  }
-  var papan = [];
-  jalur.stasiun.forEach(function (st) {
-    var tengah = titikJalur(jalur, st.s);
-    if (tengah.x < lihat.x0 - 130 || tengah.x > lihat.x1 + 130 ||
-        tengah.y < lihat.y0 - 130 || tengah.y > lihat.y1 + 130) return;
-    sisiPeron = st.peron || 1;
-    /* peron ramping di antara jalur kereta dan jalur sebelahnya */
-    pitaJalur(st.s - 64, st.s + 46, 2.9, 5.9, "rgba(40,70,42,.35)");
-    pitaJalur(st.s - 64, st.s + 46, 3.15, 5.7, "#cfa06d");
-    pitaJalur(st.s - 64, st.s + 46, 3.15, 3.75, "#f4e3bc");
-    /* papan peron */
-    c.strokeStyle = "rgba(122,84,48,.5)"; c.lineWidth = .18;
-    for (var s = st.s - 62; s < st.s + 46; s += 3.4) {
-      var p = titikJalur(jalur, s);
-      line(c, p.x - Math.sin(p.a) * sisiPeron * 3.9, p.y + Math.cos(p.a) * sisiPeron * 3.9,
-              p.x - Math.sin(p.a) * sisiPeron * 5.5, p.y + Math.cos(p.a) * sisiPeron * 5.5);
-    }
-    pitaJalur(st.s - 20, st.s + 16, 3.5, 6.1, "#2b6b57");
-    pitaJalur(st.s - 20, st.s + 16, 3.5, 4.2, "rgba(220,240,220,.35)");
-    var gedung = titikJalur(jalur, st.s - 2);
-    var jauhGedung = sisiPeron * Math.min(48, Math.max(13, (st.tepiPeron || 0) + 10));
-    diSatuanGambar(c,
-      gedung.x - Math.sin(gedung.a) * jauhGedung, gedung.y + Math.cos(gedung.a) * jauhGedung, gedung.a,
-      function () {
-        drawRoof(c, 0, 0, 27 * GAMBAR_M, 10.5 * GAMBAR_M, 0, "#a84a3a",
-          { seed: 5200 + st.s, dormers: true });
-        drawRoof(c, 19 * GAMBAR_M, 1.5 * GAMBAR_M, 11 * GAMBAR_M, 8 * GAMBAR_M, 0, "#7d5a48",
-          { seed: 5210 + st.s });
-      });
-    [-46, -26, 24, 42].forEach(function (d) {
-      var lp = titikJalur(jalur, st.s + d);
-      diSatuanGambar(c, lp.x - Math.sin(lp.a) * sisiPeron * 5, lp.y + Math.cos(lp.a) * sisiPeron * 5, 0,
-        function () { drawLamp(c, 0, 0, 1.15); });
-    });
-    var pp = titikJalur(jalur, st.s + 15);
-    papan.push({ name: st.name, x: pp.x - Math.sin(pp.a) * sisiPeron * 4.6, y: pp.y + Math.cos(pp.a) * sisiPeron * 4.6 });
-  });
-
-  /* ---------- jalur utama: balas, bantalan, dua rel baja ---------- */
-  var terlihat = jalur.pts.map(function (p) {
-    return p.x >= lihat.x0 && p.x <= lihat.x1 && p.y >= lihat.y0 && p.y <= lihat.y1;
-  });
-  function sapuJalur(lebar, warna, geser) {
-    c.strokeStyle = warna; c.lineWidth = lebar;
-    c.beginPath();
-    var jalan = false;
-    jalur.pts.forEach(function (p, j) {
-      if (!terlihat[j]) { jalan = false; return; }
-      var x = p.x - Math.sin(p.a) * (geser || 0), y = p.y + Math.cos(p.a) * (geser || 0);
-      if (jalan) c.lineTo(x, y); else c.moveTo(x, y);
-      jalan = true;
-    });
-    c.stroke();
-  }
-  /* jalur kereta yang paling menonjol, gaya rel awal yang
-     bersih: tanah rel terang polos tanpa bintik, bantalan
-     kayu cokelat jelas tiap 3 meter diukur sepanjang jalur,
-     dua batang baja terang. Jalur sebelahnya sekeluarga tapi
-     lebih ramping, jadi double track terbaca dua jalur
-     terpisah dengan rumput lega di antaranya. */
-  sapuJalur(5.3, "rgba(146,128,96,.42)");
-  sapuJalur(4.9, "#d2bf9c");
-  var sKelihatan = jalur.pts.filter(function (p, j) { return terlihat[j]; });
-  if (sKelihatan.length) {
-    var sDari = Math.ceil(sKelihatan[0].s / 3) * 3;
-    for (var sb = sDari; sb <= sKelihatan[sKelihatan.length - 1].s; sb += 3) {
-      var pb = titikJalur(jalur, sb);
-      if (pb.x < lihat.x0 - 4 || pb.x > lihat.x1 + 4 ||
-          pb.y < lihat.y0 - 4 || pb.y > lihat.y1 + 4) continue;
-      c.save();
-      c.translate(pb.x, pb.y); c.rotate(pb.a);
-      c.fillStyle = Math.round(sb / 3) % 2 ? "#82644a" : "#77593f";
-      rr(c, -.33, -1.75, .66, 3.5, .15); c.fill();
-      c.restore();
-    }
-  }
-  [-1.15, 1.15].forEach(function (o) {
-    sapuJalur(.42, "#4c4238", o);
-    sapuJalur(.17, "#e9eff1", o);
-  });
-  var penahan = titikJalur(jalur, jalur.total + SKALA.relDepan - 2.5);
-  diSatuanGambar(c, penahan.x, penahan.y, penahan.a, function () {
-    drawBufferStop(c, 0, 0, 2.4 * GAMBAR_M, 0);
-  });
+  /* rel rapi semua stasiun, double track, dan empat jalur
+     Jatinegara Bekasi dalam satu gaya referensi Gemini Agus;
+     papan namanya dikembalikan buat digambar paling atas */
+  var papan = gambarRelRapi(c, dunia, lihat);
 
   /* ---------- rumah dan pohon ---------- */
   dunia.tegak.forEach(function (f) {

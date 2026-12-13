@@ -24,7 +24,43 @@
    Kota 11, Manggarai 13, Jatinegara 8, Bekasi 8, Cikarang 8,
    Bogor 8, Serpong 7, Tanah Abang 6, Tangerang 6, Duri 5,
    Gambir 4, Depok 4. Tabel lengkapnya di dokumen proyek.
+
+   Gambar rel di layar mengemudi (assets/js/rel-rapi.js) tidak
+   lagi menggambar garis mentah ini apa adanya: di skala game
+   garisnya bergelombang dan kusut, dinilai Agus langsung di
+   12 stasiun. Yang dipakai dari data ini jumlah jalur dan
+   sisi emplasemennya di tabel di bawah, gambarnya dirapikan
+   gaya game. Garis mentahnya tetap disimpan di sini sebagai
+   data sumber dan buat fondasi multiplayer nanti.
    ================================================================ */
+
+/* Jalur di titik stasiun dari cek data di atas, dan arah
+   emplasemennya dalam derajat peta game (0 timur, 90 selatan,
+   -90 utara), diukur 13 Desember 2026 dari rel OpenStreetMap
+   di sekitar titik stasiun pada rute normalnya: sisi yang
+   relnya menjauh paling jauh dari jalur rute. Duri dan Tanah
+   Abang persimpangan yang relnya ada di dua sisi; yang dicatat
+   sisi yang lebih banyak relnya pada rute Jakarta Kota ke
+   Serpong. Arahnya dicatat sebagai arah peta, bukan sisi kiri
+   kanan, supaya emplasemen tetap di sisi fisik yang sama dari
+   rute arah mana pun. */
+var EMPLASEMEN_OSM = {
+  "jakarta-kota": { jalur: 11, arah: -103 },
+  "gambir": { jalur: 4, arah: 170 },
+  "manggarai": { jalur: 13, arah: 140 },
+  "tanah-abang": { jalur: 6, arah: -4 },
+  "duri": { jalur: 5, arah: 177 },
+  "jatinegara": { jalur: 8, arah: -83 },
+  "bekasi": { jalur: 8, arah: -57 },
+  "cikarang": { jalur: 8, arah: -73 },
+  "depok": { jalur: 4, arah: 13 },
+  "bogor": { jalur: 8, arah: 11 },
+  "tangerang": { jalur: 6, arah: 88 },
+  "serpong": { jalur: 7, arah: 79 }
+};
+/* satu-satunya sambungan empat jalur hasil cek data di atas;
+   sambungan lain semuanya double track */
+var EMPAT_JALUR_OSM = [["jatinegara", "bekasi"]];
 var REL_DETAIL = [
   [0,106.814788,-6.137651,106.816056,-6.137270,106.816656,-6.137012],
   [1,106.826916,-6.131890,106.829399,-6.131193,106.829746,-6.131071],
