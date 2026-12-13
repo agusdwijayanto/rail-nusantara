@@ -2,6 +2,33 @@
 /* ---------- kejadian ---------- */
 $("#btnDrive").addEventListener("click", function () { showScreen("engine"); });
 $("#btnExplore").addEventListener("click", function () { showScreen("explore"); });
+/* Panduan dan Kredit dari menu utama: panel di atas menu, tutup
+   dari tombolnya, ketukan latar, atau Escape, fokusnya balik ke
+   tombol yang membuka */
+var infoTerakhir = null;
+function bukaInfo(modal, tombol) {
+  infoTerakhir = tombol;
+  $(modal).classList.add("open");
+  $(modal + " .info-tutup").focus();
+}
+function tutupInfo() {
+  ["#panduanModal", "#kreditModal"].forEach(function (s) {
+    $(s).classList.remove("open");
+  });
+  if (infoTerakhir) infoTerakhir.focus();
+  infoTerakhir = null;
+}
+$("#btnPanduan").addEventListener("click", function () { bukaInfo("#panduanModal", this); });
+$("#btnKredit").addEventListener("click", function () { bukaInfo("#kreditModal", this); });
+$$("[data-tutup-info]").forEach(function (b) {
+  b.addEventListener("click", tutupInfo);
+});
+["#panduanModal", "#kreditModal"].forEach(function (s) {
+  $(s).addEventListener("click", function (ev) { if (ev.target === this) tutupInfo(); });
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape" && infoTerakhir) tutupInfo();
+});
 $$("[data-goto]").forEach(function (b) {
   b.addEventListener("click", function () { showScreen(b.dataset.goto); });
 });

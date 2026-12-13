@@ -24,7 +24,11 @@ var state = {
   /* pilih rute (rute.js): langkah, stasiun, layar asal, pandangan peta */
   rute: { mode: "awal", awal: null, tujuan: null, dari: "wagon", view: null },
   /* perjalanan yang sedang jalan (mengemudi.js), null di luar layar itu */
-  mengemudi: null
+  mengemudi: null,
+  /* zoom POV atas mengemudi pilihan pemain, piksel per meter di
+     layar acuan; null berarti standar dekat. Diingat antar
+     perjalanan selama game terbuka, simpan tetap irisan E. */
+  zoomMengemudi: null
 };
 function selectedEngine() { return state.engineId ? engineById(state.engineId) : null; }
 function consistWeight() { return state.consist.reduce(function (a, id) { return a + ALL_WAGONS[id].weight; }, 0); }

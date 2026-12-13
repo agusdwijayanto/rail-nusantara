@@ -2,7 +2,8 @@
 /* ================================================================
    SEMUA JALUR REL JABODETABEK — OpenStreetMap
    (c) OpenStreetMap contributors, lisensi ODbL.
-   Atribusi wajib, tidak boleh dihapus; tampil kecil di tiap peta.
+   Atribusi wajib, tidak boleh dihapus: tampil jelas di Kredit
+   menu utama dan kecil di peta rute dan Jelajahi.
 
    Diambil 13 Desember 2026 lewat Overpass API (snapshot
    12 Desember 2026): setiap way railway=rail adalah satu jalur

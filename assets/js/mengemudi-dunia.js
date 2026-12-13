@@ -3,7 +3,7 @@
    DUNIA MENGEMUDI (irisan C) — POV tegak dari atas.
 
    Jalurnya sambungan rel asli OpenStreetMap rute terpilih,
-   dipadatkan menurut assets/data/skala.js (1 km asli = 90 m
+   dipadatkan menurut assets/data/skala.js (1 km asli = 150 m
    game) dan lengkungnya dihaluskan gaya kereta mainan supaya
    rangkaian tidak patah. Jalur relnya sendiri, double track,
    empat jalur Jatinegara ke Bekasi, emplasemen, wesel, peron,
@@ -240,15 +240,14 @@ function buatJalur(r) {
     var a2 = pts[Math.max(0, j - 1)], b2 = pts[Math.min(pts.length - 1, j + 1)];
     p.a = Math.atan2(b2.y - a2.y, b2.x - a2.x);
   });
-  /* Lengkung dihaluskan: rel asli radius 200 meter jadi 18
-     meter game sesudah dipadatkan, gerbong 15 meter patah 50
-     derajat di tikungan Jakarta Kota, dan getaran titik
+  /* Lengkung dihaluskan: rel asli radius 200 meter jadi 30
+     meter game sesudah dipadatkan, dan getaran titik
      OpenStreetMap membuat rel bergelombang di persimpangan
      Manggarai Jatinegara. Rata-rata bergerak sekitar 46 meter
      empat kali membuat radiusnya seperti kereta mainan.
-     Diukur di semua 132 rute antarstasiun: tikungan biasa
-     tersempit radius 45 meter, yang lebih sempit cuma lengkung
-     putar berbalik arah, tersempit 17 meter. Panjang rute
+     Diukur di semua 132 rute antarstasiun di skala 150:
+     radius tersempit 18 meter, itu lengkung putar berbalik
+     arah; tikungan biasa lebih lega dari skala lama. Panjang rute
      menyusut sekitar satu persen dari penghalusan ini, bentuk
      dan arah jalurnya tetap bentuk rel aslinya. */
   var asli = pts;
@@ -288,11 +287,20 @@ function buatJalur(r) {
 function titikJalur(jalur, s) {
   var pts = jalur.pts;
   s = clamp(s, jalur.sMin, jalur.sMax);
-  var lo = 0, hi = pts.length - 1;
-  while (lo < hi - 1) {
-    var tengah = (lo + hi) >> 1;
-    if (pts[tengah].s <= s) lo = tengah; else hi = tengah;
+  /* gambar rel memanggil ini belasan ribu kali per frame,
+     hampir selalu berurutan sepanjang jalur: indeks terakhir
+     dicoba dulu sebelum cari biner dari awal */
+  var lo = jalur._i || 0;
+  if (lo > pts.length - 2 || pts[lo].s > s || pts[lo + 1].s < s) {
+    var a = 0, b = pts.length - 1;
+    while (a < b - 1) {
+      var tengah = (a + b) >> 1;
+      if (pts[tengah].s <= s) a = tengah; else b = tengah;
+    }
+    lo = a;
   }
+  jalur._i = lo;
+  var hi = lo + 1;
   var a = pts[lo], b = pts[hi], d = b.s - a.s;
   var t = d ? (s - a.s) / d : 0;
   return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), a: Math.atan2(b.y - a.y, b.x - a.x) };
@@ -351,6 +359,17 @@ function buatDuniaMengemudi(r) {
   relRapi.rintangan.forEach(function (q) {
     var k = Math.floor(q.x / 24) + ":" + Math.floor(q.y / 24);
     (petak[k] = petak[k] || []).push(q);
+  });
+  /* stasiun kecil asli di antara stasiun besar (sinyal-berhenti.js),
+     peronnya juga rintangan pemandangan */
+  var stasiunKecil = tempatStasiunKecil(jalur, r);
+  stasiunKecil.forEach(function (st) {
+    for (var s = st.s - 62; s <= st.s + 16; s += 6)
+      [-7, -3.5, 0].forEach(function (d) {
+        var q = titikSD(jalur, s, d);
+        var k = Math.floor(q.x / 24) + ":" + Math.floor(q.y / 24);
+        (petak[k] = petak[k] || []).push(q);
+      });
   });
   function dekatRel(x, y, batas) {
     var gx = Math.floor(x / 24), gy = Math.floor(y / 24), jangkau = Math.ceil(batas / 24);
@@ -452,14 +471,15 @@ function buatDuniaMengemudi(r) {
       if (dekatRel(p2.x, p2.y, 8.5) || dekatRintangan(p2.x, p2.y, 7)) continue;
       tegak.push({
         jenis: "pohon", x: p2.x, y: p2.y, r: 2.4 + rnd() * 2.2,
-        kind: p2.y > 1350 && rnd() < .38 ? "pine" : rnd() < .3 ? "palm" : "broad",
+        kind: p2.y > SKALA.mPerKm * 15 && rnd() < .38 ? "pine" : rnd() < .3 ? "palm" : "broad",
         seed: 11000 + (nomor++) * 29
       });
     }
   }
   tegak.sort(function (a, b) { return a.y - b.y; });
 
-  return { jalur: jalur, ladang: ladang, tegak: tegak, relRapi: relRapi };
+  return { jalur: jalur, ladang: ladang, tegak: tegak, relRapi: relRapi,
+           stasiunKecil: stasiunKecil };
 }
 
 /* ================================================================
@@ -467,7 +487,10 @@ function buatDuniaMengemudi(r) {
    diletakkan di piksel layar (ax, ay), px piksel per meter.
    Mengembalikan sumber asap dalam piksel layar, atau null.
    ================================================================ */
-function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
+/* bagian diam dunia: rumput, sawah, sungai, jalan, rel,
+   stasiun, rumah, pohon. Digambar ke kanvas cadangan oleh
+   gambarDuniaMengemudi di bawah, bukan tiap frame. */
+function gambarDuniaStatis(c, w, h, dunia, kam) {
   var jalur = dunia.jalur;
   var lihat = {
     x0: kam.x - kam.ax / kam.px - 34, y0: kam.y - kam.ay / kam.px - 34,
@@ -495,7 +518,9 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
         c.fill();
       }
       c.lineWidth = .16;
-      for (i = 0; i < 9; i++) {
+      /* rumpun rumput kecil hilang di zoom jauh, di layar
+         tinggal bintik dan cuma membebani frame */
+      for (i = 0; i < (kam.px >= 5 ? 9 : 0); i++) {
         var tx = gx * petakM + r() * petakM, ty = gy * petakM + r() * petakM, ts = .5 + r() * .6;
         c.strokeStyle = i % 3 ? "rgba(70,118,58,.55)" : "rgba(180,210,130,.6)";
         line(c, tx, ty, tx - ts * .5, ty - ts);
@@ -550,7 +575,8 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
   /* rel rapi semua stasiun, double track, dan empat jalur
      Jatinegara Bekasi dalam satu gaya referensi Gemini Agus;
      papan namanya dikembalikan buat digambar paling atas */
-  var papan = gambarRelRapi(c, dunia, lihat);
+  var papan = gambarRelRapi(c, dunia, lihat, kam.px)
+    .concat(gambarStasiunKecil(c, dunia, lihat));
 
   /* ---------- rumah dan pohon ---------- */
   dunia.tegak.forEach(function (f) {
@@ -565,6 +591,55 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
         drawTree(c, 0, 0, f.r * GAMBAR_M, f.seed, f.kind);
       });
   });
+
+  c.restore();
+  return papan;
+}
+
+/* Cache gambar diam: dunia statis digambar sekali ke kanvas
+   cadangan yang lebih besar dari layar, frame berikutnya
+   tinggal menempelkannya bergeser mengikuti kamera, lalu
+   menggambar yang hidup saja: zona, sinyal, kereta, penanda,
+   papan nama. Digambar ulang cuma kalau kamera hampir keluar
+   dari cadangan, zoom berubah, atau layar berubah ukuran.
+   Dulu emplasemen padat Manggarai Jatinegara digambar penuh
+   tiap frame dan frame-nya parah kata Agus. */
+function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
+  var jalur = dunia.jalur;
+  var lihat = {
+    x0: kam.x - kam.ax / kam.px - 34, y0: kam.y - kam.ay / kam.px - 34,
+    x1: kam.x + (w - kam.ax) / kam.px + 34, y1: kam.y + (h - kam.ay) / kam.px + 34
+  };
+  var MARGIN = 320, cache = dunia._cache;
+  var geserX = cache ? (kam.x - cache.x) * kam.px : 0;
+  var geserY = cache ? (kam.y - cache.y) * kam.px : 0;
+  if (!cache || cache.w !== w || cache.h !== h ||
+      Math.abs(cache.px / kam.px - 1) > .02 ||
+      Math.abs(geserX) > MARGIN - 70 || Math.abs(geserY) > MARGIN - 70) {
+    var dpr = c.getTransform().a || 1;
+    var kanvas = cache && cache.kanvas || document.createElement("canvas");
+    kanvas.width = Math.round((w + MARGIN * 2) * dpr);
+    kanvas.height = Math.round((h + MARGIN * 2) * dpr);
+    var cc = kanvas.getContext("2d");
+    cc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var papanCache = gambarDuniaStatis(cc, w + MARGIN * 2, h + MARGIN * 2, dunia,
+      { x: kam.x, y: kam.y, px: kam.px, ax: kam.ax + MARGIN, ay: kam.ay + MARGIN });
+    cache = dunia._cache = { kanvas: kanvas, x: kam.x, y: kam.y, px: kam.px,
+                             w: w, h: h, papan: papanCache };
+    geserX = 0; geserY = 0;
+  }
+  c.drawImage(cache.kanvas, -MARGIN - geserX, -MARGIN - geserY,
+    w + MARGIN * 2, h + MARGIN * 2);
+  var papan = cache.papan;
+  c.save();
+  c.translate(kam.ax, kam.ay);
+  c.scale(kam.px, kam.px);
+  c.translate(-kam.x, -kam.y);
+  c.lineCap = "round"; c.lineJoin = "round";
+
+  /* garis kuning titik pas dan sinyal per blok di atas relnya
+     (sinyal-berhenti.js), di bawah kereta */
+  gambarSinyalZona(c, dunia, m, lihat);
 
   /* ---------- rangkaian utuh mengikuti lengkung ---------- */
   var e = m.kereta;
@@ -607,12 +682,16 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
   }
   var cerobongM = 0;
   kendaraan.slice().reverse().forEach(function (k) {
-    var hasil = diSatuanGambar(c, k.x, k.y, k.a, function () {
+    /* lokomotif yang jalan mundur tanpa diputar di tujuan
+       badannya menghadap belakang, rangkaiannya tetap sama */
+    var mundur = k.lok && m.lokMundur;
+    var hasil = diSatuanGambar(c, k.x, k.y, k.a + (mundur ? Math.PI : 0), function () {
       return k.lok
         ? drawEngine(c, k.data, k.L * GAMBAR_M, 4.2 * GAMBAR_M)
         : drawWagon(c, k.data, k.L * GAMBAR_M, 4.05 * GAMBAR_M);
     });
-    if (k.lok && hasil && hasil.chimneyX) cerobongM = hasil.chimneyX / GAMBAR_M;
+    if (k.lok && hasil && hasil.chimneyX)
+      cerobongM = hasil.chimneyX / GAMBAR_M * (mundur ? -1 : 1);
   });
 
   /* gelombang klakson dari hidung lokomotif */
@@ -633,18 +712,26 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
     }
   }
 
-  /* papan nama stasiun tegak, di atas segalanya supaya terbaca */
+  /* penanda ketuk berhenti dan bongkar muat di atas kereta */
+  gambarPenandaBerhenti(c, dunia, m, lihat, kam, time);
+
+  /* papan nama stasiun tegak, di atas segalanya supaya terbaca.
+     Besarnya dijaga kira-kira sama di layar: zoom dekat tidak
+     jadi raksasa menutup kereta, zoom jauh tetap terbaca. */
+  var skalaPapan = clamp(8 / kam.px, .3, 1.8);
   papan.forEach(function (p) {
+    c.save(); c.translate(p.x, p.y); c.scale(skalaPapan, skalaPapan);
     c.font = "800 3.1px 'Baloo 2', 'Nunito', sans-serif";
     var lebar = c.measureText(p.name).width + 4.6;
     c.fillStyle = "rgba(30,60,40,.4)";
-    rr(c, p.x - lebar / 2 + .25, p.y - 2.2 + .45, lebar, 4.4, 1.3); c.fill();
+    rr(c, -lebar / 2 + .25, -2.2 + .45, lebar, 4.4, 1.3); c.fill();
     c.fillStyle = "#ffffff";
-    rr(c, p.x - lebar / 2, p.y - 2.2, lebar, 4.4, 1.3); c.fill();
-    c.fillStyle = "#d6453a"; circ(c, p.x - lebar / 2 + 1.7, p.y, .72); c.fill();
-    c.fillStyle = "#fff"; circ(c, p.x - lebar / 2 + 1.7, p.y, .32); c.fill();
+    rr(c, -lebar / 2, -2.2, lebar, 4.4, 1.3); c.fill();
+    c.fillStyle = "#d6453a"; circ(c, -lebar / 2 + 1.7, 0, .72); c.fill();
+    c.fillStyle = "#fff"; circ(c, -lebar / 2 + 1.7, 0, .32); c.fill();
     c.fillStyle = "#1d2b26"; c.textAlign = "left"; c.textBaseline = "middle";
-    c.fillText(p.name, p.x - lebar / 2 + 3.1, p.y + .12);
+    c.fillText(p.name, -lebar / 2 + 3.1, .12);
+    c.restore();
   });
 
   c.restore();

@@ -67,8 +67,15 @@ function hitungRute(awal, tujuan) {
     pts.forEach(function (q, i) { if (i || !jalur.length) jalur.push(q); });
   });
 
-  var km = jarak[tujuan], berhenti = urut.length - 1, gerbong = gerbongEfektif();
+  var km = jarak[tujuan], gerbong = gerbongEfektif();
   var e = selectedEngine();
+  /* aturan Agus: penumpang berhenti di stasiun antara termasuk
+     stasiun kecil asli, barang jalan langsung ke tujuan */
+  var kecil = 0;
+  for (var i2 = 0; i2 < urut.length - 1; i2++)
+    kecil += stasiunKecilSambungan(urut[i2], urut[i2 + 1]).length;
+  var berhenti = !e ? urut.length - 1
+    : keretaPenumpang(e, state.consist) ? urut.length - 1 + kecil : 1;
   /* kecepatan jelajah di bawah batas lokomotif, plus dua menit tiap berhenti */
   var jelajah = (e ? e.speed : 90) * .62;
   return {

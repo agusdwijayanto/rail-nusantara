@@ -278,14 +278,21 @@ function buatRelRapi(jalur) {
   /* rintangan pemandangan: tanah rel, peron, gedung, dan jalan
      stasiun, supaya pohon dan rumah hiasan tidak berdiri di situ */
   var rintangan = [];
+  /* tepi tanah rel tidak berubah selama perjalanan, jadi
+     diingat per setengah meter: dulu dihitung ulang dari semua
+     jalur ribuan kali tiap frame, itu yang bikin frame parah
+     di emplasemen padat Manggarai Jatinegara */
+  var tepiIngat = {};
   function tepiDi(s) {
+    var kunci = Math.round(s * 2);
+    if (tepiIngat[kunci]) return tepiIngat[kunci];
     var d0 = 0, d1 = REL_SEBELAH;
     lanes.forEach(function (lane) {
       if (s < lane.s0 - 2 || s > lane.s1 + 2) return;
       var d = dLane(lane, clamp(s, lane.s0, lane.s1));
       d0 = Math.min(d0, d); d1 = Math.max(d1, d);
     });
-    return [d0 - 4.2, d1 + 4.2];
+    return tepiIngat[kunci] = [d0 - 4.2, d1 + 4.2];
   }
   for (var s = awal.kiri.sUjung; s <= tujuan.kanan.sUjung; s += 6) {
     var tepi = tepiDi(s);
@@ -350,12 +357,24 @@ function diRentang(rentang, s, margin) {
   return rentang.some(function (r) { return s >= r[0] - (margin || 0) && s <= r[1] + (margin || 0); });
 }
 
-function gambarRelRapi(c, dunia, lihat) {
+function gambarRelRapi(c, dunia, lihat, px) {
   var jalur = dunia.jalur, rel = dunia.relRapi;
   var rentang = rentangKelihatan(jalur, lihat);
+  /* lihat punya margin 34 meter buat jangkauan rentang s, tapi
+     yang digambar cuma yang beneran masuk layar ditambah
+     sedikit. Dulu batu dan bantalan 34 meter di luar layar
+     ikut digambar tiap frame. Detail kecil juga mengikuti
+     zoom: batu tanah rel dan bantalan rapat penuh di zoom
+     dekat dan standar, dikurangi saat jauh karena di layar
+     tinggal seukuran piksel. Jumlah jalur dan gayanya sama. */
+  var ketat = { x0: lihat.x0 + 26, y0: lihat.y0 + 26,
+                x1: lihat.x1 - 26, y1: lihat.y1 - 26 };
+  px = px || 10;
+  var batuFaktor = px >= 7 ? 1 : px >= 4.5 ? .4 : .15;
+  var jarakBantalan = px >= 7 ? 1.5 : px >= 4.5 ? 3 : 4.5;
   function kelihatan(q, m) {
-    return q.x >= lihat.x0 - (m || 0) && q.x <= lihat.x1 + (m || 0) &&
-           q.y >= lihat.y0 - (m || 0) && q.y <= lihat.y1 + (m || 0);
+    return q.x >= ketat.x0 - (m || 0) && q.x <= ketat.x1 + (m || 0) &&
+           q.y >= ketat.y0 - (m || 0) && q.y <= ketat.y1 + (m || 0);
   }
   /* pita di rangka rute: s0..s1, d0..d1, mengikuti lengkung */
   function pita(s0, s1, d0, d1, warna) {
@@ -448,29 +467,31 @@ function gambarRelRapi(c, dunia, lihat) {
     c.strokeStyle = "rgba(90,78,60,.55)"; c.lineWidth = .35; c.stroke();
 
     /* batu kecil tanah rel, benihnya dari petak s-nya sendiri
-       supaya tidak berubah saat dunia bergeser */
+       supaya tidak berubah saat dunia bergeser. Satu lintasan
+       buat empat warnanya, dulu empat lintasan penuh. */
     var warnaBatu = ["rgba(70,60,46,.65)", "rgba(178,164,138,.8)",
                      "rgba(120,106,86,.75)", "rgba(205,192,164,.7)"];
+    var jalurBatu = warnaBatu.map(function () { return new Path2D(); });
+    for (var sel = Math.floor(s0 / 1.6); sel * 1.6 <= s1; sel++) {
+      var sSel = sel * 1.6, tepi = rel.tepiDi(sSel + .8);
+      var pusat = titikJalurLuas(jalur, sSel);
+      if (!kelihatan(pusat, 95)) continue;
+      var rnd = mulberry((Math.imul(sel, 2654435761) ^ 20261213) | 0);
+      var jumlah = Math.round((tepi[1] - tepi[0]) * .36 * batuFaktor);
+      var cosB = Math.cos(pusat.a), sinB = Math.sin(pusat.a);
+      for (var n = 0; n < jumlah; n++) {
+        var ds = rnd() * 1.6, d = tepi[0] + .4 + rnd() * (tepi[1] - tepi[0] - .8);
+        var rr2 = .16 + rnd() * .24;
+        var x = pusat.x + cosB * ds - sinB * d;
+        var y = pusat.y + sinB * ds + cosB * d;
+        if (x < ketat.x0 || x > ketat.x1 || y < ketat.y0 || y > ketat.y1) continue;
+        jalurBatu[n % 4].moveTo(x + rr2, y);
+        jalurBatu[n % 4].arc(x, y, rr2, 0, Math.PI * 2);
+      }
+    }
     warnaBatu.forEach(function (warna, wi) {
       c.fillStyle = warna;
-      c.beginPath();
-      for (var sel = Math.floor(s0 / 1.6); sel * 1.6 <= s1; sel++) {
-        var sSel = sel * 1.6, tepi = rel.tepiDi(sSel + .8);
-        var pusat = titikJalurLuas(jalur, sSel);
-        var rnd = mulberry((Math.imul(sel, 2654435761) ^ 20261213) | 0);
-        var jumlah = Math.round((tepi[1] - tepi[0]) * .36);
-        for (var n = 0; n < jumlah; n++) {
-          var ds = rnd() * 1.6, d = tepi[0] + .4 + rnd() * (tepi[1] - tepi[0] - .8);
-          var rr2 = .16 + rnd() * .24;
-          if (n % 4 !== wi) continue;
-          var x = pusat.x + Math.cos(pusat.a) * ds - Math.sin(pusat.a) * d;
-          var y = pusat.y + Math.sin(pusat.a) * ds + Math.cos(pusat.a) * d;
-          if (x < lihat.x0 || x > lihat.x1 || y < lihat.y0 || y > lihat.y1) continue;
-          c.moveTo(x + rr2, y);
-          c.arc(x, y, rr2, 0, Math.PI * 2);
-        }
-      }
-      c.fill();
+      c.fill(jalurBatu[wi]);
     });
   });
 
@@ -482,53 +503,65 @@ function gambarRelRapi(c, dunia, lihat) {
   var lanesKelihatan = rel.lanes.filter(function (lane) {
     return rentang.some(function (r) { return lane.s0 <= r[1] && lane.s1 >= r[0]; });
   });
-  ["#6b4e33", "#5d4330", "#75573a"].forEach(function (warna, wi) {
-    c.fillStyle = warna;
-    c.beginPath();
-    lanesKelihatan.forEach(function (lane, gi) {
-      rentang.forEach(function (r) {
-        var s0 = Math.max(lane.s0, r[0]), s1 = Math.min(lane.s1, r[1]);
-        for (var s = Math.ceil(s0 / 1.5) * 1.5; s <= s1; s += 1.5) {
-          if (Math.abs(Math.round(s / 1.5) + gi * 2) % 3 !== wi) continue;
-          var d = dLane(lane, s);
-          /* sudah menyatu ke jalur utamanya: bantalannya jalur
-             itu yang gambar. Antar jalur emplasemen sendiri
-             bantalannya jalan terus sampai menyatu, kalau tidak
-             tenggorokan wesel jadi baja telanjang berantai. */
-          if (lane.jenis === "emplasemen" || lane.jenis === "utama") {
-            var dekat = rel.lanes.some(function (lain) {
-              return lain !== lane &&
-                (lain.jenis === "kereta" || lain.jenis === "sebelah") &&
-                s >= lain.s0 && s <= lain.s1 && Math.abs(dLane(lain, s) - d) < .9;
-            });
-            if (dekat) continue;
-          }
-          var q = titikLane(jalur, lane, s);
-          if (!kelihatan(q, 3)) continue;
-          var cos = Math.cos(q.a), sin = Math.sin(q.a);
-          [[-.31, -1.8], [.31, -1.8], [.31, 1.8], [-.31, 1.8]].forEach(function (p, j) {
-            var x = q.x + cos * p[0] - sin * p[1], y = q.y + sin * p[0] + cos * p[1];
-            if (j) c.lineTo(x, y); else c.moveTo(x, y);
+  /* satu lintasan buat tiga warna bantalan, dulu tiga lintasan
+     penuh atas semua jalur yang kelihatan */
+  var warnaBantalan = ["#6b4e33", "#5d4330", "#75573a"];
+  var jalurBantalan = warnaBantalan.map(function () { return new Path2D(); });
+  var laneUtama = rel.lanes.filter(function (l) {
+    return l.jenis === "kereta" || l.jenis === "sebelah";
+  });
+  lanesKelihatan.forEach(function (lane, gi) {
+    rentang.forEach(function (r) {
+      var s0 = Math.max(lane.s0, r[0]), s1 = Math.min(lane.s1, r[1]);
+      for (var s = Math.ceil(s0 / jarakBantalan) * jarakBantalan; s <= s1; s += jarakBantalan) {
+        var d = dLane(lane, s);
+        /* sudah menyatu ke jalur utamanya: bantalannya jalur
+           itu yang gambar. Antar jalur emplasemen sendiri
+           bantalannya jalan terus sampai menyatu, kalau tidak
+           tenggorokan wesel jadi baja telanjang berantai. */
+        if (lane.jenis === "emplasemen" || lane.jenis === "utama") {
+          var dekat = laneUtama.some(function (lain) {
+            return lain !== lane && s >= lain.s0 && s <= lain.s1 &&
+              Math.abs(dLane(lain, s) - d) < .9;
           });
-          c.closePath();
+          if (dekat) continue;
         }
-      });
+        var q = titikLane(jalur, lane, s);
+        if (!kelihatan(q, 3)) continue;
+        var cos = Math.cos(q.a), sin = Math.sin(q.a);
+        var bentuk = jalurBantalan[Math.abs(Math.round(s / 1.5) + gi * 2) % 3];
+        [[-.31, -1.8], [.31, -1.8], [.31, 1.8], [-.31, 1.8]].forEach(function (p, j) {
+          var x = q.x + cos * p[0] - sin * p[1], y = q.y + sin * p[0] + cos * p[1];
+          if (j) bentuk.lineTo(x, y); else bentuk.moveTo(x, y);
+        });
+        bentuk.closePath();
+      }
     });
-    c.fill();
+  });
+  warnaBantalan.forEach(function (warna, wi) {
+    c.fillStyle = warna;
+    c.fill(jalurBantalan[wi]);
+  });
+  /* titik tiap jalur dihitung sekali per frame lalu dipakai
+     dua batang baja dua warnanya; dulu geometri yang sama
+     dihitung empat kali penuh, belasan ribu titik jalur */
+  var titikBaja = [];
+  lanesKelihatan.forEach(function (lane) {
+    rentang.forEach(function (r) {
+      var s0 = Math.max(lane.s0, r[0] - 4), s1 = Math.min(lane.s1, r[1] + 4);
+      if (s1 <= s0) return;
+      var pts = [];
+      for (var s = s0; s <= s1 + .01; s += 2.5) pts.push(titikLane(jalur, lane, Math.min(s, s1)));
+      titikBaja.push(pts);
+    });
   });
   function baja(geser, lebar, warna) {
     c.strokeStyle = warna; c.lineWidth = lebar;
     c.beginPath();
-    lanesKelihatan.forEach(function (lane) {
-      rentang.forEach(function (r) {
-        var s0 = Math.max(lane.s0, r[0] - 4), s1 = Math.min(lane.s1, r[1] + 4);
-        if (s1 <= s0) return;
-        var mulai = true;
-        for (var s = s0; s <= s1 + .01; s += 2.5) {
-          var q = titikLane(jalur, lane, Math.min(s, s1));
-          var x = q.x - Math.sin(q.a) * geser, y = q.y + Math.cos(q.a) * geser;
-          if (mulai) { c.moveTo(x, y); mulai = false; } else c.lineTo(x, y);
-        }
+    titikBaja.forEach(function (pts) {
+      pts.forEach(function (q, j) {
+        var x = q.x - Math.sin(q.a) * geser, y = q.y + Math.cos(q.a) * geser;
+        if (j) c.lineTo(x, y); else c.moveTo(x, y);
       });
     });
     c.stroke();
@@ -577,9 +610,9 @@ function gambarRelRapi(c, dunia, lihat) {
     garisSD(s0, s1, d0 + .12, .24, "#1e4a3d");
     garisSD(s0, s1, d1 - .12, .24, "#1e4a3d");
   }
-  /* sinyal lampu: kepala hitam dua lampu terbaca dari atas.
-     Lampunya hiasan dulu; sinyal per blok jalur yang beneran
-     mengatur kereta itu irisan D. */
+  /* sinyal lampu jalur sebelah dan emplasemen: kepala hitam
+     dua lampu terbaca dari atas. Sinyal jalur kereta sendiri
+     per blok dan beneran mengatur kereta, di sinyal-berhenti.js. */
   function sinyal(s, d, hijau) {
     var q = titikSD(jalur, s, d);
     if (!kelihatan(q, 6)) return;
@@ -690,14 +723,13 @@ function gambarRelRapi(c, dunia, lihat) {
         drawRoof(c, 0, 0, 15 * GAMBAR_M, 8 * GAMBAR_M, 0, "#7d5a48", { seed: benih + 3 });
       });
 
-    /* sinyal keluar stasiun dan sinyal emplasemen */
+    /* sinyal jalur sebelah dan sinyal emplasemen; sinyal blok
+       jalur kereta digambar sinyal-berhenti.js di atas rel ini */
     if (!susun.kanan.penahan || susun.jenis === "berbalik") {
       var sSinyal = susun.jenis === "berbalik" ? st.s - 16 : susun.kanan.sCore + 10;
-      sinyal(sSinyal, -4.8, true);
       sinyal(sSinyal, REL_SEBELAH + 4.8, false);
     }
     if (!susun.kiri.penahan) {
-      sinyal(susun.kiri.sCore - 10, -4.8, false);
       sinyal(susun.kiri.sCore - 10, REL_SEBELAH + 4.8, true);
     }
     susun.yard.forEach(function (d, n) {
@@ -746,7 +778,6 @@ function gambarRelRapi(c, dunia, lihat) {
       if (rel.susunan.some(function (susun) {
         return s2 > susun.kiri.sUjung - 26 && s2 < susun.kanan.sUjung + 26;
       })) continue;
-      sinyal(s2, -4.8, true);
       sinyal(s2 + 14, REL_SEBELAH + 4.8, false);
     }
   });

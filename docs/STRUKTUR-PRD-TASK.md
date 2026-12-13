@@ -10,6 +10,22 @@ semua 65 gerbong sekarang bersprite. Cek Agus berikutnya: rel masih
 kurang bersih dibanding rel satu jalur yang awal, jadi gaya gambar
 rel dibersihkan tanpa mengurangi jalur, dan multiplayer dicatat
 sebagai arah update nanti dengan double track sebagai fondasinya.
+Irisan D selesai di Space 13 Desember 2026, lalu dibersihkan
+atas cek main Agus di hari yang sama, tetap menunggu Agus cek
+langsung sebelum push: sinyal per blok, garis kuning titik pas
+tanpa pita hijau, tombol pintu di atas panel kontrol yang cuma
+nongol hijau kalau sudah berhenti siap di stasiun (pil gelap
+mendekat dihapus atas kata Agus), layar mengemudi bersih dari
+petunjuk tombol legenda dan atribusi (petunjuk dan legenda di
+Panduan menu utama, atribusi OpenStreetMap ODbL di Kredit menu
+utama, kecil di peta rute dan Jelajahi),
+pintu E cukup sekali dengan bar hitung mundur pola Drive, bar
+habis pintu tutup sendiri dan kereta langsung bisa jalan, gas
+terkunci selama bar, keyboard L lampu lokomotif, balik arah
+lokomotif, zoom POV atas
+mengemudi, skala dinaikkan 1 km = 150 meter supaya
+antarstasiun berjarak dan semua 49 stasiun kecil asli muat,
+dan perbaikan frame emplasemen padat Manggarai Jatinegara.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
@@ -30,7 +46,13 @@ Main langsung: https://agusdwijayanto.github.io/rail-nusantara/
 
 1. Layar muat. Screenshot 1: Loading game, tahap DATA, GAME, ASSETS.
 2. Menu utama. Screenshot 2: latar dunia buram, judul besar tengah atas,
-   dua pilihan bundar Mengemudi dan Jelajahi.
+   dua pilihan bundar Mengemudi dan Jelajahi, tombol kecil Panduan
+   dan Kredit di bawahnya atas kata Agus 13 Desember 2026. Panduan
+   isinya tombol W S spasi E H L roda mouse cubit, garis kuning
+   titik pas, pin kuning belum siap hijau siap, sinyal merah
+   kuning hijau, aturan penumpang berhenti barang langsung.
+   Kredit isinya atribusi OpenStreetMap contributors jelas dengan
+   lisensi ODbL. Layar mengemudi bersih dari tulisan itu.
 3. Pilih lokomotif. Screenshot 3 sampai 6: tab Uap, Diesel, DMU digeser
    panah, langkah Pilih lokomotif aktif, Lokomotif kedua terkunci, panel
    kanan, kartu lokomotif bawah, tombol hijau Gerbong, filter, cari,
@@ -61,7 +83,12 @@ Main langsung: https://agusdwijayanto.github.io/rail-nusantara/
 11. Balik arah lokomotif. Screenshot 34 dan 39: penanda ketuk untuk
     balik, dialog lokomotif jalan mundur atau menghadap depan.
 12. Berhenti dan bongkar. Screenshot 35, 36, 40: penanda di stasiun,
-    tulisan Berhenti di, ketuk bongkar muatan atau naik turun penumpang.
+    tulisan Berhenti di, pil di atas panel kontrol. Screenshot 40
+    Tap to unload livestock di atas kontrol, screenshot 35 bar
+    hitung mundur berangka 23 di tempat yang sama waktu berhenti.
+    Versi kita: tombolnya cuma nongol hijau kalau sudah berhenti
+    siap di stasiun, ketuk atau E sekali buka pintu, bar hitung
+    mundur, bar habis pintu tutup sendiri dan langsung bisa jalan.
 13. Rute selesai. Screenshot 41: Stops Completed, Stopping Accuracy,
     Signal Bonus, Total uang dan XP, Continue, Leave.
 
@@ -81,8 +108,10 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
   besar supaya peta terbaca sebagai Jabodetabek beneran.
 - Data disederhanakan dan dibundel jadi file data sendiri di game.
   Game tetap jalan tanpa internet, tidak memuat tile dari server luar.
-- Atribusi OpenStreetMap contributors tampil kecil di tiap peta.
-  Lisensi data ODbL, atribusi wajib, tidak boleh dihapus.
+- Atribusi OpenStreetMap contributors tampil jelas di Kredit menu
+  utama dengan lisensi ODbL, dan kecil di peta rute dan Jelajahi.
+  Di layar mengemudi tidak ada atas kata Agus, tapi tidak dihapus
+  total. Lisensi data ODbL, atribusi wajib.
 - Satu data peta dipakai bersama oleh layar Titik Awal, Tujuan,
   Jelajahi, peta saat mengemudi, dan jalur dunia mengemudi. Tidak ada
   peta gambar kira-kira yang terpisah-pisah.
@@ -93,17 +122,23 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
   lurus. Waktu, bayaran, dan XP diturunkan dari jarak itu.
 - Dunia mengemudi mengikuti bentuk rel asli yang diskalakan supaya
   perjalanan terasa pas dimainkan, tidak selama perjalanan aslinya.
-  Skalanya dikunci di irisan C dan dicatat di assets/data/skala.js:
-  1 km rel asli = 90 meter dunia game, sekitar 1 : 11,1. Jakarta
-  Kota ke Bogor 54,8 km asli jadi sekitar 4.880 meter game.
-  Keretanya sendiri tidak dipadatkan, lokomotif dan gerbong
-  digambar sepanjang meter aslinya.
+  Skalanya dicatat di assets/data/skala.js: awalnya 1 km rel
+  asli = 90 meter dunia game di irisan C, dinaikkan di irisan D
+  atas cek main Agus karena antarstasiun terlalu dekat-dekat
+  dan 11 dari 49 stasiun kecil asli tidak muat. Sekarang 1 km
+  = 150 meter, sekitar 1 : 6,7, hasil ukur 132 rute: di 130
+  Jayakarta, Juanda, Gondangdia, dan Angke titik pasnya masih
+  di tenggorokan emplasemen, di 150 semua 49 muat. Jakarta
+  Kota ke Bogor 54,8 km asli jadi sekitar 8.108 meter game,
+  barang CC 201 gas penuh 5 menit 34 detik hasil simulasi
+  fisika aslinya. Keretanya sendiri tidak dipadatkan,
+  lokomotif dan gerbong digambar sepanjang meter aslinya.
 - Jarak antarjalur asli cuma 4 sampai 5 meter, di skala game
   kurang dari setengah meter, jadi jarak menyamping antarjalur
   diperlebar dan emplasemen dipanjangkan di sekitar stasiun,
   seperti kereta mainan. Jumlah jalur, urutan, dan bentuknya
   tetap dari data asli. Lengkung rute dihaluskan supaya radius
-  200 meter asli yang jadi 18 meter game tidak mematahkan
+  200 meter asli yang jadi 30 meter game tidak mematahkan
   rangkaian. Satu pengecualian jujur: Jakarta Kota ke Duri di
   rel asli harus berbalik arah di Kampung Bandan; di game titik
   itu lengkung putar mulus, karena kereta tidak berhenti dan
@@ -186,13 +221,17 @@ Terpecah per tanggung jawab, tidak balik satu file:
 - Tiap kategori gerbong isinya 5, kartu bawah bisa diseret mouse
   di PC dan usap jari di HP.
 - Mengemudi POV atas di rel asli (irisan C): kamera mengikuti
-  kereta dari atas, skala 1 km asli = 90 m game, stasiun berpapan
+  kereta dari atas, skala 1 km asli = 150 m game sesudah
+  dinaikkan di irisan D, stasiun berpapan
   nama di titik relnya, sawah sungai jalan rumah atap merah dan
   pohon di sekitar rel, sprite rangkaian utuh mengikuti lengkung.
   Panel throttle dan brake persen bisa diseret mouse dan jari,
   jarum dan angka km/h, lampu, klakson bunyi, jeda, keluar ke rute
   dengan rangkaian utuh. Keyboard PC: W S atau panah atas bawah
-  throttle, spasi rem penuh, H klakson. Fisika: tarik, meluncur,
+  throttle, spasi rem penuh, H klakson, E pintu, L lampu
+  lokomotif, roda mouse zoom; petunjuk tombol dan legendanya di
+  Panduan menu utama, layar mengemudi bersih.
+  Fisika: tarik, meluncur,
   rem sampai berhenti penuh, batas kecepatan lokomotif, berat
   rangkaian berpengaruh. Berhenti di stasiun terdeteksi sederhana,
   sampai tujuan tampil panel sederhana tanpa uang dan XP dulu.
@@ -209,7 +248,6 @@ Terpecah per tanggung jawab, tidak balik satu file:
 
 ### 1.7 Yang belum jadi
 
-- Sinyal, nilai berhenti, bongkar, balik arah (irisan D).
 - Rute selesai, uang, XP, naik level, simpan, beli, kunci level.
 - Peta saat mengemudi. Jelajahi bebas peta asli.
 - Kereta kedua, perluasan peta seluruh Jawa, pulau lain sesudahnya.
@@ -252,8 +290,29 @@ menerima uang dan XP untuk membuka lokomotif dan gerbong berikutnya.
    rem sampai berhenti. Sinyal dipatuhi untuk Signal Bonus.
 10. Penanda target jarak meter dan nama berhenti berikut. Peta saat
     mengemudi peta asli yang sama: garis rute, posisi kereta, Next.
-11. Berhenti di zona peron atau titik bongkar, ketepatan dinilai
-    persen, ketuk bongkar atau naik turun penumpang, lanjut berikutnya.
+11. Berhenti pas di garis kuning titik pas di peron, keputusan
+    Agus 13 Desember 2026: visualnya cuma garis kuning dan pin,
+    tanpa pita hijau zona. Ketepatan dinilai persen dari jarak
+    ke garis, pas 100 persen, lewat atau kurang turun sesuai
+    jarak, toleransi bongkar tetap di belakang layar. Tombol
+    pintu di atas panel kontrol cuma nongol hijau kalau sudah
+    berhenti siap di stasiun, pil gelap mendekat sekian meter
+    dihapus atas kata Agus; petunjuk tombol dan legendanya di
+    Panduan menu utama, atribusi OpenStreetMap di Kredit menu
+    utama, layar mengemudi bersih. Pintu atas
+    kata Agus, pola Drive screenshot 35 dan 40: berhenti di
+    toleransi garis kuning, ketuk tombol atau tekan E sekali
+    buka pintu penumpang atau pintu gerbong barang, bar hitung
+    mundur 8 sampai 10 detik jalan di atas panel kontrol selama
+    penumpang naik turun atau barang dibongkar, bar habis
+    pintunya tutup sendiri dan kereta langsung bisa jalan,
+    tidak ada E kedua. Selama bar jalan kereta tidak bisa
+    jalan, gasnya terkunci. Keyboard L lampu lokomotif nyala
+    mati sama dengan tombol panel.
+    Aturan Agus 13 Desember 2026: kereta penumpang berhenti di
+    stasiun antara termasuk stasiun kecil asli, kereta barang
+    jalan langsung ke tujuan dan bongkar di tujuan, penumpang
+    boleh melewatkan stasiun dengan bayaran berkurang di irisan E.
 12. Balik arah bila rute membutuhkan: penanda ketuk untuk balik,
     dialog jalan mundur atau menghadap depan.
 13. Rute selesai: Stops Completed, Stopping Accuracy, Signal Bonus,
@@ -314,7 +373,8 @@ Bahan bangunan, Bubuk bersprite Gemini Agus, repo publik dan Pages live.
 ### Irisan C. Mengemudi POV atas di rel asli. SELESAI
 
 1. Dunia POV atas mengikuti kereta: jalur rel asli diskalakan
-   1 km asli = 90 m game (assets/data/skala.js), stasiun di titik
+   1 km asli = 90 m game waktu itu, dinaikkan jadi 150 di
+   irisan D (assets/data/skala.js), stasiun di titik
    aslinya dengan peron dan papan nama, sungai jalan dan pantai
    data asli yang sama, sawah kebun rumah atap merah dan pohon
    hiasan yang tidak menimpa rel, sungai, atau jalan. Sprite
@@ -571,14 +631,236 @@ supaya tidak bongkar ulang:
    diisi satu kereta. Di single player kelihatannya lampu sinyal,
    di multiplayer itu pengaman tabrakan.
 
-### Irisan D. Sinyal, berhenti, bongkar
+### Irisan D. Sinyal, berhenti, bongkar. BERSIH DI SPACE, MENUNGGU AGUS
 
-1. Sinyal di rel per blok jalur (fondasi multiplayer, lihat arah
-   update di atas), penanda jarak dan nama berhenti berikut.
-2. Zona berhenti, nilai ketepatan, tulisan Berhenti di.
-3. Ketuk bongkar atau naik turun penumpang, balik arah lokomotif.
-4. Tes: tepat nilai tinggi, meleset turun, semua berhenti membuka
-   Rute Selesai. Push, link live 200.
+Dikerjakan di Space dulu atas kata Agus, belum push dan repo
+belum disinkronkan. Agus cek langsung, kalau ok baru push sekali.
+
+1. Sinyal per blok jalur kereta di `assets/js/sinyal-berhenti.js`,
+   fondasi multiplayer: satu blok cuma boleh diisi satu kereta,
+   daftar keretanya sudah berbentuk daftar (kereta sendiri plus
+   keretaLain yang sekarang kosong), jadi server nanti tinggal
+   mengisi kereta pemain lain. Aspek tiga lampu merah kuning
+   hijau terbaca dari POV atas, dihitung dari isi blok di
+   depannya, bukan hiasan. Sinyal masuk dan keluar stasiun
+   besar, sinyal blok stasiun kecil, sinyal tengah di ruas
+   panjang. Sinyal keluar stasiun besar yang belum selesai
+   dibongkar merah, jadi sinyal masuknya kuning; sesudah
+   bongkar jadi hijau, sinyal di belakang kereta merah lalu
+   kuning lalu hijau begitu bloknya kosong. Tujuan sinyal
+   masuknya kuning karena di belakangnya penahan ujung.
+   Penanda berhenti berikut dan jarak ke titik pasnya di pil
+   tengah atas, pil sinyal berikutnya dengan aspek dan jaraknya
+   di kiri atas. Lewat merah dan lewat kuning di atas 60 km/h
+   tercatat, bonus sinyal 100 dikurangi 25 per merah dan 10
+   per kuning terlalu kencang.
+2. Garis kuning titik pas di peron, nilai ketepatan 100 di
+   garisnya turun sesuai jarak lewat atau kurang sampai 20 di
+   tepi toleransi 32 meter, tulisan Berhenti di, penanda pin di
+   titik pas. Awalnya ada pita hijau zona dan tombolnya
+   disembunyikan total sampai kecepatan tepat 0 di dalam zona;
+   Agus main sendiri, bingung tanda-tandanya, dan tidak melihat
+   tombol bongkar. Keputusan Agus 13 Desember 2026: pita hijau
+   dihapus dari gambar, visualnya cuma garis kuning dan pin,
+   toleransi bongkar tetap di belakang layar supaya berhenti
+   dekat garis tetap bisa bongkar. Tombolnya sempat tampil
+   nonaktif beralasan sejak 300 meter mendekat garis, lalu pil
+   gelap mendekat sekian meter itu dihapus atas kata Agus
+   13 Desember 2026 sesudah lihat screenshotnya sendiri:
+   tombol pintu cuma nongol kalau sudah berhenti di stasiun dan
+   siap, hijau saja dengan sublabel ketepatan berhenti persen,
+   jarak dari garis, dan Pas di garis kuning kalau 100. Selama
+   mendekat, masih jalan di toleransi, diam di luar toleransi,
+   atau barang jalan langsung lewat stasiun antara, tidak ada
+   pil itu; alasan belum siapnya tetap tampil kalau E ditekan
+   atau pin kuningnya diketuk.
+   Legenda singkatnya garis kuning titik pas 100 persen, pin
+   kuning belum siap, pin hijau siap sempat tampil di stasiun
+   berhenti pertama saja, lalu kata Agus 13 Desember 2026
+   sesudah lihat screenshot layar mengemudi: petunjuk tombol dan
+   legenda tidak tampil terus di game, tempatnya Panduan khusus
+   dari menu utama berisi tombol W S spasi E H L roda mouse
+   cubit, garis kuning, pin, sinyal merah kuning hijau, dan
+   aturan penumpang berhenti barang langsung. Atribusi
+   OpenStreetMap contributors dipindah dari layar mengemudi ke
+   Kredit menu utama, tampil jelas dengan lisensi ODbL dan
+   sumber Geofabrik Overpass, tidak dihapus total; peta rute dan
+   Jelajahi atribusi kecilnya tetap. Layar mengemudi bersih dari
+   petunjuk, legenda, dan atribusi itu. Ketuk pin belum siap
+   menampilkan alasannya, tidak
+   diam. Kecepatan di bawah 0,5 km/h dikunci 0 di fisika.
+   Kereta tidak bisa mundur di fisika game ini, jadi lewat
+   garis di stasiun antara artinya terlewat nilai 0 dan
+   penahan tujuan selalu di dalam toleransi.
+   Pintu kereta atas kata Agus di hari yang sama, referensinya
+   dicek lagi di Drive dan memang ada: screenshot 35 bar
+   hitung mundur berangka 23 di atas panel kontrol waktu
+   berhenti, screenshot 40 Tap to unload livestock di atas
+   panel kontrol. Pola itu ditiru versi kita. Tombol pintunya
+   tepat di atas panel kontrol selebar panelnya, cuma nongol
+   hijau waktu siap seperti di atas. Berhenti di toleransi
+   garis kuning, ketuk tombol atau tekan E buka pintu
+   penumpang, pintu gerbong barang, keduanya buat campur, pintu
+   kabin buat lokomotif saja. Bar hitung mundur berangka jalan
+   di tombol yang sama, penumpang 8 detik, campur 9, barang 10,
+   bukan 30 seperti aslinya supaya berhenti belasan stasiun
+   tidak menit-menitan cuma nunggu pintu; orang atau petinya
+   bergerak di peron selama bar. E cukup sekali atas kata Agus
+   sesudah main sendiri: bar habis pintunya tutup sendiri,
+   berhenti itu selesai, sinyal keluarnya bisa hijau, dan
+   kereta langsung bisa jalan tanpa E kedua; di tujuan panel
+   sampai muncul sendiri. Selama bar jalan kereta tidak bisa
+   jalan, gas terkunci nol dari W, slider, dan panah, tuas
+   gasnya diredupkan dan alasannya ditampilkan kalau dicoba;
+   rem, lampu, klakson tetap hidup. E di tengah bar tidak
+   menutup atau memendekkan bar, E belum siap menampilkan
+   alasannya. Keyboard L atas kata Agus: lampu lokomotif nyala
+   mati sama dengan tombol lampu panel. Daftar tombolnya di
+   Panduan menu utama, bukan di layar mengemudi. Di HP tegak dan miring tombolnya ikut tumpukan panel
+   jadi selalu di atas panel tanpa tertutup zoom; zoom layar
+   miring pendek dibuat sebaris buat itu. Panel sampai tujuan
+   menampilkan berhenti selesai, nilai tiap stasiun, ketepatan rata-rata,
+   dan bonus sinyal. Panel hasil uang XP tetap irisan E, belum
+   dicampur ke D.
+3. Balik arah lokomotif di tujuan seperti screenshot Drive:
+   dialog putar lokomotif menghadap depan atau jalan mundur
+   tanpa diputar, sesudahnya perjalanan pulang rute yang sama
+   arah lawan rangkaian utuh. Lokomotif jalan mundur badannya
+   menghadap belakang. KRL kabin dua ujung langsung pulang
+   tanpa dialog. Animasi fisik memutar lokomotifnya tidak ada,
+   pilihannya yang jalan.
+4. Zoom POV atas saat mengemudi atas kata Agus: standar kamera
+   lebih dekat dari sebelumnya (11,5 piksel per meter di layar
+   acuan, kereta tokoh utama dan bantalan rel jelas), roda
+   mouse PC, cubit jari HP, tombol tambah kurang di layar.
+   Batas dekat rangkaian memenuhi layar, batas jauh stasiun dan
+   tikungan depan kelihatan. Zoom terakhir diingat antar
+   perjalanan selama game terbuka; simpan tetap sesudah game
+   ditutup itu irisan E. Tanpa zoom otomatis ikut kecepatan.
+   Papan nama stasiun dijaga kira-kira sama besar di layar
+   supaya zoom dekat tidak raksasa dan zoom jauh tetap terbaca.
+5. Stasiun kecil asli di antara stasiun besar. Data bundel lama
+   cuma memuat 12 stasiun besar, jadi stasiun kecilnya diambil
+   dari OpenStreetMap juga (Nominatim, node railway=station)
+   ke `assets/data/stasiun-kecil.js`: 49 stasiun asli di
+   sepanjang sambungan yang ada, digambar peron kecil kanopi
+   hijau, papan nama, dan sinyal bloknya tanpa emplasemen
+   besar. Di skala lama 1 km = 90 meter cuma 38 yang muat dan
+   Agus menilai antarstasiun dekat-dekat, jadi skalanya
+   dinaikkan jadi 1 km = 150 meter atas katanya. Angka 150
+   hasil ukur 132 rute antarstasiun: di 130 Jayakarta, Juanda,
+   Gondangdia, dan Angke titik pasnya masih di tenggorokan
+   emplasemen, di 150 semua 49 muat, tidak ada peron bertindih
+   dan tidak ada sinyal berdiri di peron. Yang paling rapat
+   Jayakarta, peronnya di sisi lawan kipas wesel Jakarta Kota,
+   dan Karet ke BNI City 62 meter game; peron kecil dipadatkan
+   jadi 60 meter supaya dua itu tidak bertindih, toleransi
+   belakang layarnya tumpang 2 meter dan urutan berhentinya
+   tetap benar. Jakarta Kota ke Gambir sekarang 783 meter
+   game, Manggarai ke Jatinegara 368, Jakarta Kota ke Bogor
+   8.108, barang CC 201 gas penuh 5 menit 34 detik hasil
+   simulasi fisika asli, jadi rute jauh tetap enak. Duri ke
+   Tanah Abang dan Manggarai ke Jatinegara memang tidak punya
+   stasiun kecil. Contoh Jakarta Kota ke Bekasi penumpang 15
+   berhenti: Jayakarta, Mangga Besar, Sawah Besar, Juanda,
+   Gambir, Gondangdia, Cikini, Manggarai, Jatinegara, Klender,
+   Buaran, Klender Baru, Cakung, Kranji, Bekasi. Jakarta Kota
+   ke Bogor penumpang 24 berhenti. Aturan Agus: penumpang
+   berhenti stasiun antara termasuk kecil, barang dan
+   lokomotif saja langsung tujuan bongkar di tujuan, penumpang
+   boleh melewatkan stasiun dengan bayaran berkurang di
+   irisan E. Melewatkan stasiun kecil tidak menerobos merah,
+   sinyalnya sinyal blok biasa; sinyal keluar stasiun besar
+   yang belum dibongkar tetap merah. Ringkasan layar rute
+   mengikuti aturan ini, barang berhenti 1.
+6. Frame emplasemen padat diperbaiki sesudah Agus main Jakarta
+   Kota ke Bekasi dan frame Manggarai ke Jatinegara parah.
+   Biangnya gambar rel penuh tiap frame: batu tanah rel empat
+   lintasan, bantalan tiga lintasan, baja dihitung empat kali,
+   tepi tanah rel dihitung ulang ribuan kali, dan 34 meter di
+   luar layar ikut digambar. Sekarang satu lintasan semua, tepi
+   diingat, yang di luar layar tidak digambar, batu dan
+   bantalan dikurangi saat zoom jauh, dan bagian diam dunia
+   digambar sekali ke kanvas cadangan yang ditempel bergeser
+   mengikuti kamera; tiap frame yang digambar cuma garis
+   kuning, sinyal, kereta, penanda, dan papan nama. Jumlah jalur asli
+   dan gaya referensi Gemini tidak dikurangi. Angka ukur
+   Chromium headless, Manggarai Jatinegara: PC zoom standar
+   45,9 ms per frame jadi 0,3 ms frame biasa, zoom jauh 91,9
+   jadi 0,3; HP 390x844 dpr2 standar 43,5 jadi 0,3, jauh 67,8
+   jadi 0,3. Gambar ulang cache berkala 86 sampai 154 ms
+   headless, di perangkat beneran kanvasnya dibantu GPU. FPS
+   beneran kereta 90 km/h lewat dua emplasemen itu 52 sampai
+   59 di headless termasuk gambar ulang cache pertamanya.
+   Diukur ulang sesudah skala naik 150, kereta 90 km/h dari
+   sebelum Manggarai sampai lewat Jatinegara, requestAnimationFrame
+   beneran Chromium headless: PC 1220x586 zoom standar 56,9 fps
+   dan jauh 58,3, HP 390x844 standar 58,2 dan jauh 59,1, p95
+   frame 16,8 ms semua, lonjakan gambar ulang cache berkala
+   83 sampai 133 ms headless. Sekelas sebelum skala naik,
+   karena yang digambar tetap yang masuk layar saja.
+7. Tes pembersihan D: cek angka 132 rute kali penumpang dan
+   barang di skala 150 bersih, semua 49 stasiun kecil terpakai,
+   urutan berhenti benar, tidak ada peron bertindih, sinyal
+   berdesakan, atau sinyal di peron kecil; sinyal tengah yang
+   bisa jatuh di peron kecil digeser keluar. Tes main
+   Playwright 24 dari 24: alur UI Jelajahi zoom, lokomotif,
+   gerbong, Kereta Acak, rute Jakarta Kota ke Bekasi penumpang
+   15 berhenti, tombol nonaktif beralasan sejak awal (pil gelap
+   itu kemudian dihapus atas kata Agus, lihat tes pintu 48 di
+   bawah), keyboard
+   W dan rem spasi, mendekat 178 meter, berhenti penuh dulu,
+   maju 45 meter, ketuk pin kuning menampilkan alasan, 0,4
+   km/h dikunci 0, pas di garis Klender 100 persen, bongkar
+   sampai selesai, lewat 20 meter di Buaran nilai 53 persen,
+   frame Manggarai Jatinegara, zoom tombol dan roda, Jayakarta,
+   Karet BNI City Sudirman, Kampung Bandan, barang langsung ke
+   Bekasi lalu bongkar di tujuan dan panel sampai, HP tegak
+   legenda tidak menimpa tombol, tanpa pageerror. Screenshot
+   tiap keadaan diperiksa satu-satu, pita hijau sudah tidak ada.
+   Tes D sebelumnya di skala lama juga tetap jadi catatan: cek
+   angka 132 rute
+   kali penumpang dan barang bersih; ringkasan berhenti sama
+   dengan dunia. Tes main
+   Playwright 45 dari 45: alur UI menu Jelajahi lokomotif
+   gerbong Kereta Acak rute, zoom roda tombol cubit batas dekat
+   jauh dan zoom diingat, keyboard dan klakson, Jakarta Kota ke
+   Bogor penumpang 18 berhenti pas semua bonus sinyal 100
+   persen, Gambir terlewat dan merah diterobos tercatat,
+   meleset 24,7 meter nilai 40 lawan pas 100, putar balik
+   menghadap depan dan jalan mundur, bongkar barang ketuk
+   penanda, KRL lewat Jakarta Kota berbalik, Jakarta Kota ke
+   Bekasi penumpang 10 berhenti dan barang langsung tanpa
+   merah, melewatkan Klender dan Buaran tanpa merah, HP
+   390x844 dan miring, tanpa pageerror. Screenshot standar,
+   zoom dekat jauh, Klender, bongkar, modal, dan HP diperiksa.
+   Tes main Playwright 59 dari 59 sesudah aturan E sekali, pil
+   gelap dihapus, L lampu, dan Panduan Kredit: menu PC 1220x586
+   dan 1264x720, HP tegak, HP miring 740x360 tombol Panduan
+   Kredit muat; Panduan buka isinya tombol W S spasi E H L roda
+   mouse cubit, garis kuning, pin, sinyal, aturan berhenti,
+   tutup tombol dan fokus balik; Kredit atribusi OpenStreetMap
+   contributors 21 piksel dengan ODbL Geofabrik Overpass, tutup
+   Escape; layar mengemudi bersih tanpa legenda petunjuk
+   atribusi, atribusi kecil peta rute dan Jelajahi tetap dua.
+   Penumpang Jakarta Kota ke Bekasi mendekat 50 meter, di
+   toleransi masih jalan, dan diam di luar toleransi semuanya
+   tanpa pil; berhenti pas Jayakarta tombol hijau Buka pintu 100
+   persen nongol, E sekali bar 8 detik ditunggu beneran, W dan
+   slider gas selama bar tidak menggerakkan kereta, E di tengah
+   bar tidak menutup atau memendekkan, bar habis pintu tutup
+   sendiri tombol hilang lalu langsung gas W jalan tanpa E
+   kedua; stasiun kedua ketuk sekali tutup sendiri gas jalan;
+   barang lewat stasiun antara tanpa pil dan E dijawab langsung
+   ke Bekasi, pintu gerbong 10 detik bar habis gas jalan, di
+   tujuan beneran panel sampai muncul sendiri; campur 9 detik,
+   lokomotif saja dan KRL tutup sendiri gas jalan; L mematikan
+   dan menyalakan lampu sama dengan tombol panel; HP tegak
+   390x844 dan miring bar dan gas jalan; regresi pil sinyal,
+   zoom tombol dan roda, frame Manggarai Jatinegara dites
+   headless, tanpa pageerror. Screenshot menu, Panduan, Kredit,
+   mendekat bersih, siap hijau, bar, dan HP diperiksa.
+   Belum push, menunggu kata Agus.
 
 ### Irisan E. Hasil, uang, XP, simpan
 

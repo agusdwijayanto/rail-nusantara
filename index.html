@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/css/random.css" />
 <link rel="stylesheet" href="assets/css/rute.css" />
 <link rel="stylesheet" href="assets/css/mengemudi.css" />
+<link rel="stylesheet" href="assets/css/panduan.css" />
 </head>
 <body>
 <main id="app">
@@ -50,6 +51,18 @@
           <span class="mode-art"><canvas id="exploreArt" width="440" height="440" aria-hidden="true"></canvas></span>
           <span class="mode-label">Jelajahi</span>
           <span class="mode-sub">Lihat peta Jabodetabek</span>
+        </button>
+      </div>
+      <!-- Panduan dan Kredit tempatnya di sini, bukan nempel terus
+           di layar mengemudi, atas kata Agus 13 Desember 2026 -->
+      <div class="menu-kecil">
+        <button class="menu-kecil-tombol" id="btnPanduan" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.4-2.2-8-2v14c3.6-.2 6.2.4 8 2 1.8-1.6 4.4-2.2 8-2V4c-3.6-.2-6.2.4-8 2Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 6v14" stroke="currentColor" stroke-width="2.2"/></svg>
+          Panduan
+        </button>
+        <button class="menu-kecil-tombol" id="btnKredit" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.5" fill="currentColor"/></svg>
+          Kredit
         </button>
       </div>
     </div>
@@ -315,7 +328,33 @@
       <span id="targetNama"></span><b id="targetJarak"></b>
     </div>
     <div class="stasiun-tulisan" id="stasiunTulisan" role="status"></div>
-    <div class="panel-kemudi" aria-label="Panel mengemudi">
+    <div class="sinyal-pil" id="sinyalPil" data-aspek="hijau" aria-label="Sinyal berikutnya">
+      <span class="sinyal-lampu"><i class="l-merah"></i><i class="l-kuning"></i><i class="l-hijau"></i></span>
+      <span id="sinyalTeks"></span>
+    </div>
+    <div class="peta-zoom kemudi-zoom">
+      <button type="button" id="btnZoomBesar" aria-label="Perbesar pandangan">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="btnZoomKecil" aria-label="Perkecil pandangan">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 9h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <!-- Tombol pintu di atas panel kontrol, pola Drive versi kita:
+         screenshot 40 ketuk bongkar di atas kontrol, screenshot 35
+         bar hitung mundur berangka di tempat yang sama. Cuma nongol
+         kalau sudah berhenti di stasiun dan siap, hijau saja:
+         ketuk atau E cukup sekali, bar hitung mundur selama pintu
+         terbuka, bar habis pintunya tutup sendiri dan kereta
+         langsung bisa jalan. Selama mendekat tidak ada pil ini. -->
+    <div class="kemudi-tumpuk">
+    <button class="bongkar-tombol" id="btnBongkar" type="button">
+      <i class="bongkar-latar" aria-hidden="true"><i></i></i>
+      <span class="bongkar-teks"><b id="bongkarLabel"></b><small id="bongkarSub"></small></span>
+      <span class="bongkar-angka" id="bongkarAngka" aria-hidden="true"></span>
+      <kbd class="bongkar-e" aria-hidden="true">E</kbd>
+    </button>
+    <div class="panel-kemudi" id="panelKemudi" aria-label="Panel mengemudi">
       <div class="tuas tuas-gas">
         <div class="tuas-jalur" id="tuasGas" role="slider" tabindex="0" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <i class="tuas-isi"></i><i class="tuas-knob"></i>
@@ -327,7 +366,7 @@
         <div class="kecepatan"><b id="kecepatanAngka">0</b><span>km/h</span></div>
       </div>
       <div class="kemudi-tombol">
-        <button type="button" id="btnLampu" aria-pressed="true" aria-label="Lampu lokomotif" title="Lampu">
+        <button type="button" id="btnLampu" aria-pressed="true" aria-label="Lampu lokomotif" title="Lampu (L)">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5v2.2M4.6 5.4l1.6 1.6M19.4 5.4 17.8 7M2.8 12H5M19 12h2.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8.2 18.5a5.4 5.4 0 1 1 7.6 0c-.7.6-1 1.2-1.1 2H9.3c-.1-.8-.4-1.4-1.1-2Z" fill="currentColor"/></svg>
         </button>
         <button type="button" id="btnKlakson" aria-label="Klakson" title="Klakson, tahan (H)">
@@ -341,10 +380,68 @@
         <span class="tuas-nama">Brake</span><b class="tuas-angka" id="remAngka">0%</b>
       </div>
     </div>
-    <div class="mengemudi-atribusi">&copy; OpenStreetMap contributors</div>
-    <div class="petunjuk-tombol">W/S throttle &middot; Spasi rem &middot; H ditahan klakson</div>
+    </div>
+    <!-- Layar ini bersih dari petunjuk tombol, legenda, dan atribusi:
+         petunjuk dan legenda di Panduan menu utama, atribusi
+         OpenStreetMap di Kredit menu utama dan kecil di peta. -->
   </section>
 </main>
+
+<!-- ============ PANDUAN DARI MENU UTAMA ============
+     Petunjuk tombol dan legenda tempatnya di sini, layar
+     mengemudi bersih dari tulisan ini. -->
+<div class="modal-wrap" id="panduanModal" role="dialog" aria-modal="true" aria-labelledby="panduanJudul">
+  <div class="modal panel-info">
+    <div class="info-kepala">
+      <h2 id="panduanJudul">Panduan</h2>
+      <button class="info-tutup" type="button" data-tutup-info aria-label="Tutup panduan">
+        <svg width="16" height="16" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M2 2l11 11M13 2L2 13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <h3>Tombol</h3>
+    <div class="panduan-baris">
+      <div><span class="tuts"><kbd>W</kbd><kbd>S</kbd></span><p><b>Gas</b> &mdash; W menaikkan throttle, S menurunkannya. Panah atas bawah juga bisa.</p></div>
+      <div><span class="tuts"><kbd class="lebar">Spasi</kbd></span><p><b>Rem penuh</b> &mdash; tekan lagi buat melepas remnya.</p></div>
+      <div><span class="tuts"><kbd>E</kbd></span><p><b>Pintu, cukup sekali</b> &mdash; waktu berhenti siap di stasiun. Bar hitung mundur jalan, bar habis pintu tutup sendiri dan kereta langsung bisa jalan.</p></div>
+      <div><span class="tuts"><kbd>H</kbd></span><p><b>Klakson</b> &mdash; tahan selama mau bunyi.</p></div>
+      <div><span class="tuts"><kbd>L</kbd></span><p><b>Lampu lokomotif</b> nyala mati, sama dengan tombol lampu di panel.</p></div>
+      <div><span class="tuts"><kbd class="lebar">Roda mouse</kbd></span><p><b>Zoom</b> &mdash; roda mouse di PC, cubit dua jari di HP, atau tombol tambah kurang di layar. Slider gas dan rem bisa diseret mouse dan jari.</p></div>
+    </div>
+    <h3>Berhenti di stasiun</h3>
+    <div class="panduan-baris">
+      <div><span class="tanda"><i class="pd-garis"></i></span><p><b>Garis kuning itu titik pas.</b> Lokomotif berhenti pas di garis nilainya 100%, kurang atau lewat nilainya turun sesuai jarak. Berhenti dekat garis tetap bisa buka pintu.</p></div>
+      <div><span class="tanda"><i class="pd-pin kuning"></i></span><p><b>Pin kuning</b> belum siap &mdash; masih jalan atau belum pas di tempatnya.</p></div>
+      <div><span class="tanda"><i class="pd-pin hijau"></i></span><p><b>Pin hijau</b> siap. Tombol hijau Buka pintu cuma nongol waktu ini, di atas panel kontrol. Selama bar pintu jalan gas terkunci.</p></div>
+    </div>
+    <h3>Sinyal</h3>
+    <div class="panduan-baris">
+      <div><span class="tanda"><i class="pd-sinyal merah"></i></span><p><b>Merah</b> &mdash; berhenti, jangan lewati. Blok di depan terisi, atau berhenti stasiun ini belum selesai.</p></div>
+      <div><span class="tanda"><i class="pd-sinyal kuning"></i></span><p><b>Kuning</b> &mdash; pelan-pelan, siap ngerem. Lewat lebih kencang dari 60 km/h mengurangi bonus sinyal.</p></div>
+      <div><span class="tanda"><i class="pd-sinyal hijau"></i></span><p><b>Hijau</b> &mdash; jalan terus, dua blok ke depan kosong.</p></div>
+    </div>
+    <h3>Aturan berhenti</h3>
+    <p class="info-teks">Kereta <b>penumpang</b> berhenti di stasiun antara yang dilewati rute, termasuk stasiun kecil. Stasiun boleh dilewatkan, nilainya nol buat stasiun itu. Kereta <b>barang</b> dan lokomotif saja jalan langsung ke tujuan, bongkarnya di tujuan saja.</p>
+    <button class="cta" type="button" data-tutup-info>Tutup</button>
+  </div>
+</div>
+
+<!-- ============ KREDIT DARI MENU UTAMA ============
+     Atribusi OpenStreetMap tempatnya di sini, tampil jelas
+     dengan lisensinya; di peta rute dan Jelajahi tetap kecil. -->
+<div class="modal-wrap" id="kreditModal" role="dialog" aria-modal="true" aria-labelledby="kreditJudul">
+  <div class="modal panel-info">
+    <div class="info-kepala">
+      <h2 id="kreditJudul">Kredit</h2>
+      <button class="info-tutup" type="button" data-tutup-info aria-label="Tutup kredit">
+        <svg width="16" height="16" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M2 2l11 11M13 2L2 13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <h3>Peta dan rel</h3>
+    <p class="kredit-atribusi">&copy; OpenStreetMap contributors</p>
+    <p class="info-teks">Jalur rel, double track, emplasemen stasiun, stasiun besar dan kecil, garis pantai, sungai, dan jalan besar Jabodetabek di game ini data asli OpenStreetMap, dipakai dengan lisensi <b>Open Data Commons Open Database License (ODbL)</b>. Sumbernya ekstrak Geofabrik Jawa dan Overpass API, snapshot 12 Desember 2026, dipotong wilayah Jabodetabek dan jaraknya dipadatkan buat dunia game. Bentuk rel dan posisi stasiunnya tetap bentuk asli.</p>
+    <button class="cta" type="button" data-tutup-info>Tutup</button>
+  </div>
+</div>
 
 <!-- ============ JEDA MENGEMUDI ============ -->
 <div class="modal-wrap" id="jedaModal" role="dialog" aria-modal="true" aria-labelledby="jedaJudul">
@@ -363,7 +460,19 @@
     <h2 id="sampaiJudul">Sampai tujuan</h2>
     <p id="sampaiTeks"></p>
     <div class="summary" id="sampaiRingkasan"></div>
-    <button class="cta" id="btnSampaiKembali" type="button">Kembali ke rute</button>
+    <button class="cta" id="btnSampaiBalik" type="button">Putar balik &amp; jalan pulang</button>
+    <button class="tombol-lembut" id="btnSampaiKembali" type="button">Kembali ke rute</button>
+  </div>
+</div>
+
+<!-- ============ BALIK ARAH LOKOMOTIF ============ -->
+<div class="modal-wrap" id="balikModal" role="dialog" aria-modal="true" aria-labelledby="balikJudul">
+  <div class="modal">
+    <h2 id="balikJudul">Balik arah lokomotif</h2>
+    <p id="balikTeks"></p>
+    <button class="cta" id="btnBalikDepan" type="button">Putar lokomotif, menghadap depan</button>
+    <button class="tombol-lembut" id="btnBalikMundur" type="button">Jalan mundur tanpa diputar</button>
+    <button class="tombol-lembut" id="btnBalikBatal" type="button">Batal</button>
   </div>
 </div>
 
@@ -371,6 +480,7 @@
 <script src="assets/js/data-kereta.js"></script>
 <script src="assets/data/jabodetabek.js"></script>
 <script src="assets/data/rel-detail.js"></script>
+<script src="assets/data/stasiun-kecil.js"></script>
 <script src="assets/data/skala.js"></script>
 <script src="assets/js/keadaan.js"></script>
 <script src="assets/js/sprite-kereta.js"></script>
@@ -385,6 +495,7 @@
 <script src="assets/js/rute.js"></script>
 <script src="assets/js/mengemudi-dunia.js"></script>
 <script src="assets/js/rel-rapi.js"></script>
+<script src="assets/js/sinyal-berhenti.js"></script>
 <script src="assets/js/mengemudi.js"></script>
 <script src="assets/js/kejadian.js"></script>
 </body>

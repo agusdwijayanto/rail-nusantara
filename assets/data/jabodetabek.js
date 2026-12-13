@@ -2,7 +2,8 @@
 /* ================================================================
    DATA PETA ASLI JABODETABEK — OpenStreetMap
    (c) OpenStreetMap contributors, lisensi ODbL.
-   Atribusi wajib, tidak boleh dihapus; tampil kecil di tiap peta.
+   Atribusi wajib, tidak boleh dihapus: tampil jelas di Kredit
+   menu utama dan kecil di peta rute dan Jelajahi.
 
    Sumber: ekstrak Geofabrik Jawa (java-latest.osm.pbf, snapshot
    12 Desember 2026), dipotong wilayah Jabodetabek lalu disaring:

@@ -1,18 +1,21 @@
 "use strict";
 /* ================================================================
-   MENGEMUDI (irisan C) — keadaan perjalanan, fisika sederhana,
-   dan panel kontrol seperti screenshot Drive: slider throttle
+   MENGEMUDI (irisan C dan D) — keadaan perjalanan, fisika
+   sederhana, kamera POV atas yang zoomnya dipegang pemain, dan
+   panel kontrol seperti screenshot Drive: slider throttle
    persen di kiri, jarum dan angka km/h di tengah, lampu dan
    klakson, slider brake persen di kanan.
-   Dunianya di mengemudi-dunia.js, skalanya di data/skala.js.
-   Nilai ketepatan, sinyal, bongkar muat, uang, dan XP itu
-   irisan D dan E; di sini berhenti cukup terdeteksi sederhana.
+   Dunianya di mengemudi-dunia.js, skalanya di data/skala.js,
+   sinyal per blok, garis kuning titik pas, nilai ketepatan, dan bongkar
+   muat di sinyal-berhenti.js. Uang, XP, dan simpan itu irisan E.
    ================================================================ */
 
-function bukaMengemudi() {
-  var e = selectedEngine(), r = ruteSekarang();
+function bukaMengemudi(rutePilihan, opsi) {
+  var e = selectedEngine(), r = rutePilihan || ruteSekarang();
   if (!e || !r) return;
+  opsi = opsi || {};
   var dunia = buatDuniaMengemudi(r);
+  var d = buatSinyalBerhenti(dunia, keretaPenumpang(e, state.consist));
   state.mengemudi = {
     rute: r, dunia: dunia, kereta: e, gerbong: state.consist.slice(),
     /* lokomotif mulai di ujung peron, rangkaian muat di
@@ -20,21 +23,33 @@ function bukaMengemudi() {
     posisi: 32, kecepatan: 0, throttle: 0, brake: 0,
     lampu: true, jeda: false, selesai: false, waktu: 0,
     klaksonPada: -9999, klaksonKe: 0, kameraPx: null,
-    berhentiDi: r.awal, tampil: {},
+    tampil: {}, pesan: null,
+    /* irisan D: berhenti, sinyal blok, bongkar muat, nilainya.
+       keretaLain kosong sampai multiplayer mengisinya. */
+    berhenti: d.berhenti, sinyal: d.sinyal, keretaLain: [],
+    bongkar: null, penandaLayar: null,
+    nilaiSinyal: { total: 0, merah: 0, kuningKencang: 0 },
+    lokMundur: !!opsi.lokMundur,
     beban: consistWeight(),
     rasioBeban: e.cat === "dmu" ? 0 : clamp(consistWeight() / e.pull, 0, 1),
     panjang: consistLength()
   };
+  if (opsi.pesan) pesanKemudi(state.mengemudi, opsi.pesan, 3.4);
+  ["#jedaModal", "#sampaiModal", "#balikModal"].forEach(function (s) {
+    $(s).classList.remove("open");
+  });
   $("#btnLampu").setAttribute("aria-pressed", "true");
   $("#btnLampu").classList.add("nyala");
   showScreen("mengemudi");
-  tampilTulisanStasiun("Berhenti di " + dunia.jalur.stasiun[0].name);
   sinkronPanelKemudi(true);
 }
 function keluarMengemudi() {
   berhentiKlakson();
   $("#jedaModal").classList.remove("open");
   $("#sampaiModal").classList.remove("open");
+  $("#balikModal").classList.remove("open");
+  $("#btnBongkar").classList.remove("tampil", "bar-jalan", "bisa-e");
+  $("#panelKemudi").classList.remove("pintu-terbuka");
   state.mengemudi = null;
   tombolDitahan = {};
   showScreen("rute");
@@ -49,8 +64,10 @@ function langkahFisika(m, dt) {
   var seret = v > 0 ? f.seretDasar + v * f.seretKecepatan : 0;
   var rem = f.rem * (1 - f.bebanRem * m.rasioBeban) * (m.brake / 100);
   v += (tarik - seret - rem) * dt;
-  /* rem dan seretan menghentikan penuh, tidak pernah mundur */
-  if (v < .12 && tarik <= seret + rem) v = 0;
+  /* rem dan seretan menghentikan penuh, tidak pernah mundur.
+     Di bawah 0,5 km/h dikunci 0, jadi berhenti di garis kuning
+     tidak merayap nyaris diam tanpa pernah siap bongkar. */
+  if (v < .5 && tarik <= seret + rem) v = 0;
   m.kecepatan = clamp(v, 0, vmax);
   m.posisi += m.kecepatan / 3.6 * dt;
   var penahan = m.dunia.jalur.total + SKALA.relDepan - 2.5 - m.kereta.length / 2;
@@ -60,32 +77,22 @@ function langkahFisika(m, dt) {
 function updateMengemudi(dt) {
   var m = state.mengemudi;
   if (!m || m.jeda || m.selesai) return;
+  m.waktu += dt;
+  /* selama bar pintu jalan kereta tidak bisa jalan: gas dikunci
+     nol dan kereta berhenti di peron. Bar habis pintunya tutup
+     sendiri di updateSinyalBerhenti, bingkai berikutnya gasnya
+     bebas lagi. */
+  if (m.bongkar) {
+    m.throttle = 0; m.kecepatan = 0;
+    updateSinyalBerhenti(m, m.posisi, dt);
+    return;
+  }
   if (tombolDitahan.naik) m.throttle = clamp(m.throttle + 65 * dt, 0, 100);
   if (tombolDitahan.turun) m.throttle = clamp(m.throttle - 65 * dt, 0, 100);
-  m.waktu += dt;
+  var posisiSebelum = m.posisi;
   langkahFisika(m, dt);
-
-  /* berhenti penuh di dekat stasiun: tulis namanya; di tujuan,
-     perjalanan selesai tanpa uang dan XP dulu */
-  if (m.kecepatan === 0) {
-    var terdekat = null;
-    m.dunia.jalur.stasiun.forEach(function (st) {
-      if (Math.abs(st.s - m.posisi) <= SKALA.radiusBerhenti &&
-          (!terdekat || Math.abs(st.s - m.posisi) < Math.abs(terdekat.s - m.posisi)))
-        terdekat = st;
-    });
-    if (terdekat && terdekat.id === m.rute.tujuan && m.posisi > 10) return sampaiTujuan(m);
-    if (terdekat && m.berhentiDi !== terdekat.id) {
-      m.berhentiDi = terdekat.id;
-      tampilTulisanStasiun("Berhenti di " + terdekat.name);
-    } else if (!terdekat && m.berhentiDi) {
-      m.berhentiDi = null;
-      tampilTulisanStasiun("");
-    }
-  } else if (m.berhentiDi) {
-    m.berhentiDi = null;
-    tampilTulisanStasiun("");
-  }
+  /* sinyal yang dilewati, berhenti yang terlewat, pesan layar */
+  updateSinyalBerhenti(m, posisiSebelum, dt);
 }
 
 function tampilTulisanStasiun(teks) {
@@ -98,38 +105,124 @@ function sampaiTujuan(m) {
   m.throttle = 0;
   var r = m.rute, e = m.kereta;
   var menit = Math.floor(m.waktu / 60), detik = Math.floor(m.waktu % 60);
+  var selesai = m.berhenti.filter(function (b) { return b.status === "selesai"; });
+  /* ketepatan rata-rata semua berhenti, yang terlewat nol */
+  var ketepatan = Math.round(m.berhenti.reduce(function (a, b) {
+    return a + (b.nilai || 0);
+  }, 0) / m.berhenti.length);
+  var n = m.nilaiSinyal;
   $("#sampaiJudul").textContent = "Sampai di " + stasiunById(r.tujuan).name;
   $("#sampaiTeks").textContent =
     stasiunById(r.awal).name + " ke " + stasiunById(r.tujuan).name + " selesai. " +
     "Rangkaian berhenti di peron tujuan.";
   $("#sampaiRingkasan").innerHTML =
+    "<span>Berhenti selesai</span> &nbsp;" + selesai.length + " dari " + m.berhenti.length +
+    '<div class="daftar-berhenti">' +
+    m.berhenti.map(function (b) {
+      return "<div><span>" + b.name + "</span> " +
+        (b.status === "selesai"
+          ? b.nilai + "%" + (b.jarakPas > 3 ? " (" + Math.round(b.jarakPas) + " m)" : " · Pas")
+          : "terlewat") + "</div>";
+    }).join("") + "</div>" +
+    "<span>Ketepatan berhenti</span> &nbsp;" + ketepatan + "%<br>" +
+    "<span>Bonus sinyal</span> &nbsp;" + bonusSinyal(m) + "%" +
+    " <span>(" + (n.total - n.merah - n.kuningKencang) + " dari " + n.total + " sinyal dipatuhi" +
+    (n.merah ? ", " + n.merah + " merah diterobos" : "") +
+    (n.kuningKencang ? ", " + n.kuningKencang + " kuning terlalu kencang" : "") + ")</span><br>" +
     "<span>Rangkaian</span> &nbsp;" + e.name +
     (e.cat === "dmu" ? " (unit tetap)" :
       m.gerbong.length ? " + " + m.gerbong.length + " gerbong" : " tanpa gerbong") + "<br>" +
-    "<span>Jarak rel</span> &nbsp;" + formatKm(r.km) + "<br>" +
-    "<span>Stasiun dilewati</span> &nbsp;" +
-    r.stasiun.map(function (id) { return stasiunById(id).name; }).join(", ") + "<br>" +
-    "<span>Waktu mengemudi</span> &nbsp;" + menit + ":" + (detik < 10 ? "0" : "") + detik;
+    "<span>Jarak rel</span> &nbsp;" + formatKm(r.km) +
+    " &nbsp;<span>Waktu</span> &nbsp;" + menit + ":" + (detik < 10 ? "0" : "") + detik;
+  /* KRL kabinnya dua ujung, tidak perlu diputar buat pulang */
+  $("#btnSampaiBalik").textContent = e.cat === "dmu"
+    ? "Jalan pulang ke " + stasiunById(r.awal).name
+    : "Putar balik & jalan pulang";
   drawRouteArt();
   $("#sampaiModal").classList.add("open");
-  $("#btnSampaiKembali").focus();
+  $("#btnSampaiBalik").focus();
 }
 
-/* ---------- kamera: di atas kereta, mundur sedikit saat kencang ---------- */
+/* ---------- balik arah lokomotif di tujuan ----------
+   Seperti screenshot Drive: dialog lokomotif diputar menghadap
+   depan, atau jalan mundur tanpa diputar. Sesudahnya perjalanan
+   pulang rute yang sama arah lawan, rangkaian utuh. */
+function jalanPulang(mundur) {
+  var m = state.mengemudi;
+  if (!m) return;
+  var r = hitungRute(m.rute.tujuan, m.rute.awal);
+  if (!r) return;
+  state.rute.awal = r.awal;
+  state.rute.tujuan = r.tujuan;
+  state.rute.mode = "tujuan";
+  $("#sampaiModal").classList.remove("open");
+  $("#balikModal").classList.remove("open");
+  bukaMengemudi(r, {
+    lokMundur: mundur,
+    pesan: m.kereta.cat === "dmu" ? "Kabin dua ujung · langsung jalan pulang"
+      : mundur ? "Lokomotif jalan mundur tanpa diputar"
+      : "Lokomotif sudah diputar, menghadap depan"
+  });
+}
+$("#btnSampaiBalik").addEventListener("click", function () {
+  var m = state.mengemudi;
+  if (!m) return;
+  if (m.kereta.cat === "dmu") return jalanPulang(false);
+  $("#balikTeks").textContent =
+    m.kereta.name + " di " + stasiunById(m.rute.tujuan).name +
+    " menghadap penahan ujung. Putar lokomotifnya supaya menghadap depan " +
+    "buat jalan pulang ke " + stasiunById(m.rute.awal).name +
+    ", atau jalan mundur tanpa diputar.";
+  $("#sampaiModal").classList.remove("open");
+  $("#balikModal").classList.add("open");
+  $("#btnBalikDepan").focus();
+});
+$("#btnBalikDepan").addEventListener("click", function () { jalanPulang(false); });
+$("#btnBalikMundur").addEventListener("click", function () { jalanPulang(true); });
+$("#btnBalikBatal").addEventListener("click", function () {
+  $("#balikModal").classList.remove("open");
+  $("#sampaiModal").classList.add("open");
+});
+
+/* ---------- kamera POV atas: zoom dipegang pemain ----------
+   Kata Agus 13 Desember 2026: standar lebih dekat dari kamera
+   lama, kereta tokoh utama dan detail relnya jelas; zoom roda
+   mouse, cubit jari, dan tombol tambah kurang; batas dekat
+   kereta memenuhi layar, batas jauh stasiun dan tikungan depan
+   kelihatan; zoom terakhir diingat antar perjalanan; tanpa
+   zoom otomatis ikut kecepatan, kamera tidak bergerak sendiri
+   pas ngerem mau berhenti pas. Zoom disimpan sebagai piksel
+   per meter di layar acuan, layar kecil menyesuaikan. */
+var ZOOM_STANDAR = 11.5, ZOOM_JAUH = 3;
+function zoomDekatMaks(m) {
+  /* rangkaian pendek boleh lebih dekat, yang panjang tetap
+     memenuhi layar di batasnya */
+  return m ? clamp(1200 / m.panjang, 18, 34) : 34;
+}
+function zoomSekarang() {
+  if (state.zoomMengemudi == null) state.zoomMengemudi = ZOOM_STANDAR;
+  return state.zoomMengemudi;
+}
+function ubahZoomMengemudi(faktor) {
+  state.zoomMengemudi = clamp(zoomSekarang() * faktor,
+    ZOOM_JAUH, zoomDekatMaks(state.mengemudi));
+}
 function drawMengemudi(c, w, h, time, dt) {
   var m = state.mengemudi;
   if (!m) { c.fillStyle = "#84b064"; c.fillRect(0, 0, w, h); return null; }
   var tegak = portraitLayout();
-  var dasar = (10.5 - m.panjang * .052) *
+  var mau = clamp(zoomSekarang(), ZOOM_JAUH, zoomDekatMaks(m)) *
     clamp(Math.min(w / 1150, h / 560), .62, 1.08);
-  var mau = dasar * (1 - .34 * m.kecepatan / m.kereta.speed);
   m.kameraPx = m.kameraPx == null || reducedMotion
-    ? mau : lerp(m.kameraPx, mau, clamp(dt * 1.7, 0, 1));
-  /* titik pandang sedikit di depan lokomotif, makin jauh makin
-     kencang, jadi kereta duduk di tengah agak bawah dan rel di
-     depannya kelihatan */
+    ? mau : lerp(m.kameraPx, mau, clamp(dt * 8, 0, 1));
+  /* titik pandang sedikit di depan lokomotif supaya rel di
+     depannya kelihatan; makin dekat zoomnya makin kecil
+     gesernya, kereta tidak pernah terdorong ke tepi layar.
+     Yang bergeser cuma titik pandang, zoomnya tetap pilihan
+     pemain dan tidak ikut kecepatan. */
   var fokus = titikJalur(m.dunia.jalur,
-    m.posisi - m.panjang * .16 + 5 + m.kecepatan * .24);
+    m.posisi - m.panjang * .14 +
+    Math.min(4 + m.kecepatan * .16, 160 / m.kameraPx));
   var kam = {
     x: fokus.x, y: fokus.y, px: m.kameraPx,
     ax: w * (tegak ? .5 : .43), ay: h * (tegak ? .44 : .53)
@@ -163,17 +256,153 @@ function sinkronPanelKemudi(paksa) {
     t.jarum = m.kecepatan;
     gambarJarum(m);
   }
-  var berikut = m.dunia.jalur.stasiun.slice(1).filter(function (st) {
-    return st.s >= m.posisi - 4;
-  })[0] || m.dunia.jalur.stasiun[m.dunia.jalur.stasiun.length - 1];
-  var jarak = Math.max(0, Math.round(berikut.s - m.posisi));
-  var kunci = berikut.id + ":" + jarak;
+  /* penanda berhenti berikutnya dan jarak ke titik pasnya */
+  var berikut = berhentiBerikut(m) || m.berhenti[m.berhenti.length - 1];
+  var jarak = Math.round(berikut.sPas - m.posisi);
+  var kunci = berikut.id + ":" + jarak + ":" + berikut.status;
   if (paksa || t.target !== kunci) {
     t.target = kunci;
     $("#targetNama").textContent = berikut.name;
-    $("#targetJarak").textContent = jarak.toLocaleString("id-ID") + " m";
+    $("#targetJarak").textContent = berikut.status === "selesai" ? "selesai"
+      : jarak > 0 ? jarak.toLocaleString("id-ID") + " m"
+      : jarak < 0 ? "lewat " + (-jarak) + " m" : "pas";
   }
+  /* pil sinyal berikutnya: aspeknya dan jaraknya, sama dengan
+     sinyal di dunia, terbaca walau zoomnya dekat */
+  var iSig = sinyalBerikut(m);
+  var aspek = iSig < 0 ? "ujung" : aspekSinyal(m, iSig);
+  var jarakSig = iSig < 0 ? 0
+    : Math.max(0, Math.round(m.sinyal[iSig].s - ujungKereta(m, m.posisi).depan));
+  var kunciSig = iSig + ":" + aspek + ":" + jarakSig;
+  if (paksa || t.sinyal !== kunciSig) {
+    t.sinyal = kunciSig;
+    var pil = $("#sinyalPil");
+    pil.dataset.aspek = aspek;
+    $("#sinyalTeks").textContent = iSig < 0 ? "Ujung jalur"
+      : { merah: "Merah", kuning: "Kuning", hijau: "Hijau" }[aspek] +
+        " · " + jarakSig.toLocaleString("id-ID") + " m";
+  }
+  /* tulisan tengah atas dan tombol bongkar muat */
+  var tulisan = tulisanKemudi(m);
+  if (paksa || t.tulisan !== tulisan) {
+    t.tulisan = tulisan;
+    tampilTulisanStasiun(tulisan);
+  }
+  sinkronTombolBongkar(m, paksa);
 }
+/* Tombol pintu di atas panel kontrol cuma nongol kalau sudah
+   berhenti di stasiun dan siap, hijau saja, atas kata Agus
+   13 Desember 2026 sesudah lihat screenshotnya sendiri: pil
+   gelap mendekat sekian meter ke garis kuning dihapus, selama
+   mendekat, masih jalan di toleransi, atau jalan langsung
+   barang, tidak ada pil itu. Hijau Buka pintu saat siap seperti
+   ketuk bongkar screenshot Drive 40, bar hitung mundur berangka
+   selama pintu terbuka seperti screenshot 35, bar habis
+   pintunya tutup sendiri dan tombolnya hilang lagi sampai
+   berhenti berikutnya siap. Petunjuk tombol dan legenda garis
+   kuning tidak di layar ini lagi atas kata Agus di hari yang
+   sama, tempatnya Panduan di menu utama; atribusi
+   OpenStreetMap di Kredit menu utama. Keadaannya dari
+   keadaanBongkar di sinyal-berhenti.js, alasannya sama dengan
+   ketukan pin dan tombol E. */
+function sinkronTombolBongkar(m, paksa) {
+  var tombol = $("#btnBongkar"), t = m.tampil;
+  $("#panelKemudi").classList.toggle("pintu-terbuka", !!m.bongkar);
+  if (m.bongkar) {
+    var b = m.bongkar.berhenti;
+    var persen = Math.round(clamp(m.bongkar.maju / m.bongkar.durasi, 0, 1) * 100);
+    var sisa = Math.max(0, Math.ceil(m.bongkar.durasi - m.bongkar.maju));
+    var kunci = "pintu:" + b.id + ":" + persen + ":" + sisa;
+    if (!paksa && t.bongkar === kunci) return;
+    t.bongkar = kunci;
+    tombol.classList.add("tampil", "bar-jalan");
+    tombol.classList.remove("bisa-e");
+    tombol.disabled = true;
+    tombol.style.setProperty("--maju", persen);
+    $("#bongkarLabel").textContent = KATA_BONGKAR[m.bongkar.jenis];
+    $("#bongkarSub").textContent = b.name + " · pintu terbuka";
+    $("#bongkarAngka").textContent = sisa;
+    return;
+  }
+  var k = keadaanBongkar(m);
+  var siap = k && k.keadaan === "siap";
+  var kunci2 = siap ? "siap:" + k.label + ":" + k.sub : "";
+  if (!paksa && t.bongkar === kunci2) return;
+  t.bongkar = kunci2;
+  if (!siap) {
+    tombol.classList.remove("tampil", "bar-jalan", "bisa-e");
+    return;
+  }
+  tombol.classList.add("tampil", "bisa-e");
+  tombol.classList.remove("bar-jalan");
+  tombol.disabled = false;
+  tombol.style.setProperty("--maju", 0);
+  $("#bongkarLabel").textContent = k.label;
+  $("#bongkarSub").textContent = k.sub;
+}
+$("#btnBongkar").addEventListener("click", function () {
+  if (state.mengemudi) tekanPintu(state.mengemudi);
+});
+
+/* ---------- zoom: roda mouse, cubit jari, tombol, ketuk pin ---------- */
+$("#btnZoomBesar").addEventListener("click", function () { ubahZoomMengemudi(1.4); });
+$("#btnZoomKecil").addEventListener("click", function () { ubahZoomMengemudi(1 / 1.4); });
+(function () {
+  var canvas = $("#mengemudiCanvas"), jari = {}, cubit = null, ketuk = null;
+  function titik(ev) {
+    var rect = canvas.getBoundingClientRect();
+    return [ev.clientX - rect.left, ev.clientY - rect.top];
+  }
+  canvas.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    /* roda dan trackpad: delta besar zoomnya lebih jauh,
+       dibatasi supaya satu sentakan tidak melompat */
+    ubahZoomMengemudi(Math.exp(-clamp(ev.deltaY, -240, 240) * .0016));
+  }, { passive: false });
+  canvas.addEventListener("pointerdown", function (ev) {
+    try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
+    jari[ev.pointerId] = titik(ev);
+    var semua = Object.keys(jari);
+    if (semua.length === 1) ketuk = { p: jari[ev.pointerId], pada: performance.now() };
+    else if (semua.length === 2) {
+      var a = jari[semua[0]], b = jari[semua[1]];
+      cubit = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      ketuk = null;
+    }
+  });
+  canvas.addEventListener("pointermove", function (ev) {
+    if (!jari[ev.pointerId]) return;
+    jari[ev.pointerId] = titik(ev);
+    var semua = Object.keys(jari);
+    if (semua.length === 2 && cubit) {
+      var a = jari[semua[0]], b = jari[semua[1]];
+      var jarak = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (cubit > 8 && jarak > 8) ubahZoomMengemudi(jarak / cubit);
+      cubit = jarak;
+    }
+  });
+  function lepas(ev) {
+    var p = jari[ev.pointerId];
+    var m = state.mengemudi;
+    /* ketukan pendek di penanda berhenti sama seperti pilnya
+       dan tombol E: buka pintu sekali, bar habis tutup sendiri.
+       Pin kuning yang belum siap menampilkan alasannya. */
+    if (ketuk && p && Object.keys(jari).length === 1 && m && m.penandaLayar &&
+        performance.now() - ketuk.pada < 500 &&
+        Math.hypot(p[0] - ketuk.p[0], p[1] - ketuk.p[1]) < 9 &&
+        Math.hypot(p[0] - m.penandaLayar.x, p[1] - m.penandaLayar.y) < 52) {
+      tekanPintu(m);
+      sinkronPanelKemudi(false);
+    }
+    delete jari[ev.pointerId];
+    if (Object.keys(jari).length < 2) cubit = null;
+    if (!Object.keys(jari).length) ketuk = null;
+  }
+  canvas.addEventListener("pointerup", lepas);
+  canvas.addEventListener("pointercancel", function (ev) {
+    delete jari[ev.pointerId]; cubit = null; ketuk = null;
+  });
+})();
 function gambarJarum(m) {
   var canvas = $("#jarumCanvas"), c = canvas.getContext("2d");
   var w = canvas.width, h = canvas.height;
@@ -207,12 +436,21 @@ function gambarJarum(m) {
   c.strokeStyle = "#ffffff"; c.lineWidth = 4; circ(c, cx, cy, 15); c.stroke();
 }
 
+/* gas dicoba waktu bar pintu masih jalan: tidak jalan,
+   alasannya ditampilkan, bukan diam saja */
+function pesanGasTerkunci(m) {
+  pesanKemudi(m, "Gas terkunci · pintu terbuka, " +
+    Math.ceil(m.bongkar.durasi - m.bongkar.maju) + " detik lagi", 2.6);
+  sinkronPanelKemudi(false);
+}
+
 /* slider tegak yang bisa diseret mouse dan jari, dan digeser
    panah kalau sedang terfokus */
 function pasangTuas(el, kunci) {
   function dariKejadian(ev) {
     var m = state.mengemudi;
     if (!m || m.selesai) return;
+    if (kunci === "throttle" && m.bongkar) { pesanGasTerkunci(m); return; }
     var kotak = el.getBoundingClientRect(), tepi = 15;
     var t = 1 - (ev.clientY - kotak.top - tepi) / Math.max(1, kotak.height - tepi * 2);
     m[kunci] = clamp(Math.round(t * 100), 0, 100);
@@ -233,6 +471,10 @@ function pasangTuas(el, kunci) {
   el.addEventListener("keydown", function (ev) {
     var m = state.mengemudi;
     if (!m) return;
+    if (kunci === "throttle" && m.bongkar &&
+        (ev.key === "ArrowUp" || ev.key === "ArrowRight" || ev.key === "End")) {
+      ev.preventDefault(); ev.stopPropagation(); pesanGasTerkunci(m); return;
+    }
     var langkah = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[ev.key];
     if (langkah) m[kunci] = clamp(m[kunci] + langkah, 0, 100);
     else if (ev.key === "Home") m[kunci] = 0;
@@ -328,12 +570,14 @@ var klaksonPointerPada = 0;
     setTimeout(berhentiKlakson, 650);
   });
 })();
-$("#btnLampu").addEventListener("click", function () {
-  var m = state.mengemudi;
-  if (!m) return;
+/* lampu lokomotif: tombol panel dan keyboard L satu gerakan */
+function alihLampu(m) {
   m.lampu = !m.lampu;
-  this.classList.toggle("nyala", m.lampu);
-  this.setAttribute("aria-pressed", m.lampu);
+  $("#btnLampu").classList.toggle("nyala", m.lampu);
+  $("#btnLampu").setAttribute("aria-pressed", m.lampu);
+}
+$("#btnLampu").addEventListener("click", function () {
+  if (state.mengemudi) alihLampu(state.mengemudi);
 });
 
 /* ---------- jeda, keluar, keyboard PC ---------- */
@@ -364,7 +608,19 @@ document.addEventListener("keydown", function (ev) {
   var m = state.mengemudi;
   if (state.screen !== "mengemudi" || !m) return;
   var k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
-  if (k === "w" || k === "ArrowUp") { tombolDitahan.naik = true; ev.preventDefault(); }
+  if (k === "w" || k === "ArrowUp") {
+    ev.preventDefault();
+    /* bar pintu jalan gasnya terkunci, W tidak menggerakkan apa pun */
+    if (m.bongkar) { if (!ev.repeat) pesanGasTerkunci(m); }
+    else tombolDitahan.naik = true;
+  }
+  else if (k === "e") {
+    /* E pintu cukup sekali: buka waktu berhenti siap, bar habis
+       pintunya tutup sendiri */
+    if (ev.repeat || m.jeda || m.selesai) return;
+    tekanPintu(m);
+    sinkronPanelKemudi(false);
+  }
   else if (k === "s" || k === "ArrowDown") { tombolDitahan.turun = true; ev.preventDefault(); }
   else if (k === " " || k === "Spacebar") {
     ev.preventDefault();
@@ -375,6 +631,10 @@ document.addEventListener("keydown", function (ev) {
     sinkronPanelKemudi(false);
   }
   else if (k === "h") { if (!ev.repeat) mulaiKlakson(); }
+  else if (k === "l") {
+    /* L lampu lokomotif nyala mati, sama dengan tombol panel */
+    if (!ev.repeat && !m.jeda && !m.selesai) alihLampu(m);
+  }
   else if (k === "Escape") { if (m.jeda) tutupJeda(); else bukaJeda(); }
 });
 document.addEventListener("keyup", function (ev) {
