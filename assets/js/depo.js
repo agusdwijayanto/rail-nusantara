@@ -224,10 +224,14 @@ function drawDepot(c, w, h, time) {
     if (!box.portrait || ti < 6) drawTree(c, t[0], t[1], t[2] * clamp(u + .25, .7, 1.15), 4000 + ti * 31, t[3]);
   });
 
-  /* kereta terpilih masuk dari kiri */
-  var e = selectedEngine();
+  /* kereta terpilih masuk dari kiri; di langkah kereta kedua
+     yang dipratinjau calon kepala keduanya */
+  var e = state.langkahKereta === "kedua" && state.keduaPilihanId
+    ? engineById(state.keduaPilihanId) : selectedEngine();
   if (!e) return null;
-  var L = (R * 2 - 18) * (e.length / 19.5);
+  /* paket dua gerbong menyatu lebih panjang dari meja putarnya,
+     pratinjaunya dipaskan selebar jembatan, bukan meluber */
+  var L = (R * 2 - 18) * Math.min(1.04, e.length / 19.5);
   var Wd = clamp(R * .305, 37, 64);
   var t = reducedMotion ? 1 : clamp((time - state.engineIntroAt) / 780, 0, 1);
   var ease = 1 - Math.pow(1 - t, 3);
@@ -236,6 +240,7 @@ function drawDepot(c, w, h, time) {
   c.translate(cx, cy); c.rotate(state.turnAngle); c.translate(offset, 0);
   var info = drawEngine(c, e, L, Wd);
   c.restore();
+  if (keretaPaket(e)) return null;   /* listrik, tidak berasap */
   var smokeD = offset + (info && info.chimneyX || 0);
   return {
     x: cx + Math.cos(state.turnAngle) * smokeD,

@@ -1,0 +1,242 @@
+/* ================= Kemajuan (irisan E) =================
+   Bar XP di pil Level, lencana harga dan kunci level di kartu,
+   tombol beli di panel dan kartu gerbong, langkah kereta kedua,
+   dan panel Rute Selesai. Warna dan bentuknya keluarga layar
+   yang sudah ada: panel gelap, tombol hijau, pil kuning. */
+
+/* bar XP tipis di bawah kata Level, pilnya tidak melebar */
+.hud .level { display: flex; flex-direction: column; justify-content: center; gap: 3px; line-height: 1; }
+.hud .xp-bar {
+  display: block; width: 100%; height: 5px; border-radius: 99px;
+  background: rgba(255,255,255,.20); overflow: hidden;
+}
+.hud .xp-bar i { display: block; height: 100%; border-radius: 99px; background: #ffd166; }
+
+/* langkah Pilih kereta / Kereta kedua sekarang tombol beneran */
+button.step { border: 0; background: none; cursor: pointer; }
+button.step:hover { color: #fff; }
+button.step.active { background: rgba(47,127,196,.24); }
+
+/* lencana di kartu yang belum dimiliki */
+.harga-pil {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  display: flex; align-items: center; gap: 5px;
+  background: var(--dark); color: #ffd166;
+  font-family: "Baloo 2", sans-serif; font-size: 13.5px; font-weight: 800;
+  padding: 4px 12px; border-radius: 99px; border: 2px solid #fff;
+  box-shadow: 0 6px 14px rgba(16,32,24,.35); font-variant-numeric: tabular-nums;
+  pointer-events: none; white-space: nowrap;
+}
+.harga-pil.terkunci { color: #c6d4ca; }
+/* sprite yang belum dimiliki tetap kelihatan warnanya, cuma
+   sedikit diredupkan supaya yang sudah punya yang menonjol */
+.card.belum-punya .thumb { filter: saturate(.55) brightness(.92); }
+.card.belum-punya .card-name { color: #52655a; }
+
+/* catatan paket dan double heading di panel kanan */
+.paket-catatan {
+  margin: 10px 0 0; font-size: 12.5px; font-weight: 900; line-height: 1.4;
+  color: #bfe3ff; background: rgba(47,127,196,.24);
+  border: 1px solid rgba(93,179,240,.4); border-radius: 13px; padding: 8px 12px;
+}
+
+/* beli di panel: tombol hijau selebar panel, alasannya di bawah */
+.beli-panel { margin-top: 12px; }
+.beli-btn {
+  width: 100%; min-height: 48px; border: 0; border-radius: 15px; cursor: pointer;
+  background: linear-gradient(180deg, var(--green-hi), var(--green)); color: #fff;
+  font-family: "Baloo 2", sans-serif; font-size: 16.5px; font-weight: 800;
+  box-shadow: 0 4px 0 var(--green-dark); padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+  transition: transform .07s ease, box-shadow .07s ease, filter .15s ease;
+}
+.beli-btn:hover:not(:disabled) { filter: brightness(1.07); }
+.beli-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-dark); }
+.beli-btn:disabled {
+  background: rgba(255,255,255,.16); color: #a9c2b2;
+  box-shadow: none; cursor: not-allowed;
+}
+.beli-alasan { margin: 7px 0 0; font-size: 12px; font-weight: 800; line-height: 1.4; color: #a9c2b2; }
+.lepas-kedua {
+  margin-top: 12px; width: 100%; min-height: 44px; border: 0; border-radius: 14px;
+  cursor: pointer; background: rgba(255,255,255,.13); color: #eaf5ec;
+  font-family: "Baloo 2", sans-serif; font-size: 15px; font-weight: 800;
+}
+.lepas-kedua:hover { background: rgba(226,96,60,.4); color: #fff; }
+
+/* beli gerbong di kartunya */
+.beli-catatan {
+  font-size: 11.5px; font-weight: 900; color: #b06a1e; white-space: nowrap;
+}
+.add-btn.beli-kartu { font-size: 14px; padding: 0 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* kategori Kereta Acak yang belum punya gerbong */
+.pil-acak:disabled { opacity: .38; cursor: not-allowed; }
+
+/* ================= Panel Rute Selesai ================= */
+.hasil-baris {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+  padding: 3px 0;
+}
+.hasil-baris span { color: var(--muted); font-weight: 800; }
+.hasil-baris b {
+  font-family: "Baloo 2", sans-serif; font-size: 18px; font-weight: 800;
+  color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hasil-catatan { margin: 2px 0 0 !important; font-size: 12px !important; font-weight: 700; color: var(--muted); }
+.hasil-total {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 10px;
+}
+.hasil-total > div {
+  background: var(--dark); border-radius: 15px; padding: 9px 15px 8px;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.hasil-total span {
+  font-size: 11px; font-weight: 900; letter-spacing: 1.2px;
+  text-transform: uppercase; color: #a9c2b2;
+}
+.hasil-total b {
+  font-family: "Baloo 2", sans-serif; font-size: 21px; font-weight: 800;
+  color: #ffd166; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.naik-level {
+  margin: 10px 0 0 !important; font-size: 13.5px !important; font-weight: 900;
+  color: #1d4d2e; background: rgba(103,204,130,.32);
+  border: 1px solid rgba(47,125,71,.35); border-radius: 13px; padding: 8px 13px;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .paket-catatan { font-size: 11.5px; padding: 6px 10px; margin-top: 7px; }
+  .beli-btn { min-height: 40px; font-size: 14.5px; }
+  .beli-panel { margin-top: 8px; }
+  .harga-pil { font-size: 12px; top: 9px; left: 9px; padding: 3px 10px; }
+  .hasil-baris b { font-size: 15.5px; }
+  .hasil-total b { font-size: 17px; }
+  .hasil-total > div { padding: 6px 12px 5px; }
+}
+@media (orientation: portrait) and (max-width: 860px) {
+  .hasil-total { grid-template-columns: 1.35fr 1fr; }
+  .hasil-total b { font-size: 18px; }
+}
+
+/* layar Agus 1220x586: tombol beli harus kelihatan tanpa gulir
+   panel, keterangannya tetap utuh */
+@media (orientation: landscape) and (max-height: 780px) {
+  .paket-catatan { margin-top: 7px; padding: 6px 10px; font-size: 11.5px; line-height: 1.32; }
+  .beli-panel { margin-top: 8px; }
+  .beli-btn { min-height: 42px; font-size: 15px; }
+  .beli-alasan { margin-top: 5px; font-size: 11.5px; }
+  .lepas-kedua { min-height: 38px; margin-top: 8px; }
+}
+
+/* Saklar Mode Bebas, koreksi Agus 13 Desember 2026: tempatnya
+   di dalam layar pilih lokomotif, bukan di menu utama. Di kiri
+   tepat di bawah langkah kereta dan tab, jadi kelihatan pas
+   milih lokomotif dan tidak pernah menutupi barisan kartu di
+   bawah. Mati abu-abu, nyala hijau. */
+.saklar-lokomotif {
+  position: absolute; left: var(--edge); z-index: 11;
+  top: calc(var(--sub-top) + var(--sub-h) + clamp(8px, 1.5vh, 14px));
+  display: flex; align-items: center; gap: 11px;
+  min-height: 54px; padding: 8px 17px 8px 13px; border-radius: 18px;
+  border: 1px solid var(--panel-line); cursor: pointer;
+  background: var(--panel); color: #eaf5ec; text-align: left;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 30px rgba(16,32,24,.28);
+  transition: transform .08s ease, background .15s ease, border-color .15s ease;
+}
+.saklar-lokomotif:hover { background: rgba(27,42,37,.94); }
+.saklar-lokomotif:active { transform: translateY(2px); }
+.saklar-lokomotif.nyala { border-color: rgba(143,227,165,.65); }
+.saklar-lokomotif .saklar-teks { display: flex; flex-direction: column; line-height: 1.08; }
+.saklar-lokomotif .saklar-teks strong {
+  font-family: "Baloo 2", sans-serif; font-size: 17px; font-weight: 800; white-space: nowrap;
+}
+.saklar-lokomotif .saklar-teks small {
+  margin-top: 2px; font-size: 11.5px; font-weight: 800; color: #a9c2b2; white-space: nowrap;
+}
+.saklar-lokomotif > b {
+  font-family: "Baloo 2", sans-serif; font-size: 15px; font-weight: 800;
+}
+.saklar-bebas .saklar {
+  flex: 0 0 auto; width: 42px; height: 24px; border-radius: 99px;
+  background: rgba(255,255,255,.22); position: relative;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3);
+  transition: background .15s ease;
+}
+.saklar-bebas .saklar i {
+  position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #c6d4ca;
+  transition: transform .16s ease, background .15s ease;
+}
+.saklar-bebas b { color: #a9c2b2; }
+.saklar-bebas.nyala .saklar { background: var(--green); }
+.saklar-bebas.nyala .saklar i { transform: translateX(18px); background: #fff; }
+.saklar-bebas.nyala b { color: #8fe3a5; }
+@media (prefers-reduced-motion: reduce) {
+  .saklar-bebas .saklar, .saklar-bebas .saklar i { transition: none; }
+}
+
+/* Mode Developer: saklar yang sama, tapi nyala kuning supaya
+   tidak ketukar dengan Mode Bebas yang hijau, dan pil DEV
+   kuning di pil Level semua layar selama nyala */
+.saklar-developer.nyala { border-color: rgba(255,209,102,.65); }
+.saklar-developer.nyala .saklar { background: #d99a26; }
+.saklar-developer.nyala b { color: #ffd166; }
+.hud .dev-pil {
+  flex: 0 0 auto; background: #ffd166; color: #4a3405;
+  font-size: 12.5px; font-weight: 800; letter-spacing: 1.2px;
+  padding: 3px 9px; border-radius: 99px; line-height: 1.15;
+}
+/* pilnya nambah tanda DEV, di HP tegak dirapatkan supaya bar
+   atas tidak meluber */
+@media (orientation: portrait) and (max-width: 860px) {
+  body.mode-developer .hud { gap: 8px; padding: 0 12px; }
+  body.mode-developer .hud .level { font-size: 14px; letter-spacing: .6px; }
+  body.mode-developer .hud .money { font-size: 15px; gap: 5px; }
+  body.mode-developer .hud .coin { width: 21px; height: 21px; }
+  .hud .dev-pil { font-size: 11.5px; padding: 2px 7px; }
+}
+
+/* HP miring: saklar Mode Bebas dipadatkan, tetap di bawah tab
+   dan jauh di atas kontrol serta kartu */
+@media (orientation: landscape) and (max-height: 540px) {
+  .saklar-lokomotif { min-height: 46px; gap: 9px; padding: 6px 14px 6px 11px; border-radius: 15px; }
+  .saklar-lokomotif .saklar-teks strong { font-size: 15px; }
+  .saklar-lokomotif .saklar-teks small { font-size: 10.5px; }
+  .saklar-lokomotif > b { font-size: 13.5px; }
+}
+/* HP tegak: layarnya mengalir, jadi saklarnya ikut mengalir
+   sesudah langkah dan tab, sebelum gambar depo. Tidak melayang
+   di atas gambar, kontrol, atau kartu. */
+@media (orientation: portrait) and (max-width: 860px) {
+  .saklar-lokomotif {
+    position: relative; left: auto; top: auto; order: 2;
+    align-self: flex-start; margin: 12px 12px 0;
+    max-width: calc(100% - 24px);
+  }
+  /* ruang saklarnya diambil dari gambar depo, jadi barisan kartu
+     tidak terdorong ke bawah tombol hijau tetap di HP tegak */
+  #screen-engine .scene { height: clamp(220px, calc(100dvh - 600px), 286px); }
+}
+
+/* Gamepass double heading, keputusan Agus 14 Desember 2026:
+   terkunci kuning seperti pil harga, tapi tidak ada angka
+   Rupiah dan tidak ada tombol beli. Mode Developer yang
+   membukanya, jadi gayanya cuma tampil di main normal. */
+.step .gamepass-kata { color: #ffd166; }
+.gamepass-pil {
+  display: flex; align-items: center; gap: 7px; width: fit-content;
+  margin: 11px 0 0; padding: 5px 13px; border-radius: 99px;
+  background: #ffd166; color: #4a3405;
+  font-family: "Baloo 2", sans-serif; font-size: 14px; font-weight: 800;
+  letter-spacing: .6px; text-transform: uppercase; line-height: 1.15;
+}
+.gamepass-catatan {
+  margin: 10px 0 0; font-size: 12.5px; font-weight: 800; line-height: 1.42;
+  color: #a9c2b2;
+}
+@media (orientation: landscape) and (max-height: 780px) {
+  .gamepass-pil { margin-top: 8px; font-size: 12.5px; padding: 4px 11px; }
+  .gamepass-catatan { margin-top: 7px; font-size: 11.5px; line-height: 1.36; }
+}

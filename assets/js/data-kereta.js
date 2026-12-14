@@ -3,37 +3,110 @@
    DATA — model asli bersprite (assets/sprite/), angka permainan dari data lama terdekat.
    Semua lokomotif dan 65 gerbong sudah bersprite; gambar kode
    lama tinggal cadangan selama sprite belum termuat.
+
+   Irisan E, kata Agus 13 Desember 2026: KRL, LRT, MRT, KA
+   Bandara, dan Whoosh itu kereta paket. Satu unit utuh dua
+   gerbong menyatu dari lembar Gemini Agus, penumpang saja,
+   langsung pilih rute. Standarnya tidak bawa gerbong bebas
+   sama sekali, Whoosh tidak mungkin bawa hasil ternak, yang
+   menarik gerbong cuma lokomotif uap dan diesel. Keputusan
+   Agus di hari yang sama: ada saklar Mode Bebas yang dia
+   nyalakan sendiri di layar pilih lokomotif; kalau nyala semua paket
+   termasuk Whoosh boleh bawa gerbong kategori apa saja,
+   tarikan dan batas gerbong paket di bawah ini buat itu.
+   Saklar mati balik realistis. Harga dan kunci level angka
+   permainan berjenjang: CC 201 milik awal, Whoosh paling mahal,
+   paling cepat, dan kunci levelnya paling tinggi. Kecepatan
+   Whoosh 180 km/jam angka dunia game yang dipadatkan, bukan
+   350 aslinya, supaya ngerem ke garis kuning masih bisa.
+   Kapasitas paket penumpang dua gerbongnya, buat bayaran rute.
    ================================================================ */
-var ENGINE_CATS = { uap: "Uap", diesel: "Diesel", dmu: "DMU" };
+var ENGINE_CATS = { uap: "Uap", diesel: "Diesel", krl: "KRL", lrt: "LRT",
+                    mrt: "MRT", cepat: "Kereta Cepat" };
+var URUTAN_KATEGORI_KERETA = ["uap", "diesel", "krl", "lrt", "mrt", "cepat"];
 var ENGINES = [
   { id: "d52", cat: "uap", name: "D 52", sub: "Uap dengan tender", speed: 80, pull: 270, maxWagons: 5, length: 18,
+    harga: 2500000, level: 2,
     kind: "steam", tender: true, body: "#222629", accent: "#c9503c", roof: "#171b1e",
     sprite: "d52", asapX: .34,
     desc: "Lokomotif uap hitam besar, cerobong di depan dan tender batubara menyatu di belakangnya. Pelan, sabar, dan kuat di tanjakan ke Bogor." },
 
   { id: "cc201", cat: "diesel", name: "CC 201", sub: "Diesel jalur utama", speed: 90, pull: 310, maxWagons: 5, length: 17,
+    harga: 0, level: 1,
     kind: "hood", body: "#e3e7e4", accent: "#2456a6", roof: "#c8d0d2",
     sprite: "cc201", asapX: .18,
     desc: "Hidung panjang di depan, kabin di belakang, badan putih garis biru dan muka merah. Andalan jalur Jakarta sampai Bogor." },
   { id: "cc203", cat: "diesel", name: "CC 203", sub: "Diesel kabin depan", speed: 85, pull: 250, maxWagons: 4, length: 17,
+    harga: 3200000, level: 2,
     kind: "cab", body: "#e3e7e4", accent: "#2456a6", accent2: "#d6453a", roof: "#c8d0d2",
     sprite: "cc203", asapX: -.32,
     desc: "Kabinnya di depan, badannya kotak putih garis biru. Sama nyamannya menarik penumpang maupun gerbong barang." },
   { id: "cc206", cat: "diesel", name: "CC 206", sub: "Diesel dua kabin", speed: 110, pull: 430, maxWagons: 6, length: 19,
+    harga: 7500000, level: 4,
     kind: "cab", body: "#e3e7e4", accent: "#dd7f26", accent2: "#d6453a", roof: "#c8d0d2",
     sprite: "cc206", asapX: .20,
     desc: "Kabin besar di dua ujung, badan putih garis oranye. Yang paling kuat di depo, dan tahu itu." },
   { id: "cc300", cat: "diesel", name: "CC 300", sub: "Diesel merah", speed: 70, pull: 380, maxWagons: 6, length: 15.5,
+    harga: 4800000, level: 3,
     kind: "shunter", body: "#c93a30", accent: "#f2e3c2", roof: "#a82e26",
     sprite: "cc300", asapX: -.26,
     desc: "Badannya lebih pendek dan merah menyala dari ujung ke ujung. Pendek, berat, dan sangat kuat menarik gerbong barang." },
 
-  { id: "jr205", cat: "dmu", name: "KRL JR 205", sub: "KRL komuter", speed: 100, pull: 130, maxWagons: 3, length: 18,
+  /* ---------- kereta paket: penumpang saja, tanpa gerbong bebas ---------- */
+  { id: "jr205", cat: "krl", paket: true, name: "KRL JR 205", sub: "KRL komuter", speed: 100, kapasitas: 260, pull: 220, maxWagons: 4, length: 18,
+    harga: 3600000, level: 2,
     kind: "dmu", body: "#c7ced2", accent: "#d6453a", roof: "#e6edef",
     sprite: "jr205", asapX: 0,
-    desc: "KRL stainless silver garis merah, pantograf di atapnya. Kabin di dua ujung, jadi tidak perlu memutar di stasiun akhir." }
+    desc: "KRL stainless silver garis merah, pantograf di atapnya. Kabin di dua ujung, jadi tidak perlu memutar di stasiun akhir." },
+  { id: "krl7000", cat: "krl", paket: true, name: "KRL Seri 7000", sub: "Commuter Line hijau kuning", speed: 95, kapasitas: 270, pull: 240, maxWagons: 5, length: 32,
+    harga: 3000000, level: 2,
+    kind: "dmu", body: "#9aa3a0", accent: "#1f6b4a", roof: "#c8ccca",
+    sprite: "krl7000", asapX: 0,
+    desc: "KRL hijau muka kuning dua gerbong menyatu, pantograf di gerbong belakang. Paket penumpang komuter, langsung pilih rute." },
+  { id: "krl8500", cat: "krl", paket: true, name: "KRL Seri 8500", sub: "Commuter Line biru putih", speed: 100, kapasitas: 275, pull: 250, maxWagons: 5, length: 32,
+    harga: 4500000, level: 3,
+    kind: "dmu", body: "#c7ced2", accent: "#2456a6", roof: "#e6edef",
+    sprite: "krl8500", asapX: 0,
+    desc: "KRL silver garis biru dua gerbong menyatu. Pintunya banyak, naik turun penumpang di stasiun kecil cepat." },
+  { id: "cli125", cat: "krl", paket: true, name: "KRL CLI-125", sub: "Commuter Line putih merah", speed: 110, kapasitas: 290, pull: 290, maxWagons: 5, length: 32,
+    harga: 8500000, level: 5,
+    kind: "dmu", body: "#eceae8", accent: "#d6453a", roof: "#f2f0ea",
+    sprite: "cli125", asapX: 0,
+    desc: "KRL baru putih muka merah dua gerbong menyatu. Lebih kencang dari KRL lama, kabin di dua ujung." },
+  { id: "ka-bandara", cat: "krl", paket: true, name: "KA Bandara Soetta", sub: "Kereta bandara putih biru", speed: 110, kapasitas: 190, pull: 260, maxWagons: 4, length: 32,
+    harga: 9500000, level: 5,
+    kind: "dmu", body: "#e6edef", accent: "#2f7fc4", roof: "#eef3f5",
+    sprite: "ka-bandara", asapX: 0,
+    desc: "Kereta bandara Soekarno Hatta putih biru dua gerbong menyatu. Kursinya lebih lega, penumpangnya bawa koper, bukan gerbong barang." },
+
+  { id: "lrt-jabodebek", cat: "lrt", paket: true, name: "LRT Jabodebek", sub: "LRT putih merah", speed: 90, kapasitas: 200, pull: 200, maxWagons: 4, length: 29,
+    harga: 6500000, level: 4,
+    kind: "dmu", body: "#eceae8", accent: "#c84038", roof: "#f2f0ea",
+    sprite: "lrt-jabodebek", asapX: 0,
+    desc: "LRT Jabodebek putih merah dua gerbong menyatu, ringan dan gesit berhenti sering. Di game ini dia jalan di rel yang ada." },
+  { id: "lrt-jakarta", cat: "lrt", paket: true, name: "LRT Jakarta", sub: "LRT putih biru", speed: 90, kapasitas: 185, pull: 190, maxWagons: 4, length: 29,
+    harga: 5200000, level: 3,
+    kind: "dmu", body: "#eceae8", accent: "#2f7fc4", roof: "#f2f0ea",
+    sprite: "lrt-jakarta", asapX: 0,
+    desc: "LRT Jakarta putih biru dua gerbong menyatu, pintu biru di tiap gerbong. Ringan, cepat naik kecepatannya." },
+
+  { id: "mrt-jakarta", cat: "mrt", paket: true, name: "MRT Jakarta", sub: "Ratangga putih biru", speed: 100, kapasitas: 300, pull: 300, maxWagons: 5, length: 32,
+    harga: 10500000, level: 5,
+    kind: "dmu", body: "#c7ced2", accent: "#2456a6", roof: "#d8dcda",
+    sprite: "mrt-jakarta", asapX: 0,
+    desc: "Ratangga, MRT Jakarta silver garis biru dua gerbong menyatu. Penumpangnya paling banyak di antara kereta kota." },
+
+  { id: "whoosh", cat: "cepat", paket: true, name: "Whoosh KCIC400AF", sub: "Kereta cepat hidung runcing", speed: 180, kapasitas: 240, pull: 340, maxWagons: 5, length: 36,
+    harga: 18000000, level: 6,
+    kind: "dmu", body: "#f2f0ea", accent: "#d6453a", roof: "#f6f4f0",
+    sprite: "whoosh", asapX: 0,
+    desc: "Whoosh putih merah hidung runcing, paling cepat di game. Paket penumpang saja, tidak mungkin bawa hasil ternak. Rem dari jauh." }
 ];
 function engineById(id) { return ENGINES.filter(function (e) { return e.id === id; })[0]; }
+/* paket penumpang: langsung rute, gerbong bebas tidak pernah ikut */
+function keretaPaket(e) { return !!(e && e.paket); }
+/* yang boleh menarik gerbong dan jadi kepala kedua */
+function lokomotifPenarik(e) { return !!e && (e.cat === "uap" || e.cat === "diesel"); }
 
 function W(id, name, load, weight, length, type, body, accent, extra) {
   var w = { id: id, name: name, load: load, weight: weight, length: length, type: type, body: body, accent: accent };
@@ -152,3 +225,36 @@ var WAGON_CATS = [
 ];
 var ALL_WAGONS = {};
 WAGON_CATS.forEach(function (cat) { cat.wagons.forEach(function (w) { w.cat = cat.id; ALL_WAGONS[w.id] = w; }); });
+
+/* Harga dan kunci level gerbong (irisan E), angka permainan.
+   Satu rute pendek bayarannya sekitar Rp400 ribu, Jakarta Kota
+   ke Bogor sekitar Rp1,8 juta, jadi gerbong awal kebeli dari
+   satu dua rute dan kategori beratnya terbuka bertahap.
+   Dibeli sekali per model, sesudah itu boleh dipasang berapa
+   pun dalam batas tarikan. Milik awal pemain di simpan.js. */
+var HARGA_KATEGORI_GERBONG = {
+  tani: [350000, 1], umum: [400000, 1], ternak: [450000, 1],
+  penumpang: [600000, 1], kayu: [500000, 2], tambang: [650000, 2],
+  bangunan: [600000, 2], bubuk: [650000, 3], dingin: [750000, 3],
+  kendaraan: [800000, 3], kimia: [900000, 4], bbm: [950000, 4],
+  khusus: [1100000, 4]
+};
+WAGON_CATS.forEach(function (cat) {
+  var dasar = HARGA_KATEGORI_GERBONG[cat.id];
+  cat.wagons.forEach(function (w, i) {
+    w.harga = dasar[0] + i * 75000;
+    w.level = dasar[1];
+  });
+});
+/* yang istimewa lebih mahal dari kawan sekategorinya */
+ALL_WAGONS.p1.harga = 950000; ALL_WAGONS.p1.level = 3;   /* K1 Eksekutif */
+ALL_WAGONS.p3.harga = 1500000; ALL_WAGONS.p3.level = 4;  /* Panorama Nusantara */
+ALL_WAGONS.p4.harga = 850000; ALL_WAGONS.p4.level = 2;   /* Kereta Restorasi */
+
+/* Double heading, keputusan Agus 14 Desember 2026: gamepass
+   beneran, jadi tidak punya harga Rupiah dalam game dan tidak
+   terbuka dari level berapa pun. Pembayaran uang asli nanti
+   di Google Play, jalurnya belum ada; satu-satunya jalan masuk
+   sekarang Mode Developer (simpan.js). Dua lokomotif uap atau
+   diesel di depan, tarikannya gabungan. */
+var DOUBLE_HEADING = { gerbongTambahan: 3 };

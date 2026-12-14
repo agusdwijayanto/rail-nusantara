@@ -9,11 +9,7 @@
    Mulai membuka layar mengemudi (mengemudi.js).
    ================================================================ */
 
-var LEVEL_PEMAIN = 1;
-
-function formatRp(n) {
-  return "Rp" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
+/* level, uang, dan format Rupiah di simpan.js sejak irisan E */
 function formatWaktu(mnt) {
   if (mnt < 60) return mnt + " mnt";
   var j = Math.floor(mnt / 60), s = mnt % 60;
@@ -21,11 +17,23 @@ function formatWaktu(mnt) {
 }
 function formatKm(km) { return km.toFixed(1).replace(".", ",") + " km"; }
 
-/* DMU dan KRL unit tetap tanpa gerbong bebas; buat bayaran
-   dihitung setara empat kereta dalam satu unit */
+/* Kereta paket tanpa gerbong bebas; buat bayaran dihitung dari
+   kapasitas penumpangnya, sekitar satu gerbong per 65 orang.
+   Tarifnya beda: Whoosh dan kereta bandara tiketnya mahal,
+   KRL komuter biasa saja. */
+var TARIF_PAKET = { whoosh: 1.7, "ka-bandara": 1.35, "mrt-jakarta": 1.25,
+                    cli125: 1.18, "lrt-jabodebek": 1.15, "lrt-jakarta": 1.12 };
 function gerbongEfektif() {
   var e = selectedEngine();
-  return e && e.cat === "dmu" ? 4 : state.consist.length;
+  /* Mode Bebas: penumpang paketnya tetap dihitung, gerbong
+     tambahannya ikut bayaran */
+  return keretaPaket(e)
+    ? e.kapasitas / 65 + (modeBebas() ? state.consist.length : 0)
+    : state.consist.length;
+}
+function tarifKereta() {
+  var e = selectedEngine();
+  return keretaPaket(e) ? (TARIF_PAKET[e.id] || 1.05) : 1;
 }
 
 /* Rute terpendek di jaringan sambungan asli. Berhenti dihitung
@@ -77,16 +85,16 @@ function hitungRute(awal, tujuan) {
   var berhenti = !e ? urut.length - 1
     : keretaPenumpang(e, state.consist) ? urut.length - 1 + kecil : 1;
   /* kecepatan jelajah di bawah batas lokomotif, plus dua menit tiap berhenti */
-  var jelajah = (e ? e.speed : 90) * .62;
+  var jelajah = (e ? kecepatanMaksRangkaian() : 90) * .62;
   return {
     awal: awal, tujuan: tujuan, stasiun: urut, jalur: jalur,
     km: km, berhenti: berhenti,
     waktu: Math.max(3, Math.round(km / jelajah * 60 + berhenti * 2)),
-    bayaran: Math.round((240000 + km * 17500 * (1 + .16 * gerbong)) / 500) * 500,
-    xp: Math.round(km * 24 + berhenti * 70 + gerbong * 45)
+    bayaran: Math.round((240000 + km * 17500 * (1 + .16 * gerbong)) * tarifKereta() / 500) * 500,
+    xp: Math.round((km * 24 + berhenti * 70 + gerbong * 45) * (1 + (tarifKereta() - 1) * .4))
   };
 }
-function ruteTerkunci(id) { return (stasiunById(id).level || 1) > LEVEL_PEMAIN; }
+function ruteTerkunci(id) { return terkunciLevel(stasiunById(id).level); }
 
 function bukaRute(dari) {
   state.rute.dari = dari;

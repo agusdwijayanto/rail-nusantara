@@ -1,6 +1,28 @@
 "use strict";
 /* ---------- kejadian ---------- */
 $("#btnDrive").addEventListener("click", function () { showScreen("engine"); });
+/* Saklar Mode Bebas, keputusan Agus 13 Desember 2026: tempatnya
+   di layar pilih lokomotif, bukan menu utama. Standarnya
+   mati dan realistis, paket penumpang saja. Agus menyalakan
+   sendiri, semua paket termasuk Whoosh boleh bawa gerbong
+   kategori apa saja. Dimatikan lagi gerbong paket dilepas.
+   Pilihannya tersimpan di perangkat. */
+$("#btnModeBebas").addEventListener("click", function () {
+  kemajuan.modeBebas = !kemajuan.modeBebas;
+  if (!kemajuan.modeBebas) pangkasRangkaian();
+  simpanKemajuan();
+  renderEngines();
+});
+/* Saklar Mode Developer, kata Agus 13 Desember 2026: di menu
+   utama seperti Panduan dan Kredit. Nyala full akses level max
+   tanpa menyentuh simpanan normal, mati balik persis dan
+   pilihan yang cuma terbuka gara-gara developer dilepas
+   (simpan.js). Pilihannya tersimpan di perangkat, kunci
+   sendiri terpisah dari kemajuan. */
+$("#btnModeDeveloper").addEventListener("click", function () {
+  setModeDeveloper(!modeDeveloper());
+  renderEngines();
+});
 $("#btnExplore").addEventListener("click", function () { showScreen("explore"); });
 /* Panduan dan Kredit dari menu utama: panel di atas menu, tutup
    dari tombolnya, ketukan latar, atau Escape, fokusnya balik ke
@@ -32,23 +54,7 @@ document.addEventListener("keydown", function (ev) {
 $$("[data-goto]").forEach(function (b) {
   b.addEventListener("click", function () { showScreen(b.dataset.goto); });
 });
-$$("#engineTabs .tab").forEach(function (t) {
-  t.addEventListener("click", function () { setEngineCat(t.dataset.cat); });
-});
-/* tab kereta dengan panah kiri kanan seperti referensi */
-function setEngineCat(cat) {
-  state.engineCat = cat;
-  state.query.engine = ""; $("#searchEngine").value = "";
-  $("#searchBarEngine").classList.remove("open");
-  $("#engineDock").scrollLeft = 0;
-  renderEngines();
-}
-function stepEngineCat(d) {
-  var cats = ["uap", "diesel", "dmu"];
-  setEngineCat(cats[(cats.indexOf(state.engineCat) + d + cats.length) % cats.length]);
-}
-$("#engineCatPrev").addEventListener("click", function () { stepEngineCat(-1); });
-$("#engineCatNext").addEventListener("click", function () { stepEngineCat(1); });
+/* tab kereta dan langkah kereta kedua digambar antarmuka.js */
 
 /* filter favorit dan cari di kiri baris kontrol */
 function bindTools(kind, filterBtn, searchBtn, bar, input, closeBtn, render) {
@@ -88,11 +94,17 @@ $("#btnTurnLeft").addEventListener("click", function () { setTurn(-1); });
 $("#btnTurnRight").addEventListener("click", function () { setTurn(1); });
 $("#btnTurnStop").addEventListener("click", function () { state.turnDir = 0; syncTools(); });
 
-/* dadu lokomotif: kereta acak. Dadu gerbong ada di random.js */
+/* dadu lokomotif: kereta acak yang sudah dimiliki di kategori
+   ini, kalau belum ada yang dimiliki ya pratinjau acak saja.
+   Dadu gerbong ada di random.js */
 $("#btnEngineDice").addEventListener("click", function () {
-  var list = ENGINES.filter(function (e) { return e.cat === state.engineCat; });
+  var semua = ENGINES.filter(function (e) { return e.cat === state.engineCat; });
+  var milik = semua.filter(punyaLokomotif);
+  var list = milik.length ? milik : semua;
   var pool = list.filter(function (e) { return e.id !== state.engineId; });
   var pick = pool[Math.floor(Math.random() * pool.length)] || list[0];
+  if (!pick) return;
+  state.langkahKereta = "utama";
   state.query.engine = ""; state.favOnly.engine = false;
   $("#searchEngine").value = ""; $("#searchBarEngine").classList.remove("open");
   selectEngine(pick.id);
@@ -131,7 +143,12 @@ window.addEventListener("resize", function () {
 $("#btnToWagons").addEventListener("click", function () {
   var e = selectedEngine();
   if (!e) return;
-  if (e.cat === "dmu") bukaRute("engine");
+  if (!punyaLokomotif(e)) {
+    /* tombol hijau besarnya tombol beli selama belum dimiliki */
+    if (beliLokomotif(e)) renderEngines();
+    return;
+  }
+  if (keretaPaket(e) && !modeBebas()) bukaRute("engine");
   else showScreen("wagon");
 });
 /* Barisan kartu bawah: di HP usap jari bawaan browser sudah jalan, di PC

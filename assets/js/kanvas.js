@@ -191,7 +191,7 @@ function drawRouteArt() {
   drawPalm(c, 36, 36, 30, 6300); drawBroadleaf(c, w - 38, 32, 27, 6310);
   var e = selectedEngine();
   if (!e) return;
-  var totalM = e.length + state.consist.reduce(function (a, id) { return a + ALL_WAGONS[id].length + .9; }, 0);
+  var totalM = consistLength();
   var scale = Math.min((w - 50) / totalM, 17);
   var Wd = clamp(scale * 4.5, 30, 56), y = h * .58;
   drawTrackStraight(c, -10, w + 10, y, Wd * .60, { seed: 281 });
@@ -199,7 +199,14 @@ function drawRouteArt() {
   var locoL = e.length * scale;
   c.save(); c.translate(cursor - locoL / 2, y); drawEngine(c, e, locoL, Wd); c.restore();
   cursor -= locoL;
-  state.consist.forEach(function (id) {
+  var kedua = lokomotifKedua();
+  if (kedua) {
+    var kl = kedua.length * scale;
+    cursor -= .9 * scale;
+    c.save(); c.translate(cursor - kl / 2, y); drawEngine(c, kedua, kl, Wd); c.restore();
+    cursor -= kl;
+  }
+  (bolehGerbong(e) ? state.consist : []).forEach(function (id) {
     var wg = ALL_WAGONS[id], wl = wg.length * scale;
     cursor -= .9 * scale;
     c.save(); c.translate(cursor - wl / 2, y); drawWagon(c, wg, wl, Wd * .97); c.restore();

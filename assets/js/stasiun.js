@@ -102,7 +102,7 @@ function drawStationScene(c, w, h, time) {
 
   /* rangkaian: skala menyesuaikan panjang, bergerak halus */
   var e = selectedEngine();
-  var totalM = e ? e.length + state.consist.reduce(function (a, id) { return a + ALL_WAGONS[id].length + .9; }, 0) : 18;
+  var totalM = e ? consistLength() : 18;
   var safeW = box.right - box.left;
   var target = Math.min(safeW / totalM, box.portrait ? 13.5 : (box.compact ? 11.5 : 19.5));
   if (state.consistScale == null || reducedMotion) state.consistScale = target;
@@ -134,6 +134,14 @@ function drawStationScene(c, w, h, time) {
   var addedT = reducedMotion ? 1 : clamp((time - state.lastAddedAt) / 520, 0, 1);
   var addedEase = 1 - Math.pow(1 - addedT, 3);
 
+  /* kepala kedua double heading tepat di belakang kepala utama */
+  var kedua = lokomotifKedua(), keduaX = null, keduaL = 0;
+  if (kedua) {
+    keduaL = kedua.length * scale;
+    cursor -= .9 * scale;
+    keduaX = cursor - keduaL / 2;
+    cursor -= keduaL;
+  }
   /* gerbong dari yang paling dekat lokomotif */
   var positions = [];
   state.consist.forEach(function (id, idx) {
@@ -146,8 +154,10 @@ function drawStationScene(c, w, h, time) {
   c.save();
   if (state.flipped) { c.translate(centerX * 2, 0); c.scale(-1, 1); }
   c.strokeStyle = "#20272d"; c.lineWidth = Math.max(2.6, Wd * .075); c.lineCap = "round";
+  if (kedua) line(c, keduaX + keduaL / 2 - 2, trackY, locoX - locoL / 2 + 2, trackY);
   positions.forEach(function (p, idx) {
-    var prevX = idx === 0 ? locoX - locoL / 2 : positions[idx - 1].x - positions[idx - 1].L / 2;
+    var prevX = idx === 0 ? (kedua ? keduaX - keduaL / 2 : locoX - locoL / 2)
+      : positions[idx - 1].x - positions[idx - 1].L / 2;
     line(c, p.x + p.L / 2 - 2, trackY, prevX + 2, trackY);
   });
   positions.slice().reverse().forEach(function (p) {
@@ -165,6 +175,11 @@ function drawStationScene(c, w, h, time) {
     }
     c.restore();
   });
+  if (kedua) {
+    c.save(); c.translate(keduaX, trackY);
+    drawEngine(c, kedua, keduaL, Wd);
+    c.restore();
+  }
   c.save(); c.translate(locoX, trackY);
   var info = drawEngine(c, e, locoL, Wd);
   c.restore();

@@ -645,6 +645,15 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
   var e = m.kereta;
   var kendaraan = [{ data: e, lok: true, s: m.posisi, L: e.length }];
   var kursor = m.posisi - e.length / 2;
+  /* double heading: kepala kedua tepat di belakang kepala
+     utama, gerbongnya sesudah itu. Paket satu sprite utuh dua
+     gerbong menyatu, tidak ada kendaraan lain. */
+  if (m.keretaKedua) {
+    kursor -= SKALA.jarakGerbong;
+    kendaraan.push({ data: m.keretaKedua, lok: true, kedua: true,
+                     s: kursor - m.keretaKedua.length / 2, L: m.keretaKedua.length });
+    kursor -= m.keretaKedua.length;
+  }
   m.gerbong.forEach(function (id) {
     var wg = ALL_WAGONS[id];
     kursor -= SKALA.jarakGerbong;
@@ -690,7 +699,7 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
         ? drawEngine(c, k.data, k.L * GAMBAR_M, 4.2 * GAMBAR_M)
         : drawWagon(c, k.data, k.L * GAMBAR_M, 4.05 * GAMBAR_M);
     });
-    if (k.lok && hasil && hasil.chimneyX)
+    if (k.lok && !k.kedua && hasil && hasil.chimneyX)
       cerobongM = hasil.chimneyX / GAMBAR_M * (mundur ? -1 : 1);
   });
 
@@ -736,7 +745,7 @@ function gambarDuniaMengemudi(c, w, h, dunia, kam, m, time) {
 
   c.restore();
 
-  if (e.cat === "dmu") return null;
+  if (keretaPaket(e)) return null;
   if (e.kind !== "steam" && m.throttle < 3 && m.kecepatan < 2) return null;
   var ax = lok.x + Math.cos(lok.a) * cerobongM;
   var ay = lok.y + Math.sin(lok.a) * cerobongM;

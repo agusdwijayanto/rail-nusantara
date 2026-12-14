@@ -4,7 +4,10 @@
    mengikuti screenshot referensi di Drive: kategori muatan
    dipilih dulu, gerbong khusus, gaya, Acak Lagi, Done, X.
    Rangkaiannya selalu satu kategori dan tidak pernah lewat
-   batas jumlah gerbong maupun daya tarik lokomotif terpilih.
+   batas jumlah gerbong maupun daya tarik lokomotif terpilih,
+   tarikan gabungan kalau dua kepala. Sejak irisan E cuma
+   gerbong yang sudah dibeli yang ikut diacak; kategori yang
+   belum punya gerbong sama sekali pilnya mati.
    ================================================================ */
 var GAYA_ACAK = [
   { id: "seragam", label: "Seragam" },
@@ -41,10 +44,13 @@ function acakKelompok(wagons, kolom) {
 /* Gerbong khusus yang masuk akal buat kategorinya: rangkaian
    penumpang dapat kereta pembangkit atau gerbong bagasi,
    rangkaian barang dapat kereta kru atau gerbong derek. */
+function gerbongMilikKategori(cat) { return cat.wagons.filter(punyaGerbong); }
 function acakGerbongKhusus(catId) {
-  if (catId === "penumpang") return ALL_WAGONS[acakPilih(["s3", "g4"])];
-  if (catId === "khusus") return acakPilih(WAGON_CATS.filter(function (c) { return c.id === "khusus"; })[0].wagons);
-  return ALL_WAGONS[acakPilih(["s2", "s1"])];
+  var calon = catId === "penumpang" ? ["s3", "g4"].map(function (id) { return ALL_WAGONS[id]; })
+    : catId === "khusus" ? WAGON_CATS.filter(function (c) { return c.id === "khusus"; })[0].wagons
+    : ["s2", "s1"].map(function (id) { return ALL_WAGONS[id]; });
+  calon = calon.filter(punyaGerbong);
+  return calon.length ? acakPilih(calon) : null;
 }
 
 /* Urutan gerbong kategori sebanyak "jumlah" menurut gaya terpilih */
@@ -76,20 +82,23 @@ function susunAcak() {
   var e = selectedEngine();
   if (!e) return;
   var cat = WAGON_CATS.filter(function (c) { return c.id === acak.cat; })[0] || WAGON_CATS[0];
+  var milik = gerbongMilikKategori(cat);
+  if (!milik.length || !bolehGerbong(e)) return;
+  var maks = gerbongMaksTotal(), tarik = tarikanTotal();
   /* jumlah acak tapi masuk akal: condong penuh, paling sedikit dua */
-  var jumlah = e.maxWagons - Math.floor(Math.pow(Math.random(), 1.6) * (e.maxWagons - 1));
-  jumlah = clamp(jumlah, Math.min(2, e.maxWagons), e.maxWagons);
+  var jumlah = maks - Math.floor(Math.pow(Math.random(), 1.6) * (maks - 1));
+  jumlah = clamp(jumlah, Math.min(2, maks), maks);
 
   var khusus = acak.khusus && jumlah >= 2 ? acakGerbongKhusus(cat.id) : null;
-  var gerbong = acakUrutanGaya(cat.wagons, jumlah - (khusus ? 1 : 0));
+  var gerbong = acakUrutanGaya(milik, jumlah - (khusus ? 1 : 0));
 
   function berat() {
     return gerbong.reduce(function (a, w) { return a + w.weight; }, khusus ? khusus.weight : 0);
   }
   /* tidak pernah lewat daya tarik: pangkas dari belakang,
      gerbong khusus dilepas paling akhir kalau memang tidak muat */
-  while (gerbong.length > 1 && berat() > e.pull) gerbong.pop();
-  if (khusus && berat() > e.pull) khusus = null;
+  while (gerbong.length > 1 && berat() > tarik) gerbong.pop();
+  if (khusus && berat() > tarik) khusus = null;
 
   state.consist = gerbong.map(function (w) { return w.id; });
   if (khusus) state.consist.push(khusus.id);
@@ -118,8 +127,12 @@ $("#acakGaya").innerHTML = GAYA_ACAK.map(function (g) {
 function sinkronPanelAcak() {
   $$("[data-acak-cat]").forEach(function (b) {
     var on = b.dataset.acakCat === acak.cat;
-    b.classList.toggle("terpilih", on);
-    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var cat = WAGON_CATS.filter(function (c) { return c.id === b.dataset.acakCat; })[0];
+    var ada = gerbongMilikKategori(cat).length > 0;
+    b.disabled = !ada;
+    b.title = ada ? "" : "Belum punya gerbong " + cat.label;
+    b.classList.toggle("terpilih", on && ada);
+    b.setAttribute("aria-pressed", on && ada ? "true" : "false");
   });
   $$("[data-acak-gaya]").forEach(function (b) {
     var on = b.dataset.acakGaya === acak.gaya;
@@ -159,6 +172,12 @@ function bukaPanelAcak() {
     wagonCat: state.wagonCat
   };
   acak.cat = WAGON_CATS[state.wagonCat].id;
+  /* kategori layar ini belum punya gerbong: buka di kategori
+     pertama yang sudah punya, panelnya tidak kosong diam */
+  if (!gerbongMilikKategori(WAGON_CATS[state.wagonCat]).length) {
+    var punya = WAGON_CATS.filter(function (c) { return gerbongMilikKategori(c).length; })[0];
+    if (punya) acak.cat = punya.id;
+  }
   $("#panelAcak").classList.add("open");
   sinkronPanelAcak();
   /* seperti referensi: panel dibuka, rangkaian acaknya langsung jadi */

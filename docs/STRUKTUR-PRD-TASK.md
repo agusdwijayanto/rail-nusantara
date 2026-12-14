@@ -26,6 +26,29 @@ lokomotif, zoom POV atas
 mengemudi, skala dinaikkan 1 km = 150 meter supaya
 antarstasiun berjarak dan semua 49 stasiun kecil asli muat,
 dan perbaikan frame emplasemen padat Manggarai Jatinegara.
+Task D disetujui Agus dan sudah di-push live. Irisan E
+dikerjakan barengan tambah kereta Indonesia di Space
+13 Desember 2026, belum push dan repo belum disinkronkan,
+menunggu Agus cek bersih: delapan kereta paket dari lembar
+Gemini Agus (KRL seri 7000 dan 8500, CLI-125, LRT Jabodebek,
+LRT Jakarta, MRT Jakarta Ratangga, Whoosh KCIC400AF, KA
+Bandara Soetta), panel Rute Selesai, uang XP level tersimpan
+di perangkat, beli lokomotif dan gerbong, kunci level kartu
+dan tujuan, double heading, dan
+saklar Mode Bebas keputusan Agus. Sesudahnya Agus minta Mode
+Developer di menu utama seperti Panduan dan Kredit, di Space
+dulu belum push: nyala full akses level max uang tidak
+terbatas semua lokomotif gerbong tujuan dan double heading
+terbuka tanpa beli dan bertanda DEV, mati balik ke simpanan
+normal persis karena simpanan normalnya tidak pernah disentuh
+selama developer nyala. Koreksi Agus 14 Desember 2026:
+gamepass tidak bisa dibeli dari uang di in game, pilihan
+nomor 2, kecuali Mode Developer nyala bisa akses. Jadi double
+heading gamepass beneran uang asli, tampil terkunci bertanda
+Gamepass tanpa tombol beli Rupiah, level berapa pun tetap
+terkunci, pembayaran Google Play belum ada jalurnya. Harga
+Rp6 juta level 4 versi irisan E dihapus. Di Space dulu,
+belum push.
 
 Sumber gameplay: 41 screenshot Streamlined dari Drive Agus, dibaca urut.
 Aturan Agus: gameplay sama seperti Drive, main dari POV atas, tema Indonesia,
@@ -53,10 +76,11 @@ Main langsung: https://agusdwijayanto.github.io/rail-nusantara/
    kuning hijau, aturan penumpang berhenti barang langsung.
    Kredit isinya atribusi OpenStreetMap contributors jelas dengan
    lisensi ODbL. Layar mengemudi bersih dari tulisan itu.
-3. Pilih lokomotif. Screenshot 3 sampai 6: tab Uap, Diesel, DMU digeser
-   panah, langkah Pilih lokomotif aktif, Lokomotif kedua terkunci, panel
-   kanan, kartu lokomotif bawah, tombol hijau Gerbong, filter, cari,
-   meja putar dan Stop, dadu lokomotif acak.
+3. Pilih lokomotif. Screenshot 3 sampai 6: tab Uap, Diesel, KRL,
+   LRT, MRT, Kereta Cepat digeser panah, langkah Pilih kereta
+   dan Kereta kedua, panel kanan, kartu bawah dengan lencana
+   harga atau kunci level, tombol hijau besar Gerbong, Rute,
+   atau Beli, filter, cari, meja putar dan Stop, dadu acak.
 4. Pilih gerbong. Screenshot 7 sampai 21: 13 kategori muatan digeser
    panah, panel Panjang dan Berat kiri atas, panel kanan, Balik, Lepas,
    dadu Kereta Acak, tombol hijau Rute, kartu gerbong bawah.
@@ -89,10 +113,15 @@ Main langsung: https://agusdwijayanto.github.io/rail-nusantara/
     Versi kita: tombolnya cuma nongol hijau kalau sudah berhenti
     siap di stasiun, ketuk atau E sekali buka pintu, bar hitung
     mundur, bar habis pintu tutup sendiri dan langsung bisa jalan.
-13. Rute selesai. Screenshot 41: Stops Completed, Stopping Accuracy,
-    Signal Bonus, Total uang dan XP, Continue, Leave.
+13. Rute selesai. Screenshot 41: Berhenti selesai, Ketepatan
+    berhenti, Bonus sinyal, Total uang Rupiah dan XP, Lanjut
+    rute baru, Putar balik dan jalan pulang, Keluar ke menu.
 
-Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
+Double heading-nya gamepass beneran seperti screenshot 33,
+koreksi Agus 14 Desember 2026: tidak bisa dibeli uang dalam
+game dan tidak terbuka dari level, tampil terkunci bertanda
+Gamepass. Pembayaran uang asli nanti di Google Play, jalurnya
+belum ada. Kecuali Mode Developer nyala, bisa akses full.
 
 ### 1.2 Peta asli
 
@@ -170,7 +199,8 @@ Toko gamepass screenshot 33 tidak ditiru, itu bagian Roblox.
 Terpecah per tanggung jawab, tidak balik satu file:
 
 - index.html: struktur saja.
-- assets/css/: dasar, layar, responsif, random, rute, mengemudi.
+- assets/css/: dasar, layar, responsif, random, rute, mengemudi,
+  panduan, kemajuan.
 - assets/js/: util, data kereta, keadaan, gambar kereta, sprite kereta,
   pemandangan, peta, depo, stasiun, kanvas, antarmuka, kejadian,
   random, rute, mengemudi-dunia, mengemudi, simpan. Satu file satu
@@ -186,8 +216,9 @@ Terpecah per tanggung jawab, tidak balik satu file:
 
 ### 1.5 Data inti
 
-- Lokomotif: id, nama model, tab, sprite, kecepatan maks, daya tarik,
-  gerbong maks, panjang, harga, level kunci, favorit, kepemilikan.
+- Lokomotif dan kereta paket: id, nama model, tab, sprite,
+  kecepatan maks, daya tarik, gerbong maks, kapasitas penumpang
+  paket, panjang, harga, level kunci, favorit, kepemilikan.
 - Gerbong: id, nama, kategori, sprite, berat, panjang, kapasitas,
   harga, level kunci, favorit, jenis bodi dan warna buat gaya acak.
 - Kategori 13: Hasil tani, Bahan kimia, Bahan bangunan, Barang umum,
@@ -201,15 +232,26 @@ Terpecah per tanggung jawab, tidak balik satu file:
   jarak rel asli km, waktu tempuh permainan.
 - Rute: titik awal, tujuan, jalur rel yang dilewati, daftar berhenti,
   jarak, waktu, bayaran, XP.
-- Pemain: level, XP, uang Rupiah, kepemilikan, favorit, pengaturan.
+- Pemain: XP, uang Rupiah, kepemilikan lokomotif dan gerbong,
+  Mode Bebas, zoom terakhir. Level selalu dihitung dari XP.
+  Tersimpan di perangkat, tanpa akun. Double heading tidak
+  ada di simpanan normal karena gamepass uang asli; simpanan
+  lama yang sempat menulisnya diabaikan.
+- Mode Developer: saklarnya sendiri di kunci perangkat yang
+  terpisah dari simpanan pemain. Nyala aksesnya dibuka di
+  fungsi kepemilikan dan kunci, bukan dengan mengubah
+  kemajuan, jadi uang XP level dan kepemilikan normal tidak
+  pernah tertimpa.
 - Perjalanan: posisi di jalur rel, kecepatan, throttle, brake, sinyal
   berikut, berhenti berikut, jarak target, nilai berhenti dan sinyal.
 
 ### 1.6 Yang sudah jadi
 
 - Menu Mengemudi dan Jelajahi.
-- Pilih lokomotif sprite Indonesia: D 52, CC 201, CC 203, CC 206,
-  CC 300, KRL JR 205.
+- Pilih kereta sprite Indonesia: D 52, CC 201, CC 203, CC 206,
+  CC 300, dan sembilan paket KRL JR 205, KRL seri 7000 dan
+  8500, CLI-125, KA Bandara Soetta, LRT Jabodebek, LRT Jakarta,
+  MRT Jakarta, Whoosh KCIC400AF.
 - Pilih gerbong 13 kategori, sprite Indonesia termasuk Bahan kimia,
   Bahan bangunan, Bubuk dari lembar Gemini Agus.
 - Panel Kereta Acak kayak Drive, kategori tidak campur.
@@ -248,9 +290,10 @@ Terpecah per tanggung jawab, tidak balik satu file:
 
 ### 1.7 Yang belum jadi
 
-- Rute selesai, uang, XP, naik level, simpan, beli, kunci level.
 - Peta saat mengemudi. Jelajahi bebas peta asli.
-- Kereta kedua, perluasan peta seluruh Jawa, pulau lain sesudahnya.
+- Kereta kedua otomatis yang jalan sendiri, perluasan peta
+  seluruh Jawa, pulau lain sesudahnya. Double heading dua
+  kepala yang dikemudikan pemain sudah jadi di irisan E.
 
 ## 2. PRD
 
@@ -264,10 +307,20 @@ menerima uang dan XP untuk membuka lokomotif dan gerbong berikutnya.
 ### 2.2 Aturan main
 
 1. Menu: Mengemudi masuk alur rute. Jelajahi membuka peta asli bebas.
-2. Pilih lokomotif dari tab Uap, Diesel, DMU. Kartu nama, kecepatan,
-   daya tarik, favorit, harga dan kunci level. Pratinjau besar di depo
-   meja putar bisa diputar dan di-Stop.
-3. DMU dan KRL unit tetap: langsung Rute, tidak pakai gerbong bebas.
+2. Pilih kereta dari tab Uap, Diesel, KRL, LRT, MRT, Kereta
+   Cepat. Kartu nama, kecepatan, daya tarik atau penumpang,
+   favorit, harga dan kunci level. Yang belum dibeli tetap bisa
+   dipratinjau di meja putar, tombol hijau besarnya jadi tombol
+   beli. Langkah Kereta kedua buat double heading.
+3. KRL, LRT, MRT, KA Bandara, dan Whoosh kereta paket satu unit
+   utuh dua gerbong menyatu. Standarnya penumpang saja,
+   langsung Rute, tidak pakai gerbong bebas, Whoosh tidak
+   mungkin bawa hasil ternak. Keputusan Agus 13 Desember 2026:
+   saklar Mode Bebas di menu utama yang dia nyalakan sendiri;
+   nyala semua paket termasuk Whoosh boleh bawa gerbong
+   kategori apa saja termasuk tambang dan ternak dan layar
+   gerbong terbuka, mati balik realistis dan gerbong paket
+   dilepas. Pilihannya tersimpan di perangkat.
 4. Pilih gerbong per kategori. Tambah, lepas, balik. Total panjang dan
    berat tidak lewat batas. Yang bikin terlalu berat ditandai dan
    tidak bisa ditambah.
@@ -315,18 +368,50 @@ menerima uang dan XP untuk membuka lokomotif dan gerbong berikutnya.
     boleh melewatkan stasiun dengan bayaran berkurang di irisan E.
 12. Balik arah bila rute membutuhkan: penanda ketuk untuk balik,
     dialog jalan mundur atau menghadap depan.
-13. Rute selesai: Stops Completed, Stopping Accuracy, Signal Bonus,
-    Total uang dan XP, Continue rute baru rangkaian sama, Leave menu.
-14. Uang dan XP masuk pil kanan atas, level naik membuka lokomotif,
-    gerbong, tujuan. Kemajuan tersimpan di perangkat, tanpa akun.
+13. Rute selesai: Berhenti selesai, Ketepatan berhenti, Bonus
+    sinyal, Total uang Rupiah dan XP, Lanjut rute baru rangkaian
+    sama dari stasiun tujuan, Putar balik dan jalan pulang,
+    Keluar ke menu. Melewatkan stasiun dan menerobos sinyal
+    mengurangi uang dan XP.
+14. Uang dan XP masuk pil kanan atas dengan bar XP, level naik
+    membuka lokomotif, gerbong, tujuan. Lokomotif dan gerbong
+    dibeli pakai uang hasil rute, gerbong sekali per model.
+    Double heading dua lokomotif uap atau diesel di depan itu
+    gamepass uang asli, koreksi Agus 14 Desember 2026: tidak
+    bisa dibeli uang dalam game, level berapa pun tetap
+    terkunci bertanda Gamepass tanpa tombol beli Rupiah,
+    pembayaran Google Play belum ada jalurnya, kecuali Mode
+    Developer nyala bisa akses full. Tarikan gabungan,
+    gerbong boleh tiga lebih banyak, kecepatan ikut kepala
+    terlambat. Kereta paket tidak pakai kepala kedua. Kemajuan, Mode
+    Bebas, dan zoom terakhir tersimpan di perangkat, tanpa akun.
 15. Jelajahi: peta asli bebas, geser dan perbesar, ketuk stasiun
     menampilkan nama, tidak mengubah rangkaian atau kemajuan.
+16. Mode Developer, kata Agus 13 Desember 2026, saklar di menu
+    utama seperti Panduan dan Kredit, kuning kalau nyala
+    supaya tidak ketukar Mode Bebas yang hijau. Nyala full
+    akses: level max, uang tidak terbatas, semua lokomotif,
+    gerbong, tujuan, dan double heading terbuka tanpa beli,
+    Kereta Acak semua kategori, pil Level semua layar
+    bertanda DEV kuning dengan LEVEL MAX dan Rp tak terbatas.
+    Mode Bebas bisa dinyalakan sekalian, jadi Whoosh bawa
+    tambang dan ternak juga bisa. Simpanan normal tidak
+    disentuh selama developer nyala dan hasil rute developer
+    tidak masuk simpanan, panel hasilnya bilang begitu;
+    yang tetap tersimpan cuma zoom dan saklar Mode Bebas.
+    Dimatikan uang XP level dan kepemilikan balik persis,
+    gerbong dan kepala kedua yang belum dibeli dilepas dari
+    rangkaian, lokomotif yang belum dibeli tetap boleh
+    dipratinjau seperti biasa. Pilihannya tersimpan di
+    perangkat di kunci sendiri.
 
 ### 2.3 Di luar lingkup awal
 
-- Gamepass, toko uang asli, pakaian.
+- Toko uang asli dan pembayaran Google Play-nya, pakaian.
+  Gamepass double heading-nya tampil terkunci saja sampai
+  jalurnya ada, kecuali Mode Developer.
 - Multiplayer, kereta pemain lain, bangun rel bebas.
-- Kereta kedua otomatis, tetap terkunci dulu.
+- Kereta kedua otomatis yang jalan sendiri.
 - Wilayah di luar Jawa dulu. Perluasan sesudah Jabodetabek adalah
   seluruh Jawa, baru pulau lain sesudah Jawa beres.
 - Tile peta dari server luar.
@@ -342,6 +427,9 @@ menerima uang dan XP untuk membuka lokomotif dan gerbong berikutnya.
   batas, tombol hijau selalu kelihatan di layar Agus dan HP.
 - Berhenti tepat dinilai lebih tinggi dari meleset, uang XP level
   berubah dan tetap sesudah muat ulang.
+- Mode Developer nyala semuanya terbuka dan bertanda jelas,
+  dimatikan simpanan normal balik persis, pilihan saklarnya
+  tetap sesudah muat ulang.
 - Tiap irisan dites, Agus cek langsung, lalu push dan link live
   diverifikasi 200. Kata Agus yang menentukan.
 
@@ -631,10 +719,10 @@ supaya tidak bongkar ulang:
    diisi satu kereta. Di single player kelihatannya lampu sinyal,
    di multiplayer itu pengaman tabrakan.
 
-### Irisan D. Sinyal, berhenti, bongkar. BERSIH DI SPACE, MENUNGGU AGUS
+### Irisan D. Sinyal, berhenti, bongkar. SELESAI, PUSH LIVE
 
-Dikerjakan di Space dulu atas kata Agus, belum push dan repo
-belum disinkronkan. Agus cek langsung, kalau ok baru push sekali.
+Dikerjakan di Space dulu atas kata Agus, dicek langsung,
+disetujui, lalu di-push dan live 13 Desember 2026.
 
 1. Sinyal per blok jalur kereta di `assets/js/sinyal-berhenti.js`,
    fondasi multiplayer: satu blok cuma boleh diisi satu kereta,
@@ -862,12 +950,203 @@ belum disinkronkan. Agus cek langsung, kalau ok baru push sekali.
    mendekat bersih, siap hijau, bar, dan HP diperiksa.
    Belum push, menunggu kata Agus.
 
-### Irisan E. Hasil, uang, XP, simpan
+### Irisan E. Hasil, uang, XP, simpan, kereta paket, dua kepala. DI SPACE, MENUNGGU AGUS
 
-1. Panel Rute Selesai susunan Drive, Continue dan Leave.
-2. Uang Rupiah, XP, level naik, tersimpan di perangkat.
-3. Beli lokomotif dan gerbong, kunci level kartu dan tujuan.
-4. Tes: selesai rute, muat ulang, uang XP level tetap. Push.
+Dikerjakan barengan tambah lokomotif atas kata Agus
+13 Desember 2026, di Space dulu, belum push dan repo belum
+disinkronkan. Agus cek bersih, baru push sekali.
+
+1. Delapan kereta paket dari lembar Gemini Agus, dipotong tiap
+   baris jadi satu sprite utuh dua gerbong menyatu, latar
+   magenta dibuang bersih, sisa magenta pekat nol piksel hasil
+   hitung: KRL seri 7000 hijau kuning, KRL seri 8500 biru
+   putih, KRL CLI-125 putih merah, LRT Jabodebek putih merah,
+   LRT Jakarta putih biru, MRT Jakarta Ratangga, Whoosh
+   KCIC400AF hidung runcing, KA Bandara Soetta. Tab kereta
+   sekarang Uap, Diesel, KRL, LRT, MRT, Kereta Cepat; DMU
+   lama masuk KRL. Kata Agus kereta ini jadi paket, tidak
+   mungkin Whoosh bawa hasil ternak: standarnya penumpang
+   saja, langsung pilih rute seperti KRL JR 205, gerbong
+   tertinggal dan kepala kedua dilepas. Angka permainan
+   berjenjang: KRL 7000 95 km/jam Rp3 juta level 2, 8500
+   Rp4,5 juta level 3, LRT Jakarta Rp5,2 juta level 3, LRT
+   Jabodebek Rp6,5 juta level 4, CLI-125 dan KA Bandara
+   110 km/jam level 5, MRT 300 penumpang Rp10,5 juta level 5,
+   Whoosh paling mahal Rp18 juta level 6 dan paling cepat
+   180 km/jam. 180 itu angka dunia game yang dipadatkan,
+   bukan 350 aslinya, supaya ngerem ke garis kuning masih
+   bisa; rem paket lebih galak, Whoosh paling galak. Di game
+   ini LRT, MRT, dan Whoosh jalan di rel Jabodetabek yang ada
+   dan berhenti seperti kereta penumpang lain.
+2. Mode custom bebas, keputusan Agus di hari yang sama: saklar
+   Mode Bebas di menu utama, standarnya mati. Agus menyalakan
+   sendiri, semua paket termasuk Whoosh MRT LRT KRL bisa bawa
+   gerbong kategori apa saja termasuk tambang dan ternak,
+   layar gerbong terbuka, Kereta Acak ikut jalan, tarikan dan
+   batas gerbong paketnya ada di data (Whoosh 340 ton maks 5,
+   MRT 300 maks 5, LRT 190 sampai 200 maks 4). Paket badannya
+   sendiri bawa penumpang, jadi ditambah gerbong barang
+   jadinya campur: berhenti stasiun antara, pintu penumpang
+   plus bongkar, beratnya beneran berpengaruh ke fisika,
+   bayarannya ikut naik. Saklar dimatikan balik realistis dan
+   gerbong paket dilepas. Pilihannya tersimpan di perangkat.
+3. Panel Rute Selesai susunan Drive: Berhenti selesai dan
+   daftar nilai tiap stasiun, Ketepatan berhenti persen,
+   Bonus sinyal persen dengan sinyal yang dipatuhi, Total
+   uang Rupiah dan XP, naik level kalau naik, Lanjut rute
+   baru rangkaian sama dari stasiun tujuan, Putar balik dan
+   jalan pulang dari irisan D, Keluar ke menu. Bayaran dan XP
+   layar rute angka penuhnya; yang masuk dihitung dari
+   berhenti selesai, ketepatan garis kuning, dan bonus sinyal.
+   Rapi semua dapat bonus sinyal 15 persen uang dan 10 persen
+   XP. Contoh hasil tes Jakarta Kota ke Gambir CC 201 dua K3:
+   rapi 5 dari 5 Rp419.500 dan 627 XP, melewatkan Mangga
+   Besar 4 dari 5 Rp362.500 dan 560 XP. Hadiah masuk sekali
+   saja walau dialog balik arah dibatalkan.
+4. Uang, XP, level, kepemilikan, Mode Bebas,
+   dan zoom terakhir tersimpan di perangkat di
+   `assets/js/simpan.js`, tanpa akun. Level selalu dihitung
+   dari XP: level 2 di 1.500, 3 di 3.500, 4 di 6.000, 5 di
+   9.000, 6 di 12.500. Pil kanan atas Level dengan bar XP dan
+   uang; jutaan disingkat di pil saja supaya muat di HP, harga
+   dan hasil rute angka penuh. Awal main CC 201 dan empat
+   model gerbong, K3 Ekonomi, Boks Kayu, Van Sayur Bogor,
+   Gerbong Domba, uang Rp0 level 1.
+5. Beli lokomotif dan gerbong pakai uang hasil rute, kunci
+   level kartu dan tujuan. Kartu yang belum dibeli berlabel
+   harga atau Lvl, tetap bisa dipratinjau, tombol hijau besar
+   jadi tombol belinya supaya di HP miring tetap kelihatan,
+   alasannya ditulis kalau level atau uang belum cukup.
+   Gerbong dibeli sekali per model di kartunya, kategori awal
+   Rp350 sampai 600 ribu level 1, tambang dan bangunan level
+   2, bubuk dingin kendaraan level 3, kimia bahan bakar khusus
+   level 4, Panorama Nusantara Rp1,5 juta. Kereta Acak cuma
+   menyusun gerbong yang sudah dimiliki, kategori yang belum
+   punya gerbong pilnya mati. Tujuan Tangerang level 2 dan
+   Cikarang level 3 seperti data lama, terbuka begitu level
+   pemain cukup.
+6. Double heading, kepala lagi nomor 1 kata Agus: langkah
+   Kereta kedua. Awalnya dibeli Rp6 juta level 4 uang hasil
+   rute, lalu dikoreksi Agus 14 Desember 2026 jadi gamepass
+   beneran, lihat Koreksi gamepass di bawah. Dua
+   lokomotif uap atau diesel berurutan di depan, model sama
+   boleh, tarikan gabungan, gerbong boleh tiga lebih banyak,
+   kecepatan rangkaian ikut kepala terlambat, kereta paket
+   tidak bisa. Contoh tes CC 206 tambah CC 201 tarikan 740
+   ton maks 9 gerbong maks 90 km/jam; enam gerbong batubara
+   gas penuh 20 detik satu kepala 64,4 km/jam, dua kepala
+   82,6 km/jam. Digambar dua kepala di layar gerbong, dunia
+   mengemudi, dan panel hasil; putar balik menyebut dua
+   kepalanya dan rangkaian pulang utuh.
+7. Tes main sendiri Playwright, 28 tambah 9 tambah 12 lolos
+   tanpa pageerror: pemain baru dari UI menu, diesel, gerbong,
+   rute Jakarta Kota ke Gambir dikemudikan di fisika aslinya
+   berhenti semua garis kuning sinyal dan pintu, panel angka
+   dihitung ulang mandiri dan cocok, muat ulang uang XP level
+   zoom tetap, Lanjut dan Keluar, naik level, stasiun
+   terlewat bayaran turun, beli D 52 Gerbong Sapi dan Whoosh
+   uang berkurang persis, kunci level kartu dan tujuan,
+   Whoosh standar tidak bisa gerbong ternak dan 180 km/jam
+   rem sampai berhenti, sembilan paket semua jalan, double
+   heading lewat UI dan fisika dua kepala, 9 gerbong muat,
+   Kereta Acak cuma milik, Mode Bebas mati nyala dari saklar
+   menu, Whoosh sapi batubara nikel selesai rute campur,
+   muat ulang pilihan tetap, dimatikan balik realistis.
+   Regresi menu Jelajahi rute sinyal pintu E sekali, frame
+   Manggarai Jatinegara headless 45 sampai 56 fps, HP tegak
+   dan miring. Screenshot menu saklar, depo Whoosh, gerbong,
+   panel hasil, Whoosh jalan, dua kepala, KRL, dan HP
+   diperiksa. Catatan jujur: panel kanan HP miring pendek,
+   statistik bawahnya bisa digulir di dalam panel, tombol
+   hijau beli tetap kelihatan; paket satu sprite utuh jadi
+   di lengkung putar tersempit badannya kaku seperti satu
+   kendaraan panjang. Belum push, menunggu kata Agus.
+
+### Tambahan Mode Developer. DI SPACE, MENUNGGU AGUS
+
+Kata Agus 13 Desember 2026 sesudah irisan E: kayak di awal
+kayak Panduan, Kredit, tambahin Mode Developer, kalau nyala
+full akses level max. Di Space dulu, belum push dan repo belum
+disinkronkan, dokumen ini saja yang diperbarui.
+
+1. Saklar Mode Developer di menu utama di barisan Panduan,
+   Mode Bebas, Kredit. Nyala kuning, Mode Bebas tetap hijau.
+   Pil Level di semua layar bertanda DEV kuning, LEVEL MAX,
+   bar XP penuh, Rp tak terbatas; menu utama tandanya
+   saklarnya sendiri. Penjelasannya masuk Panduan.
+2. Full aksesnya satu tempat di `assets/js/simpan.js`: fungsi
+   kepemilikan lokomotif, gerbong, dan double heading serta
+   kunci level yang membuka, level max 99 di belakang layar
+   jauh di atas kunci tertinggi Whoosh level 6. Jadi kartu
+   kereta dan gerbong tanpa harga dan gembok, langkah Kereta
+   kedua terbuka, Kereta Acak 13 kategori, dadu semua kereta,
+   tujuan Tangerang dan Cikarang terbuka, tidak ada tombol
+   beli yang bisa mengurangi uang. Mode Bebas bisa sekalian:
+   Whoosh bawa sapi dan batubara.
+3. Simpanan normal aman karena kemajuannya tidak pernah
+   diubah: saklar developer di kunci perangkat terpisah,
+   beli mati selama developer, panel Rute Selesai tetap
+   menunjukkan uang dan XP rute itu tapi tidak memasukkannya
+   ke simpanan dan catatannya bilang begitu. Yang tetap
+   tersimpan selama developer cuma zoom dan saklar Mode
+   Bebas, pilihan tampilan pemain. Dimatikan balik persis,
+   gerbong dan kepala kedua yang belum dibeli dilepas dari
+   rangkaian supaya tidak ikut jalan di main normal,
+   lokomotif yang belum dibeli balik jadi pratinjau dengan
+   tombol beli terkunci, tujuan terkunci tombol Mulainya
+   mati sendiri.
+4. Tes main sendiri Playwright 39 lolos tanpa pageerror,
+   dari simpanan normal khas level 2 Rp1.234.500 1.600 XP
+   D 52 dan Restorasi sudah dibeli: nyala 14 dari 14 kereta
+   dan 65 dari 65 gerbong terbuka, Whoosh lewat UI langsung
+   Rute, dua kepala CC 206 tarikan 860 ton maks 9 gerbong,
+   batubara dan Panorama, Kereta Acak 13 kategori, Cikarang
+   dan Tangerang terbuka, dikemudikan dan rute diselesaikan
+   Rp1.446.500 dan 2.802 XP tidak masuk simpanan, simpanan
+   normal byte sama persis sesudah nyala, sesudah hasil rute,
+   dan sesudah dimatikan. Developer tambah Mode Bebas Whoosh
+   sapi batubara, muat ulang dua-duanya tetap nyala,
+   dimatikan dan muat ulang normal utuh, hadiah dan beli
+   normal jalan lagi. Screenshot menu, Whoosh, dua kepala,
+   rute, mengemudi, hasil, HP tegak dan miring diperiksa;
+   pil DEV HP tegak dirapatkan supaya bar atas tidak meluber.
+   Belum push, menunggu kata Agus.
+
+### Koreksi gamepass double heading. DI SPACE, MENUNGGU AGUS
+
+Kata Agus 14 Desember 2026: gamepass tidak bisa dibeli dari
+uang di in game. Pilihannya nomor 2, dikunci terus sampai ada
+pembayaran uang asli di Google Play, kecuali Mode Developer
+nyala bisa akses. Di Space dulu, belum push.
+
+1. Langkah Kereta kedua tampil bergembok bertanda Gamepass,
+   panelnya pil kuning Gamepass terkunci dan keterangannya:
+   tidak bisa dibeli pakai uang dalam game dan tidak terbuka
+   dari level, pembayaran uang asli nanti di Google Play,
+   jalurnya belum ada. Tidak ada harga Rupiah dan tidak ada
+   tombol beli apa pun. Kartu lokomotif di situ cuma
+   pratinjau contoh tarikan, tidak pernah terpasang.
+2. Kuncinya satu tempat di `assets/js/simpan.js`:
+   `punyaDoubleHeading()` cuma Mode Developer. Harga dan
+   level double heading dihapus dari data, fungsi belinya
+   dihapus, kepemilikannya tidak ada lagi di simpanan normal
+   dan simpanan lama yang sempat menulisnya diabaikan. Jadi
+   uang dan level berapa pun tidak bisa membukanya. Panduan
+   diperbarui kata yang sama.
+3. Mode Developer nyala full akses seperti sebelumnya: dua
+   kepala uap atau diesel, tarikan gabungan, gerbong tiga
+   lebih banyak. Dimatikan kepala kedua dilepas dan
+   terkunci lagi, simpanan normal tidak disentuh.
+4. Tes main sendiri di Chromium 18 lolos dari simpanan khas
+   level 43, Rp999.000.000, dan doubleHeading lama true:
+   normal tetap terkunci bertanda Gamepass tanpa tombol beli
+   dan tanpa Rupiah di panel, klik kartu CC 201 tidak
+   memasang kepala kedua, tarikan tetap 430 ton maks 6
+   gerbong; developer nyala CC 206 tambah CC 201 terpasang
+   740 ton maks 9 gerbong maks 90 km/jam dan lanjut layar
+   gerbong; dimatikan kepala kedua dilepas, terkunci lagi,
+   simpanan normal byte sama persis. Screenshot layar Kereta
+   kedua terkunci diperiksa. Belum push, menunggu kata Agus.
 
 ### Irisan F. Peta mengemudi dan Jelajahi bebas
 

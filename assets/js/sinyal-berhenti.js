@@ -264,8 +264,10 @@ function bonusSinyal(m) {
 /* penumpang, barang, campur, atau lokomotif saja */
 function jenisMuatanDari(kereta, gerbong) {
   if (!kereta) return "kosong";
-  if (kereta.cat === "dmu") return "penumpang";
-  var penumpang = false, barang = false;
+  /* paket badannya sendiri bawa penumpang; Mode Bebas ditambah
+     gerbong barang jadinya campur, berhenti di stasiun antara
+     dan pintunya penumpang plus bongkar */
+  var penumpang = keretaPaket(kereta), barang = false;
   gerbong.forEach(function (id) {
     if (ALL_WAGONS[id].cat === "penumpang") penumpang = true; else barang = true;
   });
@@ -666,14 +668,23 @@ function gambarBongkarMuat(c, dunia, m, b) {
     : (function (g) { return (g.peronTengah[0] + g.peronTengah[1]) / 2; })(gedungStasiun(b.susun));
   var maju = m.bongkar.maju, jenis = m.bongkar.jenis;
   /* titik tengah tiap gerbong, atau lokomotif kalau sendirian */
-  var titik = [], kursor = m.posisi - m.kereta.length / 2;
+  var titik = [], kursor = m.posisi - m.kereta.length / 2 -
+    (m.keretaKedua ? SKALA.jarakGerbong + m.keretaKedua.length : 0);
   m.gerbong.forEach(function (id) {
     var wg = ALL_WAGONS[id];
     kursor -= SKALA.jarakGerbong;
     titik.push({ s: kursor - wg.length / 2, penumpang: wg.cat === "penumpang" });
     kursor -= wg.length;
   });
-  if (!titik.length) titik.push({ s: m.posisi, penumpang: jenis === "penumpang" });
+  if (titik.length && keretaPaket(m.kereta))
+    titik.unshift({ s: m.posisi, penumpang: true });
+  if (!titik.length) {
+    /* paket: orang di dua gerbongnya; lokomotif saja di kabinnya */
+    if (keretaPaket(m.kereta) && m.kereta.length > 24)
+      titik.push({ s: m.posisi + m.kereta.length / 4, penumpang: true },
+                 { s: m.posisi - m.kereta.length / 4, penumpang: true });
+    else titik.push({ s: m.posisi, penumpang: jenis === "penumpang" });
+  }
   var baju = ["#d6453a", "#2456a6", "#e9c44a", "#35a35c", "#e07b2a", "#7a4a9e", "#e8e3d8"];
   titik.forEach(function (t, gi) {
     var orang = jenis === "penumpang" || (jenis === "campur" && t.penumpang);

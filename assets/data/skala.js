@@ -41,7 +41,7 @@ var SKALA = {
   radiusBerhenti: 38,      /* meter dari titik stasiun masih dihitung berhenti di situ */
   fisika: {
     /* tarikan penuh tanpa beban, km/h per detik, per kategori */
-    tarik: { uap: 5.2, diesel: 7.2, dmu: 9.5 },
+    tarik: { uap: 5.2, diesel: 7.2, krl: 9.5, lrt: 10.5, mrt: 10, cepat: 11.5 },
     bebanTarik: .48,       /* rangkaian seberat batas tarik kehilangan 48 persen tarikan */
     rem: 12,               /* pengereman penuh tanpa beban, km/h per detik */
     bebanRem: .28,         /* rangkaian terberat 28 persen lebih lama berhenti */

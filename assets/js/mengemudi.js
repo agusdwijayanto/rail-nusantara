@@ -7,7 +7,8 @@
    klakson, slider brake persen di kanan.
    Dunianya di mengemudi-dunia.js, skalanya di data/skala.js,
    sinyal per blok, garis kuning titik pas, nilai ketepatan, dan bongkar
-   muat di sinyal-berhenti.js. Uang, XP, dan simpan itu irisan E.
+   muat di sinyal-berhenti.js. Panel Rute Selesai irisan E di
+   sini, uang XP level dan simpannya di simpan.js.
    ================================================================ */
 
 function bukaMengemudi(rutePilihan, opsi) {
@@ -16,8 +17,18 @@ function bukaMengemudi(rutePilihan, opsi) {
   opsi = opsi || {};
   var dunia = buatDuniaMengemudi(r);
   var d = buatSinyalBerhenti(dunia, keretaPenumpang(e, state.consist));
+  var e2 = lokomotifKedua();
   state.mengemudi = {
-    rute: r, dunia: dunia, kereta: e, gerbong: state.consist.slice(),
+    rute: r, dunia: dunia, kereta: e, keretaKedua: e2,
+    /* paket standarnya penumpang saja, gerbong tertinggal tidak
+       pernah ikut; Mode Bebas nyala gerbongnya beneran jalan */
+    gerbong: bolehGerbong(e) ? state.consist.slice() : [],
+    kecepatanMaks: kecepatanMaksRangkaian(),
+    tarikFaktor: e2 ? 1.18 : 1,
+    /* paket remnya lebih galak, Whoosh paling galak supaya
+       180 km/jam masih bisa berhenti di garis kuning */
+    remFaktor: { cepat: 1.55, mrt: 1.3, lrt: 1.3, krl: 1.2 }[e.cat] || 1,
+    hadiah: null,
     /* lokomotif mulai di ujung peron, rangkaian muat di
        emplasemen stasiun awal, bukan di penahan ujung */
     posisi: 32, kecepatan: 0, throttle: 0, brake: 0,
@@ -31,7 +42,7 @@ function bukaMengemudi(rutePilihan, opsi) {
     nilaiSinyal: { total: 0, merah: 0, kuningKencang: 0 },
     lokMundur: !!opsi.lokMundur,
     beban: consistWeight(),
-    rasioBeban: e.cat === "dmu" ? 0 : clamp(consistWeight() / e.pull, 0, 1),
+    rasioBeban: bolehGerbong(e) ? clamp(consistWeight() / tarikanTotal(), 0, 1) : 0,
     panjang: consistLength()
   };
   if (opsi.pesan) pesanKemudi(state.mengemudi, opsi.pesan, 3.4);
@@ -43,7 +54,7 @@ function bukaMengemudi(rutePilihan, opsi) {
   showScreen("mengemudi");
   sinkronPanelKemudi(true);
 }
-function keluarMengemudi() {
+function tutupMengemudi() {
   berhentiKlakson();
   $("#jedaModal").classList.remove("open");
   $("#sampaiModal").classList.remove("open");
@@ -52,17 +63,24 @@ function keluarMengemudi() {
   $("#panelKemudi").classList.remove("pintu-terbuka");
   state.mengemudi = null;
   tombolDitahan = {};
+}
+function keluarMengemudi() {
+  tutupMengemudi();
   showScreen("rute");
   renderRute();
 }
 
 /* ---------- fisika: tarik, meluncur, rem, batas lokomotif ---------- */
 function langkahFisika(m, dt) {
-  var f = SKALA.fisika, vmax = m.kereta.speed, v = m.kecepatan;
-  var tarik = f.tarik[m.kereta.cat] * (1 - f.bebanTarik * m.rasioBeban) *
+  var f = SKALA.fisika, vmax = m.kecepatanMaks, v = m.kecepatan;
+  /* dua kepala: rasio bebannya dari tarikan gabungan dan
+     tarikannya sendiri lebih galak, rangkaian berat yang sama
+     beneran lebih ringan naiknya */
+  var tarik = f.tarik[m.kereta.cat] * m.tarikFaktor *
+    (1 - f.bebanTarik * m.rasioBeban) *
     (m.throttle / 100) * (1 - .5 * Math.pow(v / vmax, 1.5));
   var seret = v > 0 ? f.seretDasar + v * f.seretKecepatan : 0;
-  var rem = f.rem * (1 - f.bebanRem * m.rasioBeban) * (m.brake / 100);
+  var rem = f.rem * m.remFaktor * (1 - f.bebanRem * m.rasioBeban) * (m.brake / 100);
   v += (tarik - seret - rem) * dt;
   /* rem dan seretan menghentikan penuh, tidak pernah mundur.
      Di bawah 0,5 km/h dikunci 0, jadi berhenti di garis kuning
@@ -105,18 +123,28 @@ function sampaiTujuan(m) {
   m.throttle = 0;
   var r = m.rute, e = m.kereta;
   var menit = Math.floor(m.waktu / 60), detik = Math.floor(m.waktu % 60);
-  var selesai = m.berhenti.filter(function (b) { return b.status === "selesai"; });
   /* ketepatan rata-rata semua berhenti, yang terlewat nol */
   var ketepatan = Math.round(m.berhenti.reduce(function (a, b) {
     return a + (b.nilai || 0);
   }, 0) / m.berhenti.length);
-  var n = m.nilaiSinyal;
-  $("#sampaiJudul").textContent = "Sampai di " + stasiunById(r.tujuan).name;
+  var bonus = bonusSinyal(m), n = m.nilaiSinyal;
+  /* hadiah masuk sekali saja, walau panelnya dibuka lagi dari
+     dialog balik arah yang dibatalkan */
+  if (!m.hadiah) {
+    m.hadiah = hitungHadiahRute(r, m.berhenti, ketepatan, bonus);
+    m.hadiah.level = terimaHadiah(m.hadiah);
+  }
+  var h = m.hadiah;
+  $("#sampaiJudul").textContent = "Rute Selesai";
   $("#sampaiTeks").textContent =
-    stasiunById(r.awal).name + " ke " + stasiunById(r.tujuan).name + " selesai. " +
-    "Rangkaian berhenti di peron tujuan.";
+    stasiunById(r.awal).name + " ke " + stasiunById(r.tujuan).name +
+    " · " + formatKm(r.km) + " · " + menit + ":" + (detik < 10 ? "0" : "") + detik +
+    " · " + e.name + (m.keretaKedua ? " + " + m.keretaKedua.name : "") +
+    (m.gerbong.length ? " + " + m.gerbong.length + " gerbong" + (keretaPaket(e) ? " (Mode Bebas)" : "")
+      : keretaPaket(e) ? " (paket penumpang)" : " tanpa gerbong");
   $("#sampaiRingkasan").innerHTML =
-    "<span>Berhenti selesai</span> &nbsp;" + selesai.length + " dari " + m.berhenti.length +
+    '<div class="hasil-baris"><span>Berhenti selesai</span><b>' +
+      h.selesai + " / " + h.total + "</b></div>" +
     '<div class="daftar-berhenti">' +
     m.berhenti.map(function (b) {
       return "<div><span>" + b.name + "</span> " +
@@ -124,24 +152,47 @@ function sampaiTujuan(m) {
           ? b.nilai + "%" + (b.jarakPas > 3 ? " (" + Math.round(b.jarakPas) + " m)" : " · Pas")
           : "terlewat") + "</div>";
     }).join("") + "</div>" +
-    "<span>Ketepatan berhenti</span> &nbsp;" + ketepatan + "%<br>" +
-    "<span>Bonus sinyal</span> &nbsp;" + bonusSinyal(m) + "%" +
-    " <span>(" + (n.total - n.merah - n.kuningKencang) + " dari " + n.total + " sinyal dipatuhi" +
-    (n.merah ? ", " + n.merah + " merah diterobos" : "") +
-    (n.kuningKencang ? ", " + n.kuningKencang + " kuning terlalu kencang" : "") + ")</span><br>" +
-    "<span>Rangkaian</span> &nbsp;" + e.name +
-    (e.cat === "dmu" ? " (unit tetap)" :
-      m.gerbong.length ? " + " + m.gerbong.length + " gerbong" : " tanpa gerbong") + "<br>" +
-    "<span>Jarak rel</span> &nbsp;" + formatKm(r.km) +
-    " &nbsp;<span>Waktu</span> &nbsp;" + menit + ":" + (detik < 10 ? "0" : "") + detik;
-  /* KRL kabinnya dua ujung, tidak perlu diputar buat pulang */
-  $("#btnSampaiBalik").textContent = e.cat === "dmu"
+    '<div class="hasil-baris"><span>Ketepatan berhenti</span><b>' + ketepatan + "%</b></div>" +
+    '<div class="hasil-baris"><span>Bonus sinyal</span><b>' + bonus + "%</b></div>" +
+    '<p class="hasil-catatan">' + (n.total - n.merah - n.kuningKencang) + " dari " + n.total +
+      " sinyal dipatuhi" +
+      (n.merah ? ", " + n.merah + " merah diterobos" : "") +
+      (n.kuningKencang ? ", " + n.kuningKencang + " kuning terlalu kencang" : "") + ".</p>" +
+    '<div class="hasil-total">' +
+      "<div><span>Total uang</span><b>" + formatRp(h.uang) + "</b></div>" +
+      "<div><span>XP</span><b>+" + h.xp.toLocaleString("id-ID") + "</b></div>" +
+    "</div>" +
+    (h.level.developer
+      ? '<p class="hasil-catatan">Mode Developer nyala: hasil rute ini tidak masuk simpanan normal.</p>'
+      : h.level.level > h.level.naikDari
+        ? '<p class="naik-level">Naik ke level ' + h.level.level +
+          ". Kereta, gerbong, dan tujuan baru bisa terbuka.</p>"
+        : '<p class="hasil-catatan">Level ' + levelPemain() + " · " +
+          kemajuan.xp.toLocaleString("id-ID") + " XP · uang " + formatRp(kemajuan.uang) + ".</p>");
+  /* paket kabinnya dua ujung, tidak perlu diputar buat pulang */
+  $("#btnSampaiBalik").textContent = keretaPaket(e)
     ? "Jalan pulang ke " + stasiunById(r.awal).name
     : "Putar balik & jalan pulang";
   drawRouteArt();
   $("#sampaiModal").classList.add("open");
-  $("#btnSampaiBalik").focus();
+  $("#btnSampaiLanjut").focus();
 }
+/* Lanjut: rute baru rangkaian yang sama, berangkat dari stasiun
+   tujuan tadi. Keluar: menu utama. */
+$("#btnSampaiLanjut").addEventListener("click", function () {
+  var m = state.mengemudi;
+  if (!m) return;
+  state.rute.awal = m.rute.tujuan;
+  state.rute.tujuan = null;
+  state.rute.mode = "tujuan";
+  tutupMengemudi();
+  showScreen("rute");
+  renderRute();
+});
+$("#btnSampaiKeluar").addEventListener("click", function () {
+  tutupMengemudi();
+  showScreen("menu");
+});
 
 /* ---------- balik arah lokomotif di tujuan ----------
    Seperti screenshot Drive: dialog lokomotif diputar menghadap
@@ -159,7 +210,7 @@ function jalanPulang(mundur) {
   $("#balikModal").classList.remove("open");
   bukaMengemudi(r, {
     lokMundur: mundur,
-    pesan: m.kereta.cat === "dmu" ? "Kabin dua ujung · langsung jalan pulang"
+    pesan: keretaPaket(m.kereta) ? "Kabin dua ujung · langsung jalan pulang"
       : mundur ? "Lokomotif jalan mundur tanpa diputar"
       : "Lokomotif sudah diputar, menghadap depan"
   });
@@ -167,9 +218,10 @@ function jalanPulang(mundur) {
 $("#btnSampaiBalik").addEventListener("click", function () {
   var m = state.mengemudi;
   if (!m) return;
-  if (m.kereta.cat === "dmu") return jalanPulang(false);
+  if (keretaPaket(m.kereta)) return jalanPulang(false);
   $("#balikTeks").textContent =
-    m.kereta.name + " di " + stasiunById(m.rute.tujuan).name +
+    m.kereta.name + (m.keretaKedua ? " dan " + m.keretaKedua.name : "") +
+    " di " + stasiunById(m.rute.tujuan).name +
     " menghadap penahan ujung. Putar lokomotifnya supaya menghadap depan " +
     "buat jalan pulang ke " + stasiunById(m.rute.awal).name +
     ", atau jalan mundur tanpa diputar.";
@@ -203,9 +255,12 @@ function zoomSekarang() {
   if (state.zoomMengemudi == null) state.zoomMengemudi = ZOOM_STANDAR;
   return state.zoomMengemudi;
 }
+var zoomSimpanTimer = 0;
 function ubahZoomMengemudi(faktor) {
   state.zoomMengemudi = clamp(zoomSekarang() * faktor,
     ZOOM_JAUH, zoomDekatMaks(state.mengemudi));
+  clearTimeout(zoomSimpanTimer);
+  zoomSimpanTimer = setTimeout(simpanKemajuan, 250);
 }
 function drawMengemudi(c, w, h, time, dt) {
   var m = state.mengemudi;
@@ -407,7 +462,7 @@ function gambarJarum(m) {
   var canvas = $("#jarumCanvas"), c = canvas.getContext("2d");
   var w = canvas.width, h = canvas.height;
   c.clearRect(0, 0, w, h);
-  var vmax = m.kereta.speed;
+  var vmax = m.kecepatanMaks;
   var skalaMaks = Math.ceil((vmax + 10) / 20) * 20;
   /* lengkung 240 derajat muat utuh: angka 0 dan tertinggi tidak kepotong */
   var rad = Math.min(w * .44, (h - 26) / 1.5), cx = w / 2, cy = 13 + rad;
@@ -601,7 +656,6 @@ $("#btnJeda").addEventListener("click", bukaJeda);
 $("#btnJedaLanjut").addEventListener("click", tutupJeda);
 $("#btnJedaKeluar").addEventListener("click", keluarMengemudi);
 $("#btnMengemudiKeluar").addEventListener("click", keluarMengemudi);
-$("#btnSampaiKembali").addEventListener("click", keluarMengemudi);
 
 var tombolDitahan = {};
 document.addEventListener("keydown", function (ev) {

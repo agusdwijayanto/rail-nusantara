@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="assets/css/rute.css" />
 <link rel="stylesheet" href="assets/css/mengemudi.css" />
 <link rel="stylesheet" href="assets/css/panduan.css" />
+<link rel="stylesheet" href="assets/css/kemajuan.css" />
 </head>
 <body>
 <main id="app">
@@ -59,6 +60,14 @@
         <button class="menu-kecil-tombol" id="btnPanduan" type="button">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.4-2.2-8-2v14c3.6-.2 6.2.4 8 2 1.8-1.6 4.4-2.2 8-2V4c-3.6-.2-6.2.4-8 2Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 6v14" stroke="currentColor" stroke-width="2.2"/></svg>
           Panduan
+        </button>
+        <!-- Mode Developer, kata Agus 13 Desember 2026: nyala full
+             akses level max, mati balik simpanan normal persis.
+             Saklarnya kuning, beda dari Mode Bebas hijau di layar
+             pilih lokomotif -->
+        <button class="menu-kecil-tombol saklar-bebas saklar-developer" id="btnModeDeveloper" type="button" aria-pressed="false" aria-label="Mode Developer, level max dan semua kereta gerbong tujuan double heading terbuka, simpanan normal tidak berubah">
+          <span class="saklar" aria-hidden="true"><i></i></span>
+          Mode Developer <b id="modeDeveloperKata">Mati</b>
         </button>
         <button class="menu-kecil-tombol" id="btnKredit" type="button">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.5" fill="currentColor"/></svg>
@@ -113,26 +122,20 @@
       <div class="hud"><span class="level">LEVEL <b>1</b></span><span class="money"><span class="coin">R</span>Rp0</span></div>
     </div>
     <div class="subbar">
-      <div class="steps" aria-label="Langkah">
-        <span class="step active">Pilih kereta</span>
-        <span class="step locked" aria-label="Kereta kedua terkunci">
-          <svg width="13" height="15" viewBox="0 0 13 15" fill="none" aria-hidden="true"><rect x="1" y="6" width="11" height="8" rx="2.4" fill="#9db4a8"/><path d="M3.5 6V4.6a3 3 0 0 1 6 0V6" stroke="#9db4a8" stroke-width="2"/></svg>
-          <span class="lock-label">Kereta kedua <span class="lock-word">terkunci</span></span>
-        </span>
-      </div>
-      <div class="tabs" id="engineTabs" role="tablist" aria-label="Kategori kereta">
-        <button class="nav-arrow" type="button" id="engineCatPrev" aria-label="Kategori kereta sebelumnya">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M12 2.5 5.5 9 12 15.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="tab" type="button" role="tab" data-cat="uap">Uap</button>
-        <button class="tab" type="button" role="tab" data-cat="diesel">Diesel</button>
-        <button class="tab" type="button" role="tab" data-cat="dmu">DMU</button>
-        <button class="nav-arrow" type="button" id="engineCatNext" aria-label="Kategori kereta berikutnya">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M6 2.5 12.5 9 6 15.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
+      <div class="steps" id="langkahKereta" aria-label="Langkah"></div>
+      <div class="tabs" id="engineTabs" role="tablist" aria-label="Kategori kereta"></div>
       <span></span>
     </div>
+    <!-- Mode Bebas tempatnya di sini, kata Agus 13 Desember 2026:
+         di dalam pas milih lokomotif, bukan di menu utama. Standar
+         mati realistis; dinyalakan sendiri kalau mau kereta paket
+         seperti Whoosh bawa gerbong apa saja. Di kiri bawah langkah
+         kereta, jauh di atas barisan kartu. -->
+    <button class="saklar-bebas saklar-lokomotif" id="btnModeBebas" type="button" aria-pressed="false" aria-label="Mode Bebas, kereta paket boleh bawa gerbong apa saja">
+      <span class="saklar" aria-hidden="true"><i></i></span>
+      <span class="saklar-teks"><strong>Mode Bebas</strong><small>Kereta paket + gerbong</small></span>
+      <b id="modeBebasKata">Mati</b>
+    </button>
     <aside class="side"><div class="panel" id="enginePanel"></div></aside>
     <div class="search-bar" id="searchBarEngine">
       <input id="searchEngine" type="search" placeholder="Cari nama kereta" aria-label="Cari nama kereta" autocomplete="off" />
@@ -419,6 +422,12 @@
       <div><span class="tanda"><i class="pd-sinyal kuning"></i></span><p><b>Kuning</b> &mdash; pelan-pelan, siap ngerem. Lewat lebih kencang dari 60 km/h mengurangi bonus sinyal.</p></div>
       <div><span class="tanda"><i class="pd-sinyal hijau"></i></span><p><b>Hijau</b> &mdash; jalan terus, dua blok ke depan kosong.</p></div>
     </div>
+    <h3>Kereta paket dan dua kepala</h3>
+    <p class="info-teks">KRL, LRT, MRT, KA Bandara, dan Whoosh itu <b>kereta paket</b>: standarnya satu unit utuh penumpang saja, langsung pilih rute, tidak bawa gerbong bebas. Yang menarik gerbong cuma lokomotif uap dan diesel. Saklar <b>Mode Bebas</b> di layar pilih lokomotif, di kiri bawah langkah kereta, kalau dinyalakan sendiri membebaskan itu: semua paket termasuk Whoosh, MRT, LRT, dan KRL bisa bawa gerbong kategori apa saja, tambang dan ternak juga, layar gerbongnya terbuka. Saklar dimatikan balik realistis, pilihannya tersimpan di perangkat ini. <b>Double heading</b> di langkah Kereta kedua itu <b>gamepass</b>: dua lokomotif di depan, tarikannya gabungan dan gerbongnya boleh lebih banyak. Tidak bisa dibeli pakai uang dalam game dan tidak terbuka dari level berapa pun; pembayaran uang asli nanti di Google Play, jalurnya belum ada. Kecuali Mode Developer nyala, double heading bisa dipakai full.</p>
+    <h3>Uang, XP, dan level</h3>
+    <p class="info-teks">Selesai rute dapat uang Rupiah dan XP dari berhenti yang selesai, ketepatan garis kuning, dan bonus sinyal. Melewatkan stasiun atau menerobos merah mengurangi. Uang, XP, level, kereta dan gerbong yang sudah dibeli, dan zoom terakhir tersimpan di perangkat ini.</p>
+    <h3>Mode Developer</h3>
+    <p class="info-teks">Saklar <b>Mode Developer</b> di menu utama. Nyala full akses: level max, uang tidak terbatas, semua lokomotif, gerbong, tujuan, dan gamepass double heading terbuka tanpa beli, pil di layar bertanda <b>DEV</b> kuning. Mode Bebas di layar pilih lokomotif bisa dinyalakan sekalian, jadi Whoosh bawa tambang juga bisa. Simpanan normal tidak disentuh selama developer nyala, hasil rute developer tidak masuk simpanan, jadi saklar dimatikan uang, XP, level, dan kepemilikan balik persis seperti semula. Pilihannya tersimpan di perangkat ini.</p>
     <h3>Aturan berhenti</h3>
     <p class="info-teks">Kereta <b>penumpang</b> berhenti di stasiun antara yang dilewati rute, termasuk stasiun kecil. Stasiun boleh dilewatkan, nilainya nol buat stasiun itu. Kereta <b>barang</b> dan lokomotif saja jalan langsung ke tujuan, bongkarnya di tujuan saja.</p>
     <button class="cta" type="button" data-tutup-info>Tutup</button>
@@ -453,15 +462,19 @@
   </div>
 </div>
 
-<!-- ============ SAMPAI TUJUAN ============ -->
+<!-- ============ RUTE SELESAI ============
+     Susunan Drive: berhenti selesai, ketepatan berhenti, bonus
+     sinyal, total uang Rupiah dan XP, Lanjut dan Keluar. Putar
+     balik lokomotif dari irisan D tetap di tengahnya. -->
 <div class="modal-wrap" id="sampaiModal" role="dialog" aria-modal="true" aria-labelledby="sampaiJudul">
   <div class="modal">
     <canvas class="route-art" id="routeArt" width="760" height="184" aria-hidden="true"></canvas>
     <h2 id="sampaiJudul">Sampai tujuan</h2>
     <p id="sampaiTeks"></p>
     <div class="summary" id="sampaiRingkasan"></div>
-    <button class="cta" id="btnSampaiBalik" type="button">Putar balik &amp; jalan pulang</button>
-    <button class="tombol-lembut" id="btnSampaiKembali" type="button">Kembali ke rute</button>
+    <button class="cta" id="btnSampaiLanjut" type="button">Lanjut &middot; rute baru</button>
+    <button class="tombol-lembut" id="btnSampaiBalik" type="button">Putar balik &amp; jalan pulang</button>
+    <button class="tombol-lembut" id="btnSampaiKeluar" type="button">Keluar ke menu</button>
   </div>
 </div>
 
@@ -483,6 +496,7 @@
 <script src="assets/data/stasiun-kecil.js"></script>
 <script src="assets/data/skala.js"></script>
 <script src="assets/js/keadaan.js"></script>
+<script src="assets/js/simpan.js"></script>
 <script src="assets/js/sprite-kereta.js"></script>
 <script src="assets/js/gambar-kereta.js"></script>
 <script src="assets/js/pemandangan.js"></script>
